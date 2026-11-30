@@ -1,12 +1,14 @@
 import clsx from 'clsx';
 import {
   BadgeCheck,
+  Ban,
   Bike,
   Calendar,
   ChevronRight,
   Copy,
   IdCard,
   KeyRound,
+  LockOpen,
   Mail,
   MapPin,
   Phone,
@@ -29,7 +31,7 @@ import { telHref } from '@/features/orders/OrderWidgets';
 import { dateLocale, parseUtc } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
 import { runAction } from '@/lib/run-action';
-import { showMessage } from '@/store/ui';
+import { confirm, showMessage } from '@/store/ui';
 
 /** An account as the admin lists it (GET /api/admin/users). */
 interface AdminUser {
@@ -44,6 +46,8 @@ interface AdminUser {
   driverId: number | null;
   driverActive: boolean | null;
   ordersCount: number;
+  /** Blocked by the admin: can't sign in or use the app. */
+  isBlocked?: boolean;
 }
 
 const ROLES: { value: string; label: string; icon: LucideIcon; color: string }[] = [
@@ -253,7 +257,10 @@ function UserRow({ user: u, onOpen }: { user: AdminUser; onOpen: () => void }) {
       <span className="flex min-w-0 items-center gap-3">
         <UserAvatar user={u} />
         <span className="min-w-0">
-          <span className="block truncate font-extrabold text-ink">{titleOf(u)}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate font-extrabold text-ink">{titleOf(u)}</span>
+            {u.isBlocked && <BlockedChip />}
+          </span>
           {hasRealEmail(u) && u.fullName?.trim() && (
             <span className="block truncate text-xs text-ink-3" dir="ltr" style={{ textAlign: 'start' }}>
               {u.email}
@@ -284,6 +291,7 @@ function UserCard({ user: u, onOpen }: { user: AdminUser; onOpen: () => void }) 
           <span className="block truncate font-extrabold text-ink">{titleOf(u)}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <RoleChip role={u.role} />
+            {u.isBlocked && <BlockedChip />}
             {u.phoneNumber && (
               <span className="text-xs text-ink-2 tabular-nums" dir="ltr">
                 {u.phoneNumber}
@@ -324,6 +332,20 @@ function UserSheet({ user: u, onClose }: { user: AdminUser; onClose: () => void 
 
   const created = createdOf(u);
 
+  /** Blocking signs the account out at once and stops it signing in again; unblocking lets it back in. */
+  async function setBlocked(blocked: boolean) {
+    const sure = await confirm(
+      blocked ? t('تحظر "{n}"؟ هيخرج من الأبلكيشن ومش هيقدر يدخل تاني لحد ما تفك الحظر.', { n: titleOf(u) }) : t('تفك الحظر عن "{n}"؟', { n: titleOf(u) }),
+      blocked ? t('احظر') : t('فك الحظر'),
+    );
+    if (!sure) return;
+    const ok = await runAction(() => api.put(`/api/admin/users/${u.userId}/blocked`, { blocked }), blocked ? t('الحساب اتحظر') : t('الحظر اتفك'));
+    if (ok) {
+      qc.invalidateQueries({ queryKey: usersKey });
+      onClose();
+    }
+  }
+
   if (mode !== 'view') {
     return (
       <Sheet open onClose={onClose} title={mode === 'name' ? t('غيّر الاسم') : t('غيّر الباسورد')}>
@@ -353,6 +375,7 @@ function UserSheet({ user: u, onClose }: { user: AdminUser; onClose: () => void 
           <h3 className="truncate text-[20px] font-extrabold leading-tight text-ink">{titleOf(u)}</h3>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             <RoleChip role={u.role} />
+            {u.isBlocked && <BlockedChip />}
             {u.driverActive !== null && <StatusChip label={u.driverActive ? t('مفعّل') : t('متوقف')} color={u.driverActive ? 'var(--color-success)' : 'var(--color-ink-3)'} />}
           </div>
         </div>
@@ -417,6 +440,11 @@ function UserSheet({ user: u, onClose }: { user: AdminUser; onClose: () => void 
                 }}
               />
             )}
+            {u.isBlocked ? (
+              <ActionRow icon={LockOpen} title={t('فك الحظر')} onClick={() => setBlocked(false)} />
+            ) : (
+              <ActionRow icon={Ban} title={t('احظر الحساب')} danger onClick={() => setBlocked(true)} />
+            )}
           </div>
         </>
       )}
@@ -469,15 +497,19 @@ function InfoTile({
 }
 
 /** A settings row inside the grouped card, with a chevron. */
-function ActionRow({ icon: Icon, title, subtitle, onClick }: { icon: LucideIcon; title: string; subtitle?: string; onClick: () => void }) {
+function ActionRow({ icon: Icon, title, subtitle, onClick, danger }: { icon: LucideIcon; title: string; subtitle?: string; onClick: () => void; danger?: boolean }) {
   return (
     <button type="button" onClick={onClick} className="flex w-full items-center gap-3 bg-surface px-3.5 py-3 text-start transition-colors hover:bg-surface-alt">
-      <Icon className="size-5 shrink-0 text-ink-2" />
+      <Icon className={clsx('size-5 shrink-0', danger ? 'text-danger' : 'text-ink-2')} />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-bold text-ink">{title}</span>
+        <span className={clsx('block text-[14px] font-bold', danger ? 'text-danger' : 'text-ink')}>{title}</span>
         {subtitle && <span className="block truncate text-xs text-ink-2">{subtitle}</span>}
       </span>
       <ChevronRight className="size-4 shrink-0 text-ink-3 rtl:-scale-x-100" />
     </button>
   );
+}
+
+function BlockedChip() {
+  return <StatusChip label={t('محظور')} color="var(--color-danger)" />;
 }

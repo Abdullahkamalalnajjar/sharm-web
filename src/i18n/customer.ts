@@ -1,6 +1,14 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "محظور": "Blocked",
+  "فك الحظر": "Unblock",
+  "احظر الحساب": "Block account",
+  "احظر": "Block",
+  "تحظر \"{n}\"؟ هيخرج من الأبلكيشن ومش هيقدر يدخل تاني لحد ما تفك الحظر.": "Block \"{n}\"? They will be signed out and can't sign in again until you unblock them.",
+  "تفك الحظر عن \"{n}\"؟": "Unblock \"{n}\"?",
+  "الحساب اتحظر": "Account blocked",
+  "الحظر اتفك": "Account unblocked",
   "صورة الإشعار (اختياري)": "Notification picture (optional)",
   "اختار قسم أو أكتر. أول قسم تختاره هو الأساسي.": "Pick one or more categories. The first one you pick is the main one.",
   "أساسي": "Main",
@@ -328,6 +336,14 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "محظور": "Заблокирован",
+  "فك الحظر": "Разблокировать",
+  "احظر الحساب": "Заблокировать аккаунт",
+  "احظر": "Заблокировать",
+  "تحظر \"{n}\"؟ هيخرج من الأبلكيشن ومش هيقدر يدخل تاني لحد ما تفك الحظر.": "Заблокировать «{n}»? Пользователь выйдет из приложения и не сможет войти, пока вы не снимете блокировку.",
+  "تفك الحظر عن \"{n}\"؟": "Разблокировать «{n}»?",
+  "الحساب اتحظر": "Аккаунт заблокирован",
+  "الحظر اتفك": "Аккаунт разблокирован",
   "صورة الإشعار (اختياري)": "Картинка уведомления (необязательно)",
   "اختار قسم أو أكتر. أول قسم تختاره هو الأساسي.": "Выберите одну или несколько категорий. Первая выбранная — основная.",
   "أساسي": "Основная",

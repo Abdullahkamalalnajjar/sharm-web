@@ -1,6 +1,14 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "محظور": "Engellendi",
+  "فك الحظر": "Engeli kaldır",
+  "احظر الحساب": "Hesabı engelle",
+  "احظر": "Engelle",
+  "تحظر \"{n}\"؟ هيخرج من الأبلكيشن ومش هيقدر يدخل تاني لحد ما تفك الحظر.": "\"{n}\" engellensin mi? Uygulamadan çıkış yapılır ve engel kalkana kadar tekrar giriş yapamaz.",
+  "تفك الحظر عن \"{n}\"؟": "\"{n}\" engeli kaldırılsın mı?",
+  "الحساب اتحظر": "Hesap engellendi",
+  "الحظر اتفك": "Engel kaldırıldı",
   "صورة الإشعار (اختياري)": "Bildirim resmi (isteğe bağlı)",
   'announce|بيفتح': 'Açar',
   'من غير لينك': 'Bağlantı yok',
@@ -772,6 +780,7 @@ export const tr: Record<string, string> = {
   'التحقق من الرقم انتهى، جرّب تاني': 'Telefon doğrulamasının süresi doldu, tekrar dene',
   'الدخول بجوجل فشل، جرّب تاني': 'Google ile giriş başarısız, tekrar dene',
   'الإيميل أو الباسورد غلط': 'E-posta veya şifre hatalı',
+  'حسابك متوقف. كلّم خدمة العملاء.': 'Hesabınız engellendi. Destekle iletişime geçin.',
   'نقاطك مش كفاية': 'Yeterli puanın yok',
   'اختار عنوان التوصيل': 'Teslimat adresi seç',
   'تقدر تقيّم بعد ما الأوردر يوصل': 'Sipariş teslim edildikten sonra değerlendirebilirsin',

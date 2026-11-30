@@ -1,6 +1,14 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "محظور": "Bloccato",
+  "فك الحظر": "Sblocca",
+  "احظر الحساب": "Blocca account",
+  "احظر": "Blocca",
+  "تحظر \"{n}\"؟ هيخرج من الأبلكيشن ومش هيقدر يدخل تاني لحد ما تفك الحظر.": "Bloccare \"{n}\"? Verrà disconnesso e non potrà accedere finché non lo sblocchi.",
+  "تفك الحظر عن \"{n}\"؟": "Sbloccare \"{n}\"?",
+  "الحساب اتحظر": "Account bloccato",
+  "الحظر اتفك": "Account sbloccato",
   "صورة الإشعار (اختياري)": "Immagine della notifica (facoltativa)",
   'announce|بيفتح': 'Apre',
   'من غير لينك': 'Nessun link',
@@ -772,6 +780,7 @@ export const it: Record<string, string> = {
   'التحقق من الرقم انتهى، جرّب تاني': 'La verifica del telefono è scaduta, riprova',
   'الدخول بجوجل فشل، جرّب تاني': 'Accesso con Google non riuscito, riprova',
   'الإيميل أو الباسورد غلط': 'Email o password errata',
+  'حسابك متوقف. كلّم خدمة العملاء.': 'Il tuo account è stato bloccato. Contatta l\'assistenza.',
   'نقاطك مش كفاية': 'Non hai abbastanza punti',
   'اختار عنوان التوصيل': 'Scegli un indirizzo di consegna',
   'تقدر تقيّم بعد ما الأوردر يوصل': 'Potrai valutare quando l\'ordine sarà consegnato',

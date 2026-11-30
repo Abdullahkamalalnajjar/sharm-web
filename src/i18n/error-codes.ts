@@ -23,6 +23,7 @@ export const errorTexts: Record<string, string> = {
   "Invalid_Firebase_Token": "التحقق من الرقم انتهى، جرّب تاني",
   "Invalid_Google_Token": "الدخول بجوجل فشل، جرّب تاني",
   "Invalid_Login_Attempt": "الإيميل أو الباسورد غلط",
+  "Account_Blocked": "حسابك متوقف. كلّم خدمة العملاء.",
   "Loyalty.NotEnoughPoints": "نقاطك مش كفاية",
   "Order.AddressRequired": "اختار عنوان التوصيل",
   "Order.CannotRate": "تقدر تقيّم بعد ما الأوردر يوصل",
