@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useCart, useMenu, useOffers, useStore } from '@/api/queries';
 import { AutoSwipeOffers } from './OfferCards';
 import { AppImage, EmptyView, ErrorView, Loading, SectionHeader } from '@/components/ui';
+import { ScreenshotGuard } from '@/components/ScreenshotGuard';
 import { discountLabel, formatPrice, formatStoreHours } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
 import { localized } from '@/lib/localized';
@@ -50,6 +51,7 @@ export function StorePage() {
           <ErrorView message={(store.error as Error)?.message ?? t('حصل خطأ')} onRetry={retry} />
         ) : (
           <>
+            <ScreenshotGuard enabled={store.data.categoryIcon === 'pharmacy'} />
             <TopBar store={store.data} />
             <SearchField value={query} onChange={setQuery} />
             <StoreInfo store={store.data} />

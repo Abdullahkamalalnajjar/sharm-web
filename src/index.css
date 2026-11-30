@@ -291,3 +291,19 @@
     transform: none;
   }
 }
+
+/* Pharmacy pages (ScreenshotGuard): no selecting, saving pictures or printing. */
+body.no-capture {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body.no-capture img {
+  -webkit-user-drag: none;
+  pointer-events: auto;
+}
+@media print {
+  body.no-capture {
+    display: none !important;
+  }
+}

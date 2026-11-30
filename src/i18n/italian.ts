@@ -1,6 +1,8 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "صفحات الصيدلية محمية": "Le pagine della farmacia sono protette",
+  "مش مسموح بتصوير الشاشة في صفحات الصيدلية.": "Gli screenshot non sono consentiti nelle pagine della farmacia.",
   "دوّر على أكلة أو صنف أو مطعم": "Cerca un piatto, prodotto o ristorante",
   "اكتب اسم الأكلة أو الصنف، زي \"بيتزا\" أو \"برجر\"": "Scrivi un piatto o prodotto, come \"pizza\" o \"burger\"",
   "نتيجة": "risultati",

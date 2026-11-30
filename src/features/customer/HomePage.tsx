@@ -5,9 +5,10 @@ import { useDeliveryLocation, useStores, useStoreCategories } from '@/api/querie
 import { Button, EmptyView, ErrorView, Loading, CountPill } from '@/components/ui';
 import { HOME_OFFERS } from '@/lib/home-content';
 import { t, tIn } from '@/lib/i18n';
-import { categoryIdsFor, flattenCategories } from '@/lib/categories';
+import { categoryIdsFor, flattenCategories, mainCategoryOf } from '@/lib/categories';
 import { localized } from '@/lib/localized';
 import { useBrowse } from '@/store/ui';
+import { ScreenshotGuard } from '@/components/ScreenshotGuard';
 
 import { AreaGrid, CategoryArc, DailyOffersRow, SubCategoryChips, HomeHeader, NearestPanel, OffersCarousel, OpenNowCarousel, SectionHead } from './HomeSections';
 import { SHOWCASE_GRID } from './Showcase';
@@ -61,6 +62,8 @@ export function HomePage() {
   return (
     <div>
       <h1 className="sr-only">MARID Egypt - {location ? t(location.title) : ''}</h1>
+      {/* The pharmacy category, like in the apps. */}
+      <ScreenshotGuard enabled={mainCategoryOf(categories, categoryId)?.icon === 'pharmacy'} />
       <HomeHeader categories={categories} />
       <CategoryArc categories={categories} />
       <SubCategoryChips categories={categories} />

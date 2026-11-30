@@ -1,6 +1,8 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "صفحات الصيدلية محمية": "Pharmacy pages are protected",
+  "مش مسموح بتصوير الشاشة في صفحات الصيدلية.": "Screenshots aren't allowed on pharmacy pages.",
   "دوّر على أكلة أو صنف أو مطعم": "Search for a dish, item or restaurant",
   "اكتب اسم الأكلة أو الصنف، زي \"بيتزا\" أو \"برجر\"": "Type a dish or item, like \"pizza\" or \"burger\"",
   "نتيجة": "results",
@@ -344,6 +346,8 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "صفحات الصيدلية محمية": "Страницы аптеки защищены",
+  "مش مسموح بتصوير الشاشة في صفحات الصيدلية.": "Скриншоты на страницах аптеки запрещены.",
   "دوّر على أكلة أو صنف أو مطعم": "Найти блюдо, товар или ресторан",
   "اكتب اسم الأكلة أو الصنف، زي \"بيتزا\" أو \"برجر\"": "Введите блюдо или товар, например «пицца» или «бургер»",
   "نتيجة": "результатов",
