@@ -1,6 +1,7 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "المطلوب": "Amount due",
   "{n} منتج في سلتك": "{n} items in your cart",
   "ضيف حاجات تانية": "Add more",
   "ملخص الطلب": "Order summary",
@@ -356,6 +357,7 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "المطلوب": "К оплате",
   "{n} منتج في سلتك": "{n} товаров в корзине",
   "ضيف حاجات تانية": "Добавить ещё",
   "ملخص الطلب": "Сводка заказа",

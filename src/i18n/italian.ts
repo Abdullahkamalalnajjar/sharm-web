@@ -1,6 +1,7 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "المطلوب": "Da pagare",
   "{n} منتج في سلتك": "{n} prodotti nel carrello",
   "ضيف حاجات تانية": "Aggiungi altro",
   "المجموع ({n} منتج)": "Subtotale ({n} prodotti)",

@@ -1,6 +1,7 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "المطلوب": "Ödenecek tutar",
   "{n} منتج في سلتك": "Sepetinde {n} ürün var",
   "ضيف حاجات تانية": "Daha fazla ekle",
   "المجموع ({n} منتج)": "Ara toplam ({n} ürün)",

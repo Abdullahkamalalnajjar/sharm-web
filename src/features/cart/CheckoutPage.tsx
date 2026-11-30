@@ -8,7 +8,7 @@ import { ordersApi } from '@/api';
 import { errorMessage } from '@/api/client';
 import { keys, useAddresses, useCart, useDeliveryQuote, useMyWallet, useScheduleSlots, useScheduledCart } from '@/api/queries';
 import { PageHeader } from '@/components/layout/AppShell';
-import { Button, Chip, EmptyView, ErrorView, IconWell, Loading, SectionHeader, Sheet, SoftCard, Switch, TextArea, TextField } from '@/components/ui';
+import { Button, Chip, EmptyView, ErrorView, IconWell, Loading, Sheet, SoftCard, Switch, TextArea, TextField } from '@/components/ui';
 import { AddressFormSheet } from '@/features/addresses/AddressForm';
 import { addressIcon } from '@/features/customer/DeliveryPicker';
 import { addressDetails, dateLocale, formatPercent, formatPrice } from '@/lib/format';
@@ -89,194 +89,197 @@ export function CheckoutPage() {
     }
   }
 
-  return (
-    <div className="mx-auto max-w-2xl pb-28">
-      <PageHeader title={t('تأكيد الطلب')} />
-      <div className="px-4">
-        <SectionHeader title={t('التوصيل لـ')} action={t('إضافة عنوان')} onAction={() => setFormOpen(true)} className="pt-2" />
-        {addresses.isLoading ? (
-          <Loading className="py-6" />
-        ) : addresses.isError ? (
-          <ErrorView message={(addresses.error as Error).message} onRetry={() => addresses.refetch()} />
-        ) : list.length === 0 ? (
-          <SoftCard as="button" onClick={() => setFormOpen(true)} className="flex items-center gap-3 p-4">
-            <IconWell icon={MapPinPlus} filled />
-            <span className="font-bold text-ink">{t('ضيف عنوان التوصيل الأول')}</span>
-          </SoftCard>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {list.map((a) => (
-              <AddressOption key={a.id} address={a} selected={a.id === selected?.id} onSelect={() => setAddressId(a.id)} />
-            ))}
-          </div>
-        )}
+  const placeButton = (
+    <Button block size="lg" loading={placing} disabled={!selected || !cart.canCheckout || needsTime} onClick={place}>
+      {needsTime ? t('اختار ميعاد التوصيل') : t('تأكيد الطلب • {price}', { price: formatPrice(toPay) })}
+    </Button>
+  );
 
-        {store?.allowsScheduledOrders && (
+  const summary = (
+    <SoftCard className="overflow-hidden">
+      <h2 className="border-b border-line px-5 py-3.5 text-[16px] font-extrabold text-ink">{t('ملخص الطلب')}</h2>
+      <div className="px-5 py-4">
+        {cart.stores.map((s) => (
+          <div key={s.storeId} className="flex items-center gap-2 py-1">
+            <Store className="size-[18px] text-accent" />
+            <span className="min-w-0 flex-1 truncate text-ink">
+              {t('{store} ({n} منتج)', { store: s.storeName, n: s.lines.reduce((n, l) => n + l.quantity, 0) })}
+            </span>
+            <span className="text-ink-2">{formatPrice(s.subtotal)}</span>
+          </div>
+        ))}
+        <div className="my-2.5 border-t border-line" />
+        <Row label={t('المنتجات')} value={formatPrice(cart.subtotal)} />
+        {discount > 0 && <Row label={t('خصم الكوبون ({code})', { code: coupon?.code ?? '' })} value={<span className="text-success">−{formatPrice(discount)}</span>} />}
+        {taxAmount > 0 && (
+          <Row label={t('ضريبة المحل ({p})', { p: formatPercent(cart.taxPercent ?? cart.stores[0]?.taxPercent ?? 0) })} value={formatPrice(taxAmount)} />
+        )}
+        <Row
+          label={quote.data ? t('التوصيل ({km} كم)', { km: quote.data.distanceKm.toFixed(1) }) : t('التوصيل')}
+          value={
+            !selected ? (
+              <span className="text-[13px] text-warning">{t('اختار العنوان')}</span>
+            ) : quote.data ? (
+              formatPrice(quote.data.deliveryFee)
+            ) : quote.isError ? (
+              <span className="text-[13px] text-danger">{t('مش قادر أحسبه')}</span>
+            ) : (
+              <span className="text-[13px] text-ink-3">{t('بيتحسب…')}</span>
+            )
+          }
+        />
+        {tip > 0 && <Row label={t('بقشيش للمندوب 💚')} value={formatPrice(tip)} />}
+        {walletBalance > 0 && (
           <>
-            <SectionHeader title={t('ميعاد التوصيل')} />
-            <SoftCard className="p-1.5">
-              {!scheduleOnly && (
-                <TimeOption selected={scheduledFor === null} onClick={() => setScheduledFor(null)} title={t('في أسرع وقت')} />
-              )}
-              <TimeOption
-                selected={scheduledFor !== null}
-                onClick={() => setSlotsOpen(true)}
-                title={scheduledFor ? formatScheduledTime(scheduledFor) : t('حدد ميعاد')}
-                subtitle={scheduledFor ? t('دوس عشان تغيّر') : t('النهارده أو بكرة')}
-              />
-            </SoftCard>
+            <div className="my-2 flex items-center gap-3 rounded-xl bg-surface-alt px-3 py-2.5">
+              <Wallet className="size-5 shrink-0 text-success" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-ink">{t('ادفع من المحفظة')}</span>
+                <span className="block text-xs text-ink-3">{t('رصيدك {amount}', { amount: formatPrice(walletBalance) })}</span>
+              </span>
+              <Switch checked={useWallet} onChange={setUseWallet} label={t('ادفع من المحفظة')} />
+            </div>
+            {fromWallet > 0 && <Row label={t('من المحفظة')} value={<span className="text-success">− {formatPrice(fromWallet)}</span>} />}
           </>
         )}
-
-        <SectionHeader title={t('كود الخصم')} />
-        <SoftCard className="p-3">
-          {coupon ? (
-            <div className="flex items-center gap-2.5">
-              <Tag className="size-5 text-success" />
-              <span className="flex-1 font-extrabold text-ink">
-                {coupon.code} <span className="text-success">−{formatPrice(discount)}</span>
-              </span>
-              <button type="button" title={t('شيل الكوبون')} onClick={() => setCoupon(null)} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-surface-alt">
-                <X className="size-5" />
-              </button>
-            </div>
-          ) : (
-            <form
-              className="flex items-center gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                applyCoupon();
-              }}
-            >
-              <TextField
-                className="flex-1"
-                name="coupon"
-                ltr
-                maxLength={30}
-                autoCapitalize="characters"
-                placeholder={t('اكتب كود الخصم')}
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value)}
-                disabled={checkingCoupon}
-              />
-              <Button type="submit" disabled={checkingCoupon || !couponCode.trim()}>
-                {t('تطبيق')}
-              </Button>
-            </form>
-          )}
-        </SoftCard>
-
-        <SectionHeader title={t('ملخص الطلب')} />
-        <SoftCard className="p-4">
-          {cart.stores.map((s) => (
-            <div key={s.storeId} className="flex items-center gap-2 py-1">
-              <Store className="size-[18px] text-accent" />
-              <span className="flex-1 text-ink">
-                {t('{store} ({n} منتج)', { store: s.storeName, n: s.lines.reduce((n, l) => n + l.quantity, 0) })}
-              </span>
-              <span className="text-ink-2">{formatPrice(s.subtotal)}</span>
-            </div>
-          ))}
-          <div className="my-2.5 border-t border-line" />
-          <Row label={t('المنتجات')} value={formatPrice(cart.subtotal)} />
-          {discount > 0 && <Row label={t('خصم الكوبون ({code})', { code: coupon?.code ?? '' })} value={<span className="text-success">−{formatPrice(discount)}</span>} />}
-          {taxAmount > 0 && (
-            <Row
-              label={t('ضريبة المحل ({p})', { p: formatPercent(cart.taxPercent ?? cart.stores[0]?.taxPercent ?? 0) })}
-              value={formatPrice(taxAmount)}
-            />
-          )}
-          <Row
-            label={quote.data ? t('التوصيل ({km} كم)', { km: quote.data.distanceKm.toFixed(1) }) : t('التوصيل')}
-            value={
-              !selected ? (
-                <span className="text-[13px] text-warning">{t('اختار العنوان')}</span>
-              ) : quote.data ? (
-                formatPrice(quote.data.deliveryFee)
-              ) : quote.isError ? (
-                <span className="text-[13px] text-danger">{t('مش قادر أحسبه')}</span>
-              ) : (
-                <span className="text-[13px] text-ink-3">{t('بيتحسب…')}</span>
-              )
-            }
-          />
-          {tip > 0 && <Row label={t('بقشيش للمندوب 💚')} value={formatPrice(tip)} />}
-          <div className="my-2.5 border-t border-line" />
-          <Row label={t('الإجمالي')} value={<span className="text-lg font-extrabold text-ink">{formatPrice(total)}</span>} />
-          {walletBalance > 0 && (
-            <>
-              <div className="my-1.5 flex items-center gap-3 rounded-xl bg-surface-alt px-3 py-2.5">
-                <Wallet className="size-5 shrink-0 text-success" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold text-ink">{t('ادفع من المحفظة')}</span>
-                  <span className="block text-xs text-ink-3">{t('رصيدك {amount}', { amount: formatPrice(walletBalance) })}</span>
-                </span>
-                <Switch checked={useWallet} onChange={setUseWallet} label={t('ادفع من المحفظة')} />
-              </div>
-              {fromWallet > 0 && (
-                <Row label={t('من المحفظة')} value={<span className="text-success">− {formatPrice(fromWallet)}</span>} />
-              )}
-            </>
-          )}
-          <Row
-            label={t('الدفع')}
-            value={
-              <span className="inline-flex items-center gap-1.5">
-                <Banknote className="size-4 text-ink-2" />
-                {t('كاش عند الاستلام')}
-              </span>
-            }
-          />
-        </SoftCard>
-
-        <SectionHeader title={t('بقشيش للمندوب')} />
-        <p className="-mt-1 mb-2 text-xs text-ink-3">{t('اختياري، وبيروح كله للمندوب.')}</p>
-        <div className="flex flex-wrap gap-2">
-          {TIP_CHOICES.map((amount) => (
-            <Chip
-              key={amount}
-              selected={!customTip && tip === amount}
-              onClick={() => {
-                setCustomTip(false);
-                setTip(amount);
-              }}
-            >
-              {amount === 0 ? t('من غير') : formatPrice(amount)}
-            </Chip>
-          ))}
-          <Chip selected={customTip} onClick={() => setCustomTip(true)}>
-            {t('مبلغ تاني')}
-          </Chip>
+        <div className="mt-2 flex items-center border-t border-dashed border-line pt-3">
+          <span className="font-extrabold text-ink">{t('المطلوب')}</span>
+          <span className="flex-1" />
+          <span className="text-xl font-extrabold text-accent">{formatPrice(toPay)}</span>
         </div>
-        {customTip && (
-          <TextField
-            className="mt-2"
-            name="tip"
-            type="number"
-            inputMode="decimal"
-            ltr
-            min={0}
-            max={1000}
-            label={t('المبلغ (ج.م)')}
-            value={tip || ''}
-            onChange={(e) => setTip(Math.min(1000, Math.max(0, Number(e.target.value) || 0)))}
-          />
-        )}
-
-        <SectionHeader title={t('ملاحظة للطلب')} />
-        <TextArea name="note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('مثلاً: رن الجرس مرتين، أو اتصل قبل ما توصل')} />
-        <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-3">
-          <Info className="size-4 shrink-0" />
-          {t('سعر التوصيل حسب المسافة من المحل لعنوانك. بعد ما تأكد، الإدارة هتراجع الطلب وتقدر تتابع الحالة من "طلباتي".')}
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-2">
+          <Banknote className="size-4" />
+          {t('الدفع')}: {t('كاش عند الاستلام')}
         </p>
+        <div className="mt-4 hidden lg:block">{placeButton}</div>
+      </div>
+    </SoftCard>
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl pb-28 lg:pb-10">
+      <PageHeader title={t('تأكيد الطلب')} />
+      <div className="grid gap-5 px-4 lg:grid-cols-[1fr_380px] lg:items-start">
+        <div className="flex flex-col gap-4">
+          <Step n={1} title={t('التوصيل لـ')} action={list.length > 0 ? { label: t('إضافة عنوان'), onClick: () => setFormOpen(true) } : undefined}>
+            {addresses.isLoading ? (
+              <Loading className="py-6" />
+            ) : addresses.isError ? (
+              <ErrorView message={(addresses.error as Error).message} onRetry={() => addresses.refetch()} />
+            ) : list.length === 0 ? (
+              <button type="button" onClick={() => setFormOpen(true)} className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-line p-4 text-start hover:border-brand">
+                <IconWell icon={MapPinPlus} filled />
+                <span className="font-bold text-ink">{t('ضيف عنوان التوصيل الأول')}</span>
+              </button>
+            ) : (
+              <div className="grid gap-2.5 md:grid-cols-2">
+                {list.map((a) => (
+                  <AddressOption key={a.id} address={a} selected={a.id === selected?.id} onSelect={() => setAddressId(a.id)} />
+                ))}
+              </div>
+            )}
+          </Step>
+
+          {store?.allowsScheduledOrders && (
+            <Step n={2} title={t('ميعاد التوصيل')}>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {!scheduleOnly && <TimeOption selected={scheduledFor === null} onClick={() => setScheduledFor(null)} title={t('في أسرع وقت')} />}
+                <TimeOption
+                  selected={scheduledFor !== null}
+                  onClick={() => setSlotsOpen(true)}
+                  title={scheduledFor ? formatScheduledTime(scheduledFor) : t('حدد ميعاد')}
+                  subtitle={scheduledFor ? t('دوس عشان تغيّر') : t('النهارده أو بكرة')}
+                />
+              </div>
+            </Step>
+          )}
+
+          <Step n={store?.allowsScheduledOrders ? 3 : 2} title={t('بقشيش للمندوب')} hint={t('اختياري، وبيروح كله للمندوب.')}>
+            <div className="flex flex-wrap gap-2">
+              {TIP_CHOICES.map((amount) => (
+                <Chip
+                  key={amount}
+                  selected={!customTip && tip === amount}
+                  onClick={() => {
+                    setCustomTip(false);
+                    setTip(amount);
+                  }}
+                >
+                  {amount === 0 ? t('من غير') : formatPrice(amount)}
+                </Chip>
+              ))}
+              <Chip selected={customTip} onClick={() => setCustomTip(true)}>
+                {t('مبلغ تاني')}
+              </Chip>
+            </div>
+            {customTip && (
+              <TextField
+                className="mt-3 max-w-xs"
+                name="tip"
+                type="number"
+                inputMode="decimal"
+                ltr
+                min={0}
+                max={1000}
+                label={t('المبلغ (ج.م)')}
+                value={tip || ''}
+                onChange={(e) => setTip(Math.min(1000, Math.max(0, Number(e.target.value) || 0)))}
+              />
+            )}
+          </Step>
+
+          <Step n={store?.allowsScheduledOrders ? 4 : 3} title={t('كود الخصم')}>
+            {coupon ? (
+              <div className="flex items-center gap-2.5 rounded-2xl bg-success/10 px-3.5 py-3">
+                <Tag className="size-5 text-success" />
+                <span className="flex-1 font-extrabold text-ink">
+                  {coupon.code} <span className="text-success">−{formatPrice(discount)}</span>
+                </span>
+                <button type="button" title={t('شيل الكوبون')} onClick={() => setCoupon(null)} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-surface-alt">
+                  <X className="size-5" />
+                </button>
+              </div>
+            ) : (
+              <form
+                className="flex items-center gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  applyCoupon();
+                }}
+              >
+                <TextField
+                  className="flex-1"
+                  name="coupon"
+                  ltr
+                  maxLength={30}
+                  autoCapitalize="characters"
+                  placeholder={t('اكتب كود الخصم')}
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value)}
+                  disabled={checkingCoupon}
+                />
+                <Button type="submit" size="md" disabled={checkingCoupon || !couponCode.trim()}>
+                  {t('تطبيق')}
+                </Button>
+              </form>
+            )}
+          </Step>
+
+          <Step n={store?.allowsScheduledOrders ? 5 : 4} title={t('ملاحظة للطلب')}>
+            <TextArea name="note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('مثلاً: رن الجرس مرتين، أو اتصل قبل ما توصل')} />
+            <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-3">
+              <Info className="size-4 shrink-0" />
+              {t('سعر التوصيل حسب المسافة من المحل لعنوانك. بعد ما تأكد، الإدارة هتراجع الطلب وتقدر تتابع الحالة من "طلباتي".')}
+            </p>
+          </Step>
+        </div>
+
+        <div className="lg:sticky lg:top-24">{summary}</div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg/95 to-transparent px-4 pt-4 pb-[max(env(safe-area-inset-bottom),12px)]">
-        <div className="mx-auto max-w-2xl">
-          <Button block loading={placing} disabled={!selected || !cart.canCheckout || needsTime} onClick={place}>
-            {needsTime ? t('اختار ميعاد التوصيل') : t('تأكيد الطلب • {price}', { price: formatPrice(toPay) })}
-          </Button>
-        </div>
+      {/* Phones and tablets: the button stays at the bottom. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg/95 to-transparent px-4 pt-4 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden">
+        <div className="mx-auto max-w-2xl">{placeButton}</div>
       </div>
 
       <AddressFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={(a) => setAddressId(a.id)} />
@@ -294,9 +297,35 @@ export function CheckoutPage() {
   );
 }
 
+/** A numbered part of the checkout. */
+function Step({ n, title, hint, action, children }: { n: number; title: string; hint?: string; action?: { label: string; onClick: () => void }; children: React.ReactNode }) {
+  return (
+    <SoftCard className="p-4 md:p-5">
+      <div className="mb-3 flex items-center gap-2.5">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-[13px] font-extrabold text-white tabular-nums">{n}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-extrabold text-ink">{title}</span>
+          {hint && <span className="block text-xs text-ink-3">{hint}</span>}
+        </span>
+        {action && (
+          <button type="button" onClick={action.onClick} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-bold text-brand-ink hover:bg-brand/8">
+            <MapPinPlus className="size-4" />
+            {action.label}
+          </button>
+        )}
+      </div>
+      {children}
+    </SoftCard>
+  );
+}
+
 function TimeOption({ selected, onClick, title, subtitle }: { selected: boolean; onClick: () => void; title: string; subtitle?: string }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl p-3 text-start hover:bg-surface-alt">
+    <button
+      type="button"
+      onClick={onClick}
+      className={clsx('flex w-full items-center gap-3 rounded-2xl border p-3.5 text-start transition-colors', selected ? 'border-brand bg-brand/5' : 'border-line hover:bg-surface-alt')}
+    >
       {selected ? <CircleDot className="size-6 text-brand-ink" /> : <Circle className="size-6 text-ink-3" />}
       <span className="flex-1">
         <span className="block font-bold text-ink">{title}</span>
@@ -376,7 +405,7 @@ function AddressOption({ address, selected, onSelect }: { address: Address; sele
     <button
       type="button"
       onClick={onSelect}
-      className={clsx('card flex w-full items-center gap-3 p-3.5 text-start transition-colors', selected ? 'border-brand' : 'hover:border-surface-high')}
+      className={clsx('flex w-full items-center gap-3 rounded-2xl border p-3.5 text-start transition-colors', selected ? 'border-brand bg-brand/5 ring-1 ring-brand' : 'border-line hover:border-surface-high')}
     >
       <IconWell icon={Icon} size={42} filled={selected} />
       <span className="min-w-0 flex-1">
