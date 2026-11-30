@@ -23,6 +23,11 @@ export function ScreenshotGuard({ enabled }: { enabled: boolean }) {
     };
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
+      // macOS takes Cmd+Shift+3/4/5 before the page sees the digit: cover as soon as Cmd and Shift are both down.
+      if (e.type === 'keydown' && ((key === 'shift' && e.metaKey) || (key === 'meta' && e.shiftKey))) {
+        cover(4000);
+        return;
+      }
       const shortcut =
         key === 'printscreen' ||
         (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key)) || // macOS, Windows + Shift + S
@@ -33,12 +38,17 @@ export function ScreenshotGuard({ enabled }: { enabled: boolean }) {
       if (key === 'printscreen') navigator.clipboard?.writeText('').catch(() => {});
     };
     const onBlur = () => cover();
+    // Cmd / Shift let go: the screenshot shortcut was not used (keep the cover a moment for Cmd+Shift+4's selection).
+    const onKeyUp = (e: KeyboardEvent) => {
+      if ((e.key === 'Meta' || e.key === 'Shift') && !e.metaKey && !e.shiftKey) cover(1500);
+    };
     const onFocus = () => setCovered(false);
     const onVisibility = () => (document.hidden ? cover() : setCovered(false));
     const stop = (e: Event) => e.preventDefault();
 
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('keyup', onKey, true);
+    window.addEventListener('keyup', onKeyUp, true);
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
@@ -50,6 +60,7 @@ export function ScreenshotGuard({ enabled }: { enabled: boolean }) {
       document.body.classList.remove('no-capture');
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('keyup', onKey, true);
+      window.removeEventListener('keyup', onKeyUp, true);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
