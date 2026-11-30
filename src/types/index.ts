@@ -124,6 +124,9 @@ export interface NearbyStore {
   /** An optional second daily period; both null when the store has one. */
   secondOpensAt?: string | null;
   secondClosesAt?: string | null;
+  /** The biggest discount on its menu (0 when none), and whether every product has it. */
+  maxDiscountPercent?: number;
+  discountOnWholeMenu?: boolean;
 }
 
 export interface StoreInput {

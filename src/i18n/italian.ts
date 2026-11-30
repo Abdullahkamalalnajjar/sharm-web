@@ -1,6 +1,8 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "خصم {p}% على كل المنيو": "{p}% di sconto su tutto il menù",
+  "خصم لحد {p}%": "Sconti fino al {p}%",
   "محظور": "Bloccato",
   "فك الحظر": "Sblocca",
   "احظر الحساب": "Blocca account",

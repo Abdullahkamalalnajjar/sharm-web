@@ -32,7 +32,7 @@ import { flattenCategories, mainCategoryOf } from '@/lib/categories';
 import type { NearbyStore, StoreCategory } from '@/types';
 
 import { ArcPicker, isRtl, useOpenCustomOrder, type ArcPickerItem } from './Showcase';
-import { Cover, OpenStoreCard } from './StoreBits';
+import { Cover, OpenStoreCard, StoreDiscountBadge } from './StoreBits';
 
 // ---------- Building blocks ----------
 
@@ -411,6 +411,7 @@ export function PlaceTile({ store }: { store: NearbyStore }) {
             : t('مفتوح')
           : storeStatusLabel(store)}
       </span>
+      <StoreDiscountBadge store={store} className="absolute bottom-9 start-3 z-[1]" />
       <span className="absolute inset-x-3 bottom-2 z-[1] truncate text-[1.1rem] font-black [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]">{localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}</span>
     </Link>
   );

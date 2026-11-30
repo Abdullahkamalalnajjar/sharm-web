@@ -1,6 +1,8 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "خصم {p}% على كل المنيو": "Tüm menüde %{p} indirim",
+  "خصم لحد {p}%": "%{p}'e varan indirim",
   "محظور": "Engellendi",
   "فك الحظر": "Engeli kaldır",
   "احظر الحساب": "Hesabı engelle",

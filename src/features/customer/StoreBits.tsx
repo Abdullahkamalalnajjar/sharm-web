@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { MapPin, Navigation, Plus } from 'lucide-react';
+import { MapPin, Navigation, Plus, Tag } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { AppImage, Price, StatusChip } from '@/components/ui';
@@ -77,6 +77,7 @@ export function OpenStoreCard({ store }: { store: NearbyStore }) {
       <div className="absolute inset-0 scrim" />
       <div className="absolute inset-0 p-3 flex flex-col">
         <h3 className="font-extrabold text-white text-[15px] truncate">{localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}</h3>
+        <StoreDiscountBadge store={store} className="mt-1 !text-[11px]" />
         {store.minOrderAmount > 0 ? (
           <Price value={store.minOrderAmount} prefix={tIn('price', 'من')} className="text-[12.5px] !text-highlight" />
         ) : (
@@ -97,6 +98,24 @@ export function OpenStoreCard({ store }: { store: NearbyStore }) {
         </div>
       </div>
     </Link>
+  );
+}
+
+/** "15% off the whole menu" or "Up to 15% off", when the store's menu has discounts. */
+export function StoreDiscountBadge({ store, className }: { store: NearbyStore; className?: string }) {
+  const percent = store.maxDiscountPercent ?? 0;
+  if (percent <= 0) return null;
+  const p = Number.isInteger(percent) ? String(percent) : percent.toFixed(1);
+  return (
+    <span
+      className={clsx(
+        'inline-flex w-fit items-center gap-1 rounded-full bg-[#FFF1E3] px-2.5 py-1 text-[12px] font-extrabold text-[#C2560E] shadow-[0_2px_6px_rgb(0_0_0/0.15)]',
+        className,
+      )}
+    >
+      <Tag className="size-3.5 text-[#E8741C]" />
+      {store.discountOnWholeMenu ? t('خصم {p}% على كل المنيو', { p }) : t('خصم لحد {p}%', { p })}
+    </span>
   );
 }
 
@@ -125,7 +144,12 @@ export function StoreCard({ store }: { store: NearbyStore }) {
     <ShowcaseCard
       to={`/store/${store.id}`}
       dimmed={!store.isOpen}
-      image={<Cover category={store} logoUrl={store.coverUrl ?? store.logoUrl} />}
+      image={
+        <>
+          <Cover category={store} logoUrl={store.coverUrl ?? store.logoUrl} />
+          <StoreDiscountBadge store={store} className="absolute bottom-2.5 start-2.5 z-[1]" />
+        </>
+      }
       badge={storeStatusLabel(store)}
       badgeClassName={store.isOpen ? 'bg-success text-white' : 'bg-surface-alt text-ink-2'}
       title={localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}

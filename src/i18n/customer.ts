@@ -1,6 +1,8 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "خصم {p}% على كل المنيو": "{p}% off the whole menu",
+  "خصم لحد {p}%": "Up to {p}% off",
   "محظور": "Blocked",
   "فك الحظر": "Unblock",
   "احظر الحساب": "Block account",
@@ -336,6 +338,8 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "خصم {p}% على كل المنيو": "Скидка {p}% на всё меню",
+  "خصم لحد {p}%": "Скидки до {p}%",
   "محظور": "Заблокирован",
   "فك الحظر": "Разблокировать",
   "احظر الحساب": "Заблокировать аккаунт",
