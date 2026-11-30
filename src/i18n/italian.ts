@@ -1,6 +1,7 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "صورة الإشعار (اختياري)": "Immagine della notifica (facoltativa)",
   'announce|بيفتح': 'Apre',
   'من غير لينك': 'Nessun link',
   'يفتح المنيو بتاعه': 'Apre il suo menu',

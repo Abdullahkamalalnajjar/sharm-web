@@ -1,11 +1,12 @@
 import clsx from 'clsx';
-import { Bell, Bike, ChevronRight, Gift, Globe, Megaphone, Search, Send, Store, UserRound, Users, type LucideIcon } from 'lucide-react';
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Bell, Bike, ChevronRight, Gift, Globe, ImageIcon, Megaphone, Search, Send, Store, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
 import { useAdminOffers, useAdminStores } from '@/api/queries';
 import { Button, InlineError, Loading, Sheet, SoftCard, TextArea, TextField } from '@/components/ui';
+import { ImagePickerField, noImageEdit, type ImageEdit } from '@/features/owner/ImagePicker';
 import { t, tIn } from '@/lib/i18n';
 import { runAction } from '@/lib/run-action';
 import { confirm, showMessage } from '@/store/ui';
@@ -70,6 +71,8 @@ export function AdminAnnouncementsPage() {
   const [target, setTarget] = useState<Target | null>(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  // An optional picture: in the push and beside the text in the inbox.
+  const [image, setImage] = useState<ImageEdit>(noImageEdit);
   const [picker, setPicker] = useState<'user' | 'target' | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +100,7 @@ export function AdminAnnouncementsPage() {
     setSending(true);
     let count = 0;
     const ok = await runAction(async () => {
+      const imageUrl = image.kind === 'picked' ? (await api.upload<{ imageUrl: string }>('/api/admin/announcements/image', image.file)).imageUrl : null;
       const result = await api.post<{ recipients: number }>('/api/admin/announcements', {
         audience,
         title: title.trim(),
@@ -104,6 +108,7 @@ export function AdminAnnouncementsPage() {
         userId: audience === 'OneUser' ? user!.userId : null,
         link,
         linkId: link === 'None' ? null : target!.id,
+        imageUrl,
       });
       count = result.recipients;
     });
@@ -112,6 +117,7 @@ export function AdminAnnouncementsPage() {
       setError(null);
       setTitle('');
       setBody('');
+      setImage(noImageEdit);
       showMessage(t('الإشعار اتبعت لـ {n} حساب', { n: count }));
     }
   }
@@ -180,6 +186,7 @@ export function AdminAnnouncementsPage() {
                 <TextArea label={t('نص الإشعار')} value={body} maxLength={BODY_MAX} rows={5} onChange={(e) => setBody(e.target.value)} />
                 <Counter n={body.length} max={BODY_MAX} />
               </div>
+              <ImagePickerField label={t('صورة الإشعار (اختياري)')} currentUrl={null} edit={image} onChange={setImage} placeholderIcon={ImageIcon} aspect="aspect-[2]" />
               <p className="text-xs text-ink-3">{t('بيتبعت زي ما هو مكتوب، من غير ترجمة.')}</p>
             </div>
           </Step>
@@ -237,6 +244,7 @@ export function AdminAnnouncementsPage() {
                 <p className={clsx('mt-0.5 line-clamp-4 whitespace-pre-line text-[13px] leading-snug', body.trim() ? 'text-black/75' : 'text-black/35')}>
                   {body.trim() || t('نص الإشعار')}
                 </p>
+                {image.kind === 'picked' && <PreviewImage file={image.file} />}
               </div>
             </div>
             <div className="flex flex-col divide-y divide-line">
@@ -267,6 +275,13 @@ export function AdminAnnouncementsPage() {
       />
     </div>
   );
+}
+
+/** The picked picture under the text, like Android shows it. */
+function PreviewImage({ file }: { file: File }) {
+  const url = useMemo(() => URL.createObjectURL(file), [file]);
+  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  return <img src={url} alt="" className="mt-2 aspect-[2] w-full rounded-xl object-cover" />;
 }
 
 /** A numbered section of the form. */

@@ -1,6 +1,7 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "صورة الإشعار (اختياري)": "Bildirim resmi (isteğe bağlı)",
   'announce|بيفتح': 'Açar',
   'من غير لينك': 'Bağlantı yok',
   'يفتح المنيو بتاعه': 'Menüsünü açar',
