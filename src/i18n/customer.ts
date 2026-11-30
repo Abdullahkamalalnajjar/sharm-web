@@ -1,6 +1,16 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "{n} منتج في سلتك": "{n} items in your cart",
+  "ضيف حاجات تانية": "Add more",
+  "ملخص الطلب": "Order summary",
+  "المجموع ({n} منتج)": "Subtotal ({n} items)",
+  "ضريبة المحل": "Store tax",
+  "التوصيل": "Delivery",
+  "حسب المسافة": "By distance",
+  "الإجمالي": "Total",
+  "سعر التوصيل هتشوفه قبل ما تأكد الطلب.": "You'll see the delivery fee before you confirm.",
+  "كمّل تسوّق": "Keep shopping",
   "صفحات الصيدلية محمية": "Pharmacy pages are protected",
   "مش مسموح بتصوير الشاشة في صفحات الصيدلية.": "Screenshots aren't allowed on pharmacy pages.",
   "دوّر على أكلة أو صنف أو مطعم": "Search for a dish, item or restaurant",
@@ -346,6 +356,16 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "{n} منتج في سلتك": "{n} товаров в корзине",
+  "ضيف حاجات تانية": "Добавить ещё",
+  "ملخص الطلب": "Сводка заказа",
+  "المجموع ({n} منتج)": "Сумма ({n} товаров)",
+  "ضريبة المحل": "Налог магазина",
+  "التوصيل": "Доставка",
+  "حسب المسافة": "По расстоянию",
+  "الإجمالي": "Итого",
+  "سعر التوصيل هتشوفه قبل ما تأكد الطلب.": "Стоимость доставки вы увидите перед подтверждением.",
+  "كمّل تسوّق": "Продолжить покупки",
   "صفحات الصيدلية محمية": "Страницы аптеки защищены",
   "مش مسموح بتصوير الشاشة في صفحات الصيدلية.": "Скриншоты на страницах аптеки запрещены.",
   "دوّر على أكلة أو صنف أو مطعم": "Найти блюдо, товар или ресторан",

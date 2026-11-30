@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { AlertCircle, Info, Loader2, Minus, Plus, Sandwich, ShoppingBag, Store, Trash2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ChevronLeft, Info, Loader2, Minus, Plus, Sandwich, ShoppingBag, Store, Trash2, Truck } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 
 import { useCart, useCartMutations } from '@/api/queries';
@@ -29,23 +29,27 @@ export function CartPage() {
   const value = cart.data;
 
   return (
-    <div className="mx-auto max-w-3xl pb-8">
+    <div className="mx-auto max-w-5xl pb-10">
       <TabHeader
         title={t('السلة')}
         actions={
           value && value.stores.length > 0 ? (
             <button
               type="button"
-              className="text-sm font-bold text-danger px-2"
+              className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-danger hover:bg-danger/10"
               onClick={async () => {
                 if (await confirm(t('تفضّي السلة كلها؟'), t('فضّي'))) await runAction(() => clear.mutateAsync());
               }}
             >
+              <Trash2 className="size-4" />
               {t('فضّي السلة')}
             </button>
           ) : null
         }
       />
+      {value && value.stores.length > 0 && (
+        <p className="-mt-1 mb-4 px-4 text-sm text-ink-3">{t('{n} منتج في سلتك', { n: value.itemsCount })}</p>
+      )}
       {cart.isLoading ? (
         <Loading />
       ) : cart.isError ? (
@@ -61,7 +65,7 @@ export function CartPage() {
           }
         />
       ) : (
-        <div className="px-4 grid gap-4 lg:grid-cols-[1fr_340px] lg:items-start">
+        <div className="grid gap-5 px-4 lg:grid-cols-[1fr_360px] lg:items-start">
           <div className="flex flex-col gap-3.5">
             {value.stores.length > 1 && (
               <p className="flex items-center gap-1.5 text-[13px] text-ink-2">
@@ -83,19 +87,29 @@ export function CartPage() {
 function StoreGroupCard({ group }: { group: CartStoreGroup }) {
   return (
     <SoftCard className="overflow-hidden">
-      <div className="flex items-center gap-2.5 px-3.5 pt-3.5 pb-2.5">
-        <StoreAvatar category={{ categoryName: '', categoryIcon: group.categoryIcon }} logoUrl={group.logoUrl} size={40} />
-        <h3 className="flex-1 truncate font-extrabold text-ink">{group.storeName}</h3>
-        <StatusChip label={group.isOpen ? t('مفتوح') : t('مقفول')} color={group.isOpen ? 'var(--color-success)' : 'var(--color-ink-3)'} />
-      </div>
-      {group.lines.map((line) => (
-        <div key={line.id} className="border-t border-line mx-3.5">
-          <LineTile line={line} />
+      {/* Who it's from, with a way back to its menu. */}
+      <div className="flex items-center gap-3 border-b border-line bg-surface-alt/50 px-4 py-3">
+        <StoreAvatar category={{ categoryName: '', categoryIcon: group.categoryIcon }} logoUrl={group.logoUrl} size={44} />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[16px] font-extrabold text-ink">{group.storeName}</h3>
+          <StatusChip label={group.isOpen ? t('مفتوح') : t('مقفول')} color={group.isOpen ? 'var(--color-success)' : 'var(--color-ink-3)'} />
         </div>
-      ))}
-      <div className="border-t border-line px-3.5 py-3">
+        <Link
+          to={`/store/${group.storeId}`}
+          className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-bold text-brand-ink hover:border-brand"
+        >
+          <Plus className="size-4" />
+          {t('ضيف حاجات تانية')}
+        </Link>
+      </div>
+      <div className="divide-y divide-line px-4">
+        {group.lines.map((line) => (
+          <LineTile key={line.id} line={line} />
+        ))}
+      </div>
+      <div className="border-t border-line px-4 py-3">
         <div className="flex items-center text-ink-2">
-          <span>{t('إجمالي المحل')}</span>
+          <span className="text-sm">{t('إجمالي المحل')}</span>
           <span className="flex-1" />
           <span className="font-extrabold text-ink">{formatPrice(group.subtotal)}</span>
         </div>
@@ -137,13 +151,13 @@ function LineTile({ line }: { line: CartLine }) {
   const inc = () => runAction(() => setQuantity.mutateAsync({ itemId: line.id, quantity: line.quantity + 1, note: line.note }));
 
   return (
-    <div className={clsx('flex items-start gap-3 py-3', !orderable && 'opacity-55')}>
-      <div className="relative size-16 shrink-0 overflow-hidden rounded-[14px] bg-surface-alt grid place-items-center text-ink-3">
+    <div className={clsx('flex items-center gap-4 py-4', !orderable && 'opacity-55')}>
+      <div className="relative grid size-[84px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-surface-alt text-ink-3">
         <Sandwich className="size-6" />
         <AppImage url={line.imageUrl} fallback={null} className="absolute inset-0" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-bold text-ink">{localized(line.productName, line.productNameEn, line.productNameRu, line.productNameTr, line.productNameIt)}</p>
+        <p className="text-[15px] font-extrabold text-ink">{localized(line.productName, line.productNameEn, line.productNameRu, line.productNameTr, line.productNameIt)}</p>
         {optionNames.length > 0 && <p className="text-xs text-ink-2">{optionNames.join(' • ')}</p>}
         {line.note && <p className="text-xs text-ink-3">📝 {line.note}</p>}
         {issue && (
@@ -151,13 +165,13 @@ function LineTile({ line }: { line: CartLine }) {
             <StatusChip label={issue} color="var(--color-danger)" />
           </div>
         )}
-        <p className="mt-2 flex items-baseline gap-1.5">
-          <Price value={line.lineTotal} />
+        <p className="mt-1.5 flex items-baseline gap-1.5">
+          <Price value={line.lineTotal} className="text-[15px]" />
           {line.quantity > 1 && <span className="text-[11px] text-ink-3">{t('({price} للواحدة)', { price: formatPrice(line.unitPrice) })}</span>}
         </p>
       </div>
-      <div className="flex flex-col items-end gap-1">
-        <div className="flex h-9 items-center rounded-full bg-surface-alt">
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex h-10 items-center rounded-full border border-line bg-surface shadow-[0_2px_8px_rgb(0_0_0/0.06)]">
           <button type="button" aria-label={t('أقل')} disabled={busy} onClick={dec} className="grid h-9 w-[34px] place-items-center text-ink disabled:text-ink-3">
             {line.quantity > 1 ? <Minus className="size-[18px]" /> : <Trash2 className="size-[18px]" />}
           </button>
@@ -168,7 +182,7 @@ function LineTile({ line }: { line: CartLine }) {
             <Plus className="size-[18px]" />
           </button>
         </div>
-        <button type="button" disabled={busy} onClick={() => runAction(() => remove.mutateAsync(line.id))} className="text-xs font-bold text-ink-3 px-2 py-1 hover:text-ink">
+        <button type="button" disabled={busy} onClick={() => runAction(() => remove.mutateAsync(line.id))} className="px-2 py-0.5 text-xs font-bold text-ink-3 hover:text-danger">
           {t('شيل')}
         </button>
       </div>
@@ -200,23 +214,49 @@ function CheckoutBar({ cart }: { cart: Cart }) {
   const canGo = cart.canCheckout || schedulableOnly;
 
   return (
-    <SoftCard className="p-4 lg:sticky lg:top-20">
-      <div className="flex items-center text-ink-2">
-        <span>{t('{n} منتج', { n: cart.itemsCount })}</span>
-        <span className="flex-1" />
-        <span className="me-2">{t('المجموع')}</span>
-        <Price value={cart.subtotal} className="text-lg" />
+    <SoftCard className="overflow-hidden lg:sticky lg:top-24">
+      <h2 className="border-b border-line px-5 py-3.5 text-[16px] font-extrabold text-ink">{t('ملخص الطلب')}</h2>
+      <div className="flex flex-col gap-2.5 px-5 py-4 text-[14px]">
+        <div className="flex items-center text-ink-2">
+          <span>{t('المجموع ({n} منتج)', { n: cart.itemsCount })}</span>
+          <span className="flex-1" />
+          <span className="font-bold text-ink">{formatPrice(cart.subtotal)}</span>
+        </div>
+        {!!cart.taxAmount && (
+          <div className="flex items-center text-ink-2">
+            <span>{t('ضريبة المحل')}</span>
+            <span className="flex-1" />
+            <span className="font-bold text-ink">{formatPrice(cart.taxAmount)}</span>
+          </div>
+        )}
+        <div className="flex items-center text-ink-2">
+          <Truck className="me-1.5 size-4 text-ink-3" />
+          <span>{t('التوصيل')}</span>
+          <span className="flex-1" />
+          <span className="text-[13px] text-ink-3">{t('حسب المسافة')}</span>
+        </div>
+        <div className="mt-1 flex items-center border-t border-dashed border-line pt-3">
+          <span className="font-extrabold text-ink">{t('الإجمالي')}</span>
+          <span className="flex-1" />
+          <Price value={cart.subtotal + (cart.taxAmount ?? 0)} className="text-xl" />
+        </div>
+        <p className="text-[11.5px] leading-relaxed text-ink-3">{t('سعر التوصيل هتشوفه قبل ما تأكد الطلب.')}</p>
+        {blocker && (
+          <p className="flex items-start gap-1.5 rounded-xl bg-warning/10 px-3 py-2 text-xs font-semibold text-warning">
+            <AlertCircle className="size-4 shrink-0" />
+            {blocker}
+          </p>
+        )}
+        <Link to={schedulableOnly ? '/checkout?schedule=1' : '/checkout'} className={clsx('mt-1', !canGo && 'pointer-events-none')}>
+          <Button block size="lg" disabled={!canGo} className="justify-between">
+            <span>{schedulableOnly ? t('اطلب لميعاد') : t('كمّل الطلب')}</span>
+            <ArrowLeft className="size-5 ltr:-scale-x-100" />
+          </Button>
+        </Link>
       </div>
-      <p className="text-[11px] text-ink-3 mt-0.5">
-        {cart.taxAmount
-          ? t('غير ضريبة المحل {tax}. سعر التوصيل حسب المسافة، هتشوفه قبل ما تأكد', { tax: formatPrice(cart.taxAmount) })
-          : t('سعر التوصيل حسب المسافة، هتشوفه قبل ما تأكد')}
-      </p>
-      {blocker && <p className="mt-1.5 text-xs text-warning font-semibold">{blocker}</p>}
-      <Link to={schedulableOnly ? '/checkout?schedule=1' : '/checkout'} className={clsx(!canGo && 'pointer-events-none')}>
-        <Button block className="mt-3" disabled={!canGo}>
-          {schedulableOnly ? t('اطلب لميعاد') : t('كمّل الطلب')}
-        </Button>
+      <Link to="/" className="flex items-center justify-center gap-1 border-t border-line py-3 text-[13px] font-bold text-brand-ink hover:bg-surface-alt/60">
+        {t('كمّل تسوّق')}
+        <ChevronLeft className="size-4 ltr:-scale-x-100" />
       </Link>
     </SoftCard>
   );

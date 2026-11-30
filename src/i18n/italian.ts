@@ -1,6 +1,12 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "{n} منتج في سلتك": "{n} prodotti nel carrello",
+  "ضيف حاجات تانية": "Aggiungi altro",
+  "المجموع ({n} منتج)": "Subtotale ({n} prodotti)",
+  "حسب المسافة": "In base alla distanza",
+  "سعر التوصيل هتشوفه قبل ما تأكد الطلب.": "Vedrai il costo di consegna prima di confermare.",
+  "كمّل تسوّق": "Continua a fare acquisti",
   "صفحات الصيدلية محمية": "Le pagine della farmacia sono protette",
   "مش مسموح بتصوير الشاشة في صفحات الصيدلية.": "Gli screenshot non sono consentiti nelle pagine della farmacia.",
   "دوّر على أكلة أو صنف أو مطعم": "Cerca un piatto, prodotto o ristorante",

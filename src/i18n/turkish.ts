@@ -1,6 +1,12 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "{n} منتج في سلتك": "Sepetinde {n} ürün var",
+  "ضيف حاجات تانية": "Daha fazla ekle",
+  "المجموع ({n} منتج)": "Ara toplam ({n} ürün)",
+  "حسب المسافة": "Mesafeye göre",
+  "سعر التوصيل هتشوفه قبل ما تأكد الطلب.": "Teslimat ücretini onaylamadan önce göreceksin.",
+  "كمّل تسوّق": "Alışverişe devam et",
   "صفحات الصيدلية محمية": "Eczane sayfaları korunuyor",
   "مش مسموح بتصوير الشاشة في صفحات الصيدلية.": "Eczane sayfalarında ekran görüntüsü alınamaz.",
   "دوّر على أكلة أو صنف أو مطعم": "Yemek, ürün veya restoran ara",
