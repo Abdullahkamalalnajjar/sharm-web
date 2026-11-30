@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { BookOpen, Clock, LayoutGrid, Plus, Sandwich, Search, SearchX, ShoppingBag, Star, UtensilsCrossed, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { useCart, useMenu, useOffers, useStore } from '@/api/queries';
 import { AutoSwipeOffers } from './OfferCards';
@@ -23,6 +23,18 @@ export function StorePage() {
   const menu = useMenu(id);
   const [product, setProduct] = useState<Product | null>(null);
   const [query, setQuery] = useState('');
+  // `?product=` (from the search page) opens that product once the menu is loaded.
+  const [params, setParams] = useSearchParams();
+  const wanted = Number(params.get('product')) || null;
+  useEffect(() => {
+    if (!wanted || !menu.data) return;
+    const found = menu.data.categories.flatMap((c) => c.products).find((p) => p.id === wanted && p.isAvailable);
+    if (found) setProduct(found);
+    setParams((prev) => {
+      prev.delete('product');
+      return prev;
+    }, { replace: true });
+  }, [wanted, menu.data, setParams]);
 
   const retry = () => {
     store.refetch();

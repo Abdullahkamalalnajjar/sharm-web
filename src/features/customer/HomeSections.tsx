@@ -13,25 +13,24 @@ import {
   Search,
   SlidersHorizontal,
   UtensilsCrossed,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { useDeliveryLocation, useOffers } from '@/api/queries';
 import { AutoSwipeOffers } from './OfferCards';
 import { formatPrice, storeStatusLabel } from '@/lib/format';
 import type { HomeOffer } from '@/lib/home-content';
 import { t } from '@/lib/i18n';
-import { Button, Chip, CountPill, Sheet, Switch } from '@/components/ui';
+import { AppImage, Button, Chip, CountPill, Sheet, Switch } from '@/components/ui';
 import { localized } from '@/lib/localized';
 import { SHARM_AREAS, categoryLook, categoryOf } from '@/lib/meta';
 import { useBrowse } from '@/store/ui';
 import { flattenCategories, mainCategoryOf } from '@/lib/categories';
 import type { NearbyStore, StoreCategory } from '@/types';
 
-import { ArcPicker, isRtl, useOpenCustomOrder, type ArcPickerItem } from './Showcase';
+import { isRtl, useOpenCustomOrder } from './Showcase';
 import { Cover, OpenStoreCard, StoreDiscountBadge } from './StoreBits';
 
 // ---------- Building blocks ----------
@@ -74,7 +73,8 @@ export function SectionHead({ title, icon, action, onAction, to }: { title: stri
 /** "التوصيل لـ" over the delivery place (opens the delivery picker), the two-tone title, then search + filter. */
 export function HomeHeader({ categories }: { categories: StoreCategory[] }) {
   const { location } = useDeliveryLocation();
-  const { search, setSearch, categoryId, openOnly, setPickerOpen } = useBrowse();
+  const { categoryId, openOnly, setPickerOpen } = useBrowse();
+  const navigate = useNavigate();
   const [filterOpen, setFilterOpen] = useState(false);
   const place = !location ? '...' : location.address ? `${t(location.title)} • ${location.address.addressLine}` : t(location.title);
   const filtered = openOnly || categoryId !== null;
@@ -101,25 +101,16 @@ export function HomeHeader({ categories }: { categories: StoreCategory[] }) {
       </h2>
 
       <div className="mt-4 flex items-center gap-2.5">
-        <form
+        {/* Opens the search page: products and stores from every store, like the apps. */}
+        <button
+          type="button"
           role="search"
-          onSubmit={(e) => e.preventDefault()}
-          className="flex h-[52px] min-w-0 flex-1 items-center gap-2 rounded-[26px] border border-line bg-surface ps-4 pe-2 focus-within:border-brand"
+          onClick={() => navigate('/search')}
+          className="flex h-[52px] min-w-0 flex-1 items-center gap-2 rounded-[26px] border border-line bg-surface ps-4 pe-2 text-start hover:border-brand"
         >
           <Search className="size-5 shrink-0 text-ink-2" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('دور على مطعم أو سوبر ماركت أو صيدلية')}
-            aria-label={t('بحث')}
-            className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-ink outline-none placeholder:font-medium placeholder:text-ink-3"
-          />
-          {search && (
-            <button type="button" aria-label={t('امسح البحث')} onClick={() => setSearch('')} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-surface-alt hover:text-ink">
-              <X className="size-4" />
-            </button>
-          )}
-        </form>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink-3">{t('دوّر على أكلة أو صنف أو مطعم')}</span>
+        </button>
         <button
           type="button"
           title={t('فلترة')}
@@ -173,27 +164,62 @@ function FilterSheet({ open, onClose, categories }: { open: boolean; onClose: ()
 export function CategoryArc({ categories }: { categories: StoreCategory[] }) {
   const categoryId = useBrowse((s) => s.categoryId);
   const setCategoryId = useBrowse((s) => s.setCategoryId);
-  const items: ArcPickerItem[] = [
-    { key: 'all', label: t('الكل'), icon: UtensilsCrossed, color: 'var(--color-brand)' },
-    ...categories.map((c) => {
-      const look = categoryLook(c.icon);
-      return { key: `category-${c.id}`, label: localized(c.name, c.nameEn, c.nameRu, c.nameTr, c.nameIt), icon: look.Icon, imageUrl: c.imageUrl, color: look.color };
-    }),
-  ];
-  // A chosen sub-category keeps its main category centered on the arc.
-  const main = mainCategoryOf(categories, categoryId);
-  const index = main ? categories.findIndex((c) => c.id === main.id) + 1 : 0;
+  const selectedMain = mainCategoryOf(categories, categoryId)?.id ?? null;
   return (
-    <section className="container-site mt-3">
-      {/* Rebuilt when the categories arrive so the loop has the right length. */}
-      <ArcPicker
-        key={items.length}
-        label={t('الأقسام')}
-        items={items}
-        selectedIndex={Math.max(index, 0)}
-        onSelect={(i) => setCategoryId(i === 0 ? null : categories[i - 1].id)}
-      />
+    <section className="container-site mt-5" aria-label={t('الأقسام')}>
+      {/* Like the apps: every category as a photo tile in one row (scrolls on narrow screens). */}
+      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
+        <CategoryTile label={t('الكل')} selected={selectedMain === null} onClick={() => setCategoryId(null)} icon={UtensilsCrossed} color="var(--color-brand)" />
+        {categories.map((c) => {
+          const look = categoryLook(c.icon);
+          return (
+            <CategoryTile
+              key={c.id}
+              label={localized(c.name, c.nameEn, c.nameRu, c.nameTr, c.nameIt)}
+              imageUrl={c.imageUrl}
+              icon={look.Icon}
+              color={look.color}
+              selected={selectedMain === c.id}
+              onClick={() => setCategoryId(selectedMain === c.id ? null : c.id)}
+            />
+          );
+        })}
+      </div>
     </section>
+  );
+}
+
+function CategoryTile({
+  label,
+  imageUrl,
+  icon: Icon,
+  color,
+  selected,
+  onClick,
+}: {
+  label: string;
+  imageUrl?: string | null;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  color: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={selected} className="group flex w-[92px] shrink-0 flex-col items-center gap-1.5 md:w-[104px]">
+      <span
+        className={clsx(
+          'relative grid size-[84px] place-items-center overflow-hidden rounded-[22px] border-[3px] bg-brand-dark shadow-[0_4px_12px_rgb(0_0_0/0.18)] transition-transform group-hover:-translate-y-0.5 md:size-[96px]',
+          selected ? 'border-accent ring-2 ring-accent/40' : 'border-brand',
+        )}
+      >
+        {imageUrl ? (
+          <AppImage url={imageUrl} alt={label} fallback={<Icon className="size-9" style={{ color }} />} className="absolute inset-0" />
+        ) : (
+          <Icon className="size-9 text-white" />
+        )}
+      </span>
+      <span className={clsx('max-w-full truncate text-[13px]', selected ? 'font-extrabold text-brand-ink' : 'font-semibold text-ink')}>{label}</span>
+    </button>
   );
 }
 

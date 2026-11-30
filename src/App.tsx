@@ -30,6 +30,7 @@ import { WalletPage } from '@/features/wallet/WalletPage';
 import { DriverHomePage } from '@/features/driver/DriverHomePage';
 import { DriverOrderPage } from '@/features/driver/DriverOrderPage';
 import { StorePage } from '@/features/customer/StorePage';
+import { SearchPage } from '@/features/customer/SearchPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { MyOrderPage } from '@/features/orders/MyOrderPage';
 import { MyOrdersPage } from '@/features/orders/MyOrdersPage';
@@ -52,6 +53,7 @@ export function App() {
         <Route element={<CustomerArea />}>
           <Route index element={<HomePage />} />
           <Route path="custom-order" element={<CustomOrderPage />} />
+          <Route path="search" element={<SearchPage />} />
           <Route path="store/:id" element={<StorePage />} />
           <Route path="store/:id/ratings" element={<StoreRatingsPage />} />
           <Route path="offers/:id" element={<OfferPage />} />

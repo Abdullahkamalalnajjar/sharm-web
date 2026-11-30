@@ -1,6 +1,11 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "دوّر على أكلة أو صنف أو مطعم": "Yemek, ürün veya restoran ara",
+  "اكتب اسم الأكلة أو الصنف، زي \"بيتزا\" أو \"برجر\"": "Bir yemek veya ürün yazın, örneğin \"pizza\" veya \"burger\"",
+  "نتيجة": "sonuç",
+  "الأصناف": "Ürünler",
+  "المطاعم والمحلات": "Restoranlar ve mağazalar",
   "خصم {p}% على كل المنيو": "Tüm menüde %{p} indirim",
   "خصم لحد {p}%": "%{p}'e varan indirim",
   "محظور": "Engellendi",

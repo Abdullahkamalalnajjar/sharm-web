@@ -1,6 +1,11 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "دوّر على أكلة أو صنف أو مطعم": "Cerca un piatto, prodotto o ristorante",
+  "اكتب اسم الأكلة أو الصنف، زي \"بيتزا\" أو \"برجر\"": "Scrivi un piatto o prodotto, come \"pizza\" o \"burger\"",
+  "نتيجة": "risultati",
+  "الأصناف": "Prodotti",
+  "المطاعم والمحلات": "Ristoranti e negozi",
   "خصم {p}% على كل المنيو": "{p}% di sconto su tutto il menù",
   "خصم لحد {p}%": "Sconti fino al {p}%",
   "محظور": "Bloccato",

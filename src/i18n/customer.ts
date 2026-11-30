@@ -1,6 +1,12 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "دوّر على أكلة أو صنف أو مطعم": "Search for a dish, item or restaurant",
+  "اكتب اسم الأكلة أو الصنف، زي \"بيتزا\" أو \"برجر\"": "Type a dish or item, like \"pizza\" or \"burger\"",
+  "نتيجة": "results",
+  "الأصناف": "Items",
+  "المطاعم والمحلات": "Restaurants & stores",
+  "مفيش محلات بالاسم ده": "No stores with this name",
   "خصم {p}% على كل المنيو": "{p}% off the whole menu",
   "خصم لحد {p}%": "Up to {p}% off",
   "محظور": "Blocked",
@@ -338,6 +344,12 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "دوّر على أكلة أو صنف أو مطعم": "Найти блюдо, товар или ресторан",
+  "اكتب اسم الأكلة أو الصنف، زي \"بيتزا\" أو \"برجر\"": "Введите блюдо или товар, например «пицца» или «бургер»",
+  "نتيجة": "результатов",
+  "الأصناف": "Блюда",
+  "المطاعم والمحلات": "Рестораны и магазины",
+  "مفيش محلات بالاسم ده": "Нет магазинов с таким названием",
   "خصم {p}% على كل المنيو": "Скидка {p}% на всё меню",
   "خصم لحد {p}%": "Скидки до {p}%",
   "محظور": "Заблокирован",
