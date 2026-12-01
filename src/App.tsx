@@ -10,6 +10,7 @@ import { AdminDashboardPage } from '@/features/admin/AdminDashboardPage';
 import { AdminDriversPage } from '@/features/admin/AdminDriversPage';
 import { AdminReportsPage } from '@/features/admin/AdminReportsPage';
 import { AdminOrderPage } from '@/features/admin/AdminOrderPage';
+import { AdminBannersPage } from '@/features/admin/AdminBannersPage';
 import { AdminCouponsPage } from '@/features/admin/AdminCouponsPage';
 import { AdminAnnouncementsPage } from '@/features/admin/AdminAnnouncementsPage';
 import { AdminUsersPage } from '@/features/admin/AdminUsersPage';
@@ -102,6 +103,7 @@ export function App() {
           <Route path="admin/reports" element={<AdminReportsPage />} />
           <Route path="admin/categories" element={<AdminCategoriesPage />} />
           <Route path="admin/offers" element={<AdminOffersPage />} />
+          <Route path="admin/banners" element={<AdminBannersPage />} />
           <Route path="admin/coupons" element={<AdminCouponsPage />} />
           <Route path="admin/announcements" element={<AdminAnnouncementsPage />} />
           <Route path="admin/users" element={<AdminUsersPage />} />

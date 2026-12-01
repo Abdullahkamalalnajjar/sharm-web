@@ -10,7 +10,7 @@ import { localized } from '@/lib/localized';
 import { useBrowse } from '@/store/ui';
 import { ScreenshotGuard } from '@/components/ScreenshotGuard';
 
-import { AreaGrid, CategoryArc, DailyOffersRow, SubCategoryChips, HomeHeader, NearestPanel, OffersCarousel, OpenNowCarousel, SectionHead } from './HomeSections';
+import { AdBanners, AreaGrid, CategoryArc, DailyOffersRow, SubCategoryChips, HomeHeader, NearestPanel, OffersCarousel, OpenNowCarousel, SectionHead } from './HomeSections';
 import { SHOWCASE_GRID } from './Showcase';
 import { StoreCard } from './StoreBits';
 
@@ -65,6 +65,8 @@ export function HomePage() {
       {/* The pharmacy category, like in the apps. */}
       <ScreenshotGuard enabled={mainCategoryOf(categories, categoryId)?.icon === 'pharmacy'} />
       <HomeHeader categories={categories} />
+      {/* Paid ads first, in the admin's order. */}
+      <AdBanners />
       <CategoryArc categories={categories} />
       <SubCategoryChips categories={categories} />
 

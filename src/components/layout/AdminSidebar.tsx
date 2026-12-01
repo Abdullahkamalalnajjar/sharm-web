@@ -6,6 +6,7 @@ import {
   Gift,
   LayoutDashboard,
   LayoutGrid,
+  GalleryHorizontalEnd,
   Megaphone,
   ReceiptText,
   Store,
@@ -55,6 +56,7 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
     title: 'التسويق',
     links: [
       { to: '/admin/offers', label: 'العروض', icon: Gift },
+      { to: '/admin/banners', label: 'بانرات الإعلانات', icon: GalleryHorizontalEnd },
       { to: '/admin/coupons', label: 'الكوبونات', icon: Ticket },
       { to: '/admin/announcements', label: 'إرسال إشعار', icon: Megaphone },
     ],

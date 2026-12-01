@@ -18,6 +18,9 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import { useQuery } from '@tanstack/react-query';
+
+import { api } from '@/api/client';
 import { useDeliveryLocation, useOffers } from '@/api/queries';
 import { AutoSwipeOffers } from './OfferCards';
 import { formatPrice, storeStatusLabel } from '@/lib/format';
@@ -298,6 +301,82 @@ function useSlider(count: number) {
   };
 
   return { ref, index, next: () => by(1), prev: () => by(-1) };
+}
+
+// ---------- Ad banners ----------
+
+/** A paid banner the admin placed at the top of the home (GET /api/banners). */
+interface HomeBanner {
+  id: number;
+  title: string;
+  imageUrl: string;
+  offerId: number | null;
+  storeId: number | null;
+  linkUrl: string | null;
+}
+
+/**
+ * The stores' paid ads at the top of the home, in the admin's order: wide pictures that move on by
+ * themselves (paused under the mouse), opening the banner's offer, store or link. Hidden when there are none.
+ */
+export function AdBanners() {
+  const banners = useQuery({ queryKey: ['banners'], queryFn: () => api.get<HomeBanner[]>('/api/banners'), staleTime: 60_000 }).data ?? [];
+  const slider = useSlider(banners.length);
+  const navigate = useNavigate();
+  const [paused, setPaused] = useState(false);
+
+  // Moves on every 5 seconds, back to the first after the last.
+  useEffect(() => {
+    if (banners.length < 2 || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      const el = slider.ref.current;
+      if (!el) return;
+      if (slider.index >= banners.length - 1) el.scrollTo({ left: 0, behavior: 'smooth' });
+      else slider.next();
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [banners.length, paused, slider]);
+
+  if (banners.length === 0) return null;
+
+  const open = (b: HomeBanner) => {
+    void api.post(`/api/banners/${b.id}/click`).catch(() => undefined);
+    if (b.offerId) navigate(`/offers/${b.offerId}`);
+    else if (b.storeId) navigate(`/store/${b.storeId}`);
+    else if (b.linkUrl) window.open(b.linkUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <section className="container-site mt-4" aria-label={t('إعلانات')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="group relative -mx-3 sm:mx-0">
+        <div ref={slider.ref} className="slider-track gap-3 px-[5%] sm:px-0 scroll-px-[5%] sm:scroll-px-0">
+          {banners.map((b) => {
+            const tappable = !!(b.offerId || b.storeId || b.linkUrl);
+            return (
+              <button
+                key={b.id}
+                type="button"
+                disabled={!tappable}
+                onClick={() => open(b)}
+                aria-label={b.title}
+                className="relative aspect-[2.1/1] flex-[0_0_90%] snap-start overflow-hidden rounded-[18px] bg-surface-alt shadow-[0_4px_12px_rgb(0_0_0/0.15)] disabled:cursor-default md:flex-[0_0_calc(50%-0.375rem)]"
+              >
+                <AppImage url={b.imageUrl} alt={b.title} fallback={null} className="absolute inset-0" />
+              </button>
+            );
+          })}
+        </div>
+        {banners.length > 1 && <SliderArrows onPrev={slider.prev} onNext={slider.next} />}
+      </div>
+      {banners.length > 1 && (
+        <div className="mt-2 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
+          {banners.map((b, i) => (
+            <span key={b.id} className={clsx('h-1.5 rounded-full transition-all', i === slider.index ? 'w-[18px] bg-brand' : 'w-1.5 bg-line')} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
 
 // ---------- Offers carousel ----------
