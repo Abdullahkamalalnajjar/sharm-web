@@ -443,16 +443,16 @@ function AvailableCouponCard({ coupon, disabled, onPick }: { coupon: AvailableCo
       type="button"
       disabled={disabled}
       onClick={onPick}
-      className="flex items-center gap-3 rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-3.5 py-3 text-start transition hover:bg-primary/10 disabled:opacity-60"
+      className="flex items-center gap-3 rounded-2xl border border-dashed border-brand/40 bg-brand/5 px-3.5 py-3 text-start transition hover:bg-brand/10 disabled:opacity-60"
     >
-      <Tag className="size-5 shrink-0 text-primary" />
+      <Tag className="size-5 shrink-0 text-brand" />
       <span className="min-w-0 flex-1">
         <span className="block font-extrabold text-ink">
-          {t('خصم {amount}', { amount })} <span dir="ltr" className="ms-1 font-mono text-sm text-primary">{coupon.code}</span>
+          {t('خصم {amount}', { amount })} <span dir="ltr" className="ms-1 font-mono text-sm text-brand">{coupon.code}</span>
         </span>
         {terms.length > 0 && <span className="block truncate text-xs text-ink-3">{terms.join(' • ')}</span>}
       </span>
-      <span className="text-sm font-bold text-primary">{t('استخدمه')}</span>
+      <span className="text-sm font-bold text-brand">{t('استخدمه')}</span>
     </button>
   );
 }

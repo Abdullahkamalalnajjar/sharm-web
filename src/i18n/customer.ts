@@ -1,6 +1,11 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "أكواد الخصم": "Discount codes",
+  "خصم": "off",
+  "خصم على أي طلب": "Off any order",
+  "اتنسخ الكود {code}": "Code {code} copied",
+  "انسخ الكود": "Copy code",
   "كوبونات متاحة ليك": "Coupons for you",
   "خصم {amount}": "{amount} off",
   "لحد {price}": "Up to {price}",
@@ -401,6 +406,11 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "أكواد الخصم": "Промокоды",
+  "خصم": "скидка",
+  "خصم على أي طلب": "На любой заказ",
+  "اتنسخ الكود {code}": "Код {code} скопирован",
+  "انسخ الكود": "Скопировать код",
   "كوبونات متاحة ليك": "Доступные промокоды",
   "خصم {amount}": "Скидка {amount}",
   "لحد {price}": "До {price}",

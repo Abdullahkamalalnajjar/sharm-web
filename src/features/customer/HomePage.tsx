@@ -1,4 +1,5 @@
 import { FilterX, Store } from 'lucide-react';
+import { HomeCoupons } from './HomeCoupons';
 import { useRef } from 'react';
 
 import { useDeliveryLocation, useStores, useStoreCategories } from '@/api/queries';
@@ -72,6 +73,7 @@ export function HomePage() {
 
       {browsing && <OffersCarousel offers={HOME_OFFERS} categories={categories} />}
       {browsing && <DailyOffersRow />}
+      {browsing && <HomeCoupons />}
 
       {locating || stores.isLoading ? (
         <Loading />
