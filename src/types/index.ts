@@ -1072,6 +1072,16 @@ export interface CouponPreview {
   value: number;
 }
 
+/** A coupon the customer can use right now (GET /api/coupons). */
+export interface AvailableCoupon {
+  code: string;
+  kind: 'Percent' | 'Fixed';
+  value: number;
+  maxDiscount?: number | null;
+  minOrder?: number | null;
+  endsAtUtc?: string | null;
+}
+
 /** A coupon as the admin sees it. */
 export interface Coupon {
   id: number;

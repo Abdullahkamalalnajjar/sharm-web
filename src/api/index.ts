@@ -1,5 +1,6 @@
 import { api, tokenStorage } from './client';
 import type {
+  AvailableCoupon,
   Coupon,
   CouponInput,
   CouponPreview,
@@ -298,6 +299,8 @@ export const cartApi = {
 // ---------- Coupons ----------
 
 export const couponsApi = {
+  /** Live coupons this customer can still use. */
+  available: () => api.get<AvailableCoupon[]>('/api/coupons'),
   all: () => api.get<Coupon[]>('/api/admin/coupons'),
   create: (input: CouponInput) => api.post<Coupon>('/api/admin/coupons', input),
   update: (id: number, input: CouponInput) => api.put<Coupon>(`/api/admin/coupons/${id}`, input),

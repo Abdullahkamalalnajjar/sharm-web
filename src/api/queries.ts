@@ -24,6 +24,7 @@ export const keys = {
   storeCategories: ['store-categories'] as const,
   adminStoreCategories: ['admin', 'store-categories'] as const,
   adminCoupons: ['admin', 'coupons'] as const,
+  availableCoupons: ['coupons', 'available'] as const,
   store: (id: number) => ['stores', id] as const,
   menu: (id: number) => ['menu', id] as const,
   managedMenu: (id: number) => ['menu', 'manage', id] as const,
@@ -128,6 +129,9 @@ export const useStoreCategories = () =>
 /** Every category, hidden ones included (admin). */
 export const useAdminStoreCategories = () =>
   useQuery({ queryKey: keys.adminStoreCategories, queryFn: storeCategoriesApi.all });
+
+/** Coupons the customer can use now (shown at checkout). */
+export const useAvailableCoupons = () => useQuery({ queryKey: keys.availableCoupons, queryFn: couponsApi.available });
 
 /** Every coupon (admin). */
 export const useAdminCoupons = () => useQuery({ queryKey: keys.adminCoupons, queryFn: couponsApi.all });

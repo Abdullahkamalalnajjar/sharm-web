@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { ordersApi } from '@/api';
 import { errorMessage } from '@/api/client';
-import { keys, useAddresses, useCart, useDeliveryQuote, useMyWallet, useScheduleSlots, useScheduledCart } from '@/api/queries';
+import { keys, useAddresses, useAvailableCoupons, useCart, useDeliveryQuote, useMyWallet, useScheduleSlots, useScheduledCart } from '@/api/queries';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, Chip, EmptyView, ErrorView, IconWell, Loading, Sheet, SoftCard, Switch, TextArea, TextField } from '@/components/ui';
 import { AddressFormSheet } from '@/features/addresses/AddressForm';
@@ -15,7 +15,7 @@ import { addressDetails, dateLocale, formatPercent, formatPrice } from '@/lib/fo
 import { t } from '@/lib/i18n';
 import { formatScheduledTime } from '@/lib/localized';
 import { showMessage } from '@/store/ui';
-import { EMPTY_CART, type Address, type CouponPreview } from '@/types';
+import { EMPTY_CART, type Address, type AvailableCoupon, type CouponPreview } from '@/types';
 
 /** Choose the delivery address and time, add a note, and place the order (cash on delivery). */
 /** Ready tip amounts for the driver (EGP); 0 = no tip. */
@@ -52,6 +52,7 @@ export function CheckoutPage() {
   const [coupon, setCoupon] = useState<CouponPreview | null>(null);
   const [couponCode, setCouponCode] = useState('');
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+  const availableCoupons = useAvailableCoupons().data ?? [];
   const discount = coupon ? Math.min(coupon.discount, cart.subtotal) : 0;
   const total = cart.subtotal - discount + taxAmount + (quote.data?.deliveryFee ?? 0) + tip;
   const walletBalance = useMyWallet().data?.balance ?? 0;
@@ -59,8 +60,8 @@ export function CheckoutPage() {
   const fromWallet = useWallet ? Math.min(walletBalance, total) : 0;
   const toPay = total - fromWallet;
 
-  async function applyCoupon() {
-    const code = couponCode.trim();
+  async function applyCoupon(picked?: string) {
+    const code = (picked ?? couponCode).trim();
     if (!code || checkingCoupon) return;
     setCheckingCoupon(true);
     try {
@@ -263,6 +264,16 @@ export function CheckoutPage() {
                 </Button>
               </form>
             )}
+            {!coupon && availableCoupons.length > 0 && (
+              <div className="mt-3">
+                <p className="mb-2 text-xs font-bold text-ink-3">{t('كوبونات متاحة ليك')}</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {availableCoupons.map((c) => (
+                    <AvailableCouponCard key={c.code} coupon={c} disabled={checkingCoupon} onPick={() => applyCoupon(c.code)} />
+                  ))}
+                </div>
+              </div>
+            )}
           </Step>
 
           <Step n={store?.allowsScheduledOrders ? 5 : 4} title={t('ملاحظة للطلب')}>
@@ -413,6 +424,35 @@ function AddressOption({ address, selected, onSelect }: { address: Address; sele
         <span className="line-clamp-2 text-[13px] text-ink-2">{[address.addressLine, details].filter(Boolean).join(' • ')}</span>
       </span>
       {selected ? <CircleDot className="size-6 text-brand-ink" /> : <Circle className="size-6 text-ink-3" />}
+    </button>
+  );
+}
+
+/** A live coupon at checkout; tapping it checks it against the cart like a typed code. */
+function AvailableCouponCard({ coupon, disabled, onPick }: { coupon: AvailableCoupon; disabled: boolean; onPick: () => void }) {
+  const amount = coupon.kind === 'Percent' ? formatPercent(coupon.value) : formatPrice(coupon.value);
+  const terms = [
+    coupon.kind === 'Percent' && coupon.maxDiscount ? t('لحد {price}', { price: formatPrice(coupon.maxDiscount) }) : null,
+    coupon.minOrder ? t('لطلب {price} أو أكتر', { price: formatPrice(coupon.minOrder) }) : null,
+    coupon.endsAtUtc
+      ? t('لحد {date}', { date: new Date(coupon.endsAtUtc).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) })
+      : null,
+  ].filter(Boolean);
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onPick}
+      className="flex items-center gap-3 rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-3.5 py-3 text-start transition hover:bg-primary/10 disabled:opacity-60"
+    >
+      <Tag className="size-5 shrink-0 text-primary" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-extrabold text-ink">
+          {t('خصم {amount}', { amount })} <span dir="ltr" className="ms-1 font-mono text-sm text-primary">{coupon.code}</span>
+        </span>
+        {terms.length > 0 && <span className="block truncate text-xs text-ink-3">{terms.join(' • ')}</span>}
+      </span>
+      <span className="text-sm font-bold text-primary">{t('استخدمه')}</span>
     </button>
   );
 }

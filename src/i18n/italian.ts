@@ -1,6 +1,12 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "كوبونات متاحة ليك": "Coupon per te",
+  "خصم {amount}": "Sconto {amount}",
+  "لحد {price}": "Fino a {price}",
+  "لطلب {price} أو أكتر": "Per ordini da {price}",
+  "لحد {date}": "Fino al {date}",
+  "استخدمه": "Usa",
   "العرض اللي في الصورة": "L'offerta nell'immagine",
   "{n} ضغطة": "{n} clic",
   "إضافة البانر": "Aggiungi banner",
