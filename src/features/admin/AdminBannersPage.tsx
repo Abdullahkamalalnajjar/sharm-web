@@ -29,6 +29,8 @@ interface AdminBanner {
   isLive: boolean;
   clicks: number;
   createdUtc: string;
+  /** Why an on, in-date banner still doesn't show; null when nothing hides it. */
+  hiddenReason?: 'OfferHidden' | 'StoreNotActive' | null;
 }
 
 const bannersKey = ['admin', 'banners'] as const;
@@ -40,6 +42,8 @@ function bannerState(b: AdminBanner): { label: string; color: string } {
   if (!b.isActive) return { label: t('موقوف'), color: 'var(--color-ink-3)' };
   if (b.startsAtUtc && utc(b.startsAtUtc) > now) return { label: t('لسه مبدأش'), color: 'var(--color-warning)' };
   if (b.endsAtUtc && utc(b.endsAtUtc) <= now) return { label: t('خلص'), color: 'var(--color-danger)' };
+  if (b.hiddenReason === 'OfferHidden') return { label: t('مخفي: العرض متوقف'), color: 'var(--color-warning)' };
+  if (b.hiddenReason === 'StoreNotActive') return { label: t('مخفي: المحل موقوف'), color: 'var(--color-warning)' };
   return { label: t('ظاهر'), color: 'var(--color-success)' };
 }
 
