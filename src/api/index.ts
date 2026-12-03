@@ -369,8 +369,16 @@ const me = '/api/driver';
 
 export const driversApi = {
   all: () => api.get<Driver[]>(adminDrivers),
-  create: (input: { fullName: string; phoneNumber: string; email: string; password: string; vehicleType?: VehicleType | null }) =>
-    api.post<Driver>(adminDrivers, input),
+  /** Multipart: the backend needs the driver's ID card photo. */
+  create: (input: { fullName: string; phoneNumber: string; email: string; password: string; vehicleType?: VehicleType | null; nationalIdImage: File }) =>
+    api.postForm<Driver>(adminDrivers, {
+      fullName: input.fullName,
+      phoneNumber: input.phoneNumber,
+      email: input.email,
+      password: input.password,
+      ...(input.vehicleType ? { vehicleType: input.vehicleType } : {}),
+      nationalIdImage: input.nationalIdImage,
+    }),
   update: (id: number, input: { fullName: string; phoneNumber: string; vehicleType?: VehicleType | null }) =>
     api.put<Driver>(`${adminDrivers}/${id}`, input),
   /** Activating a driver who signed up also approves them. */

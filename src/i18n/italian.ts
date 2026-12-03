@@ -1,6 +1,21 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "أدمن كامل: يقدر يعمل كل حاجة في لوحة التحكم، زيك بالظبط.": "Amministratore completo: può fare tutto nel pannello, proprio come te.",
+  "اختار قسم واحد على الأقل": "Scegli almeno una sezione",
+  "الأقسام اللي يشوفها": "Sezioni visibili",
+  "الحساب اتعمل، يقدر يدخل بالإيميل والباسورد دلوقتي": "Account creato. Può accedere subito con email e password",
+  "المحل اللي تختاره هيتنقل للحساب ده، وصاحبه يدير المنيو والأوردرات.": "Il negozio scelto passa a questo account; il titolare gestisce menu e ordini.",
+  "المدينة (اختياري)": "Città (facoltativa)",
+  "المندوب يقدر يدخل تطبيق المندوب على طول.": "Il rider può accedere subito all’app rider.",
+  "حساب زبون عادي، يقدر يطلب من الأبلكيشن والموقع على طول.": "Un normale account cliente che può ordinare subito da app e sito.",
+  "ضيف صورة البطاقة": "Aggiungi la foto del documento",
+  "كاشير: يشوف أوردرات المحل بتاعه بس، من غير فلوس ولا إعدادات.": "Cassiere: vede solo gli ordini del suo negozio, senza soldi né impostazioni.",
+  "موظف إدارة": "Staff amministrativo",
+  "نوع الحساب": "Tipo di account",
+  "يفتح لوحة التحكم بالأقسام اللي تختارها بس.": "Apre il pannello solo con le sezioni che scegli.",
+  "مخفي: العرض متوقف": "Nascosto: offerta disattivata",
+  "مخفي: المحل موقوف": "Nascosto: negozio sospeso",
   "أكواد الخصم": "Codici sconto",
   "خصم على أي طلب": "Su qualsiasi ordine",
   "اتنسخ الكود {code}": "Codice {code} copiato",

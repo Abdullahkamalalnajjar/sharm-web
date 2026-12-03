@@ -1,6 +1,21 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "أدمن كامل: يقدر يعمل كل حاجة في لوحة التحكم، زيك بالظبط.": "Tam yönetici: paneldeki her şeyi yapabilir, tıpkı senin gibi.",
+  "اختار قسم واحد على الأقل": "En az bir bölüm seçin",
+  "الأقسام اللي يشوفها": "Görebileceği bölümler",
+  "الحساب اتعمل، يقدر يدخل بالإيميل والباسورد دلوقتي": "Hesap oluşturuldu. Şimdi e-posta ve şifreyle giriş yapabilir",
+  "المحل اللي تختاره هيتنقل للحساب ده، وصاحبه يدير المنيو والأوردرات.": "Seçtiğin mağaza bu hesaba geçer; sahibi menüyü ve siparişleri yönetir.",
+  "المدينة (اختياري)": "Şehir (isteğe bağlı)",
+  "المندوب يقدر يدخل تطبيق المندوب على طول.": "Kurye, kurye uygulamasına hemen giriş yapabilir.",
+  "حساب زبون عادي، يقدر يطلب من الأبلكيشن والموقع على طول.": "Uygulamadan ve web sitesinden hemen sipariş verebilen normal müşteri hesabı.",
+  "ضيف صورة البطاقة": "Kimlik kartı fotoğrafı ekleyin",
+  "كاشير: يشوف أوردرات المحل بتاعه بس، من غير فلوس ولا إعدادات.": "Kasiyer: yalnızca kendi mağazasının siparişlerini görür; para ve ayar yok.",
+  "موظف إدارة": "Yönetim personeli",
+  "نوع الحساب": "Hesap türü",
+  "يفتح لوحة التحكم بالأقسام اللي تختارها بس.": "Paneli yalnızca seçtiğin bölümlerle açar.",
+  "مخفي: العرض متوقف": "Gizli: kampanya kapalı",
+  "مخفي: المحل موقوف": "Gizli: mağaza askıda",
   "أكواد الخصم": "İndirim kodları",
   "خصم على أي طلب": "Her siparişte geçerli",
   "اتنسخ الكود {code}": "{code} kodu kopyalandı",

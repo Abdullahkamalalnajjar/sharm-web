@@ -8,6 +8,7 @@ import { driversApi } from '@/api';
 import { errorMessage } from '@/api/client';
 import { useAdminDrivers } from '@/api/queries';
 import { Button, Chip, EmptyView, ErrorView, IconWell, InlineError, Loading, Sheet, SoftCard, Spinner, StatusChip, Switch, TextField } from '@/components/ui';
+import { NationalIdPicker } from '@/features/admin/CreateAccountSheet';
 import { telHref } from '@/features/orders/OrderWidgets';
 import { t, tIn } from '@/lib/i18n';
 import { VEHICLE_TYPES, vehicleLabel } from '@/lib/meta';
@@ -373,8 +374,17 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
+  const [idImage, setIdImage] = useState<File | null>(null);
+  const [idPreview, setIdPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!idImage) return setIdPreview(null);
+    const url = URL.createObjectURL(idImage);
+    setIdPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [idImage]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -382,10 +392,11 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
     if (!phone.trim()) return setError(t('رقم الموبايل مطلوب'));
     if (isNew && !email.includes('@')) return setError(t('اكتب إيميل صحيح'));
     if (isNew && password.length < 6) return setError(t('الباسورد ٦ حروف على الأقل'));
+    if (isNew && !idImage) return setError(t('ضيف صورة البطاقة'));
     setError(null);
     setBusy(true);
     try {
-      if (isNew) await driversApi.create({ fullName: name.trim(), phoneNumber: phone.trim(), email: email.trim(), password, vehicleType: vehicle });
+      if (isNew) await driversApi.create({ fullName: name.trim(), phoneNumber: phone.trim(), email: email.trim(), password, vehicleType: vehicle, nationalIdImage: idImage! });
       else await driversApi.update(driver.id, { fullName: name.trim(), phoneNumber: phone.trim(), vehicleType: vehicle });
       showMessage(isNew ? t('المندوب اتضاف') : t('البيانات اتحفظت'));
       onSaved();
@@ -426,6 +437,7 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <NationalIdPicker preview={idPreview} onPick={setIdImage} />
         </>
       )}
       {error && <InlineError message={error} />}

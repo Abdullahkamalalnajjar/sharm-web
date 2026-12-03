@@ -1,8 +1,6 @@
 import clsx from 'clsx';
 import {
-  BadgeCheck,
   Ban,
-  Bike,
   Calendar,
   ChevronRight,
   Copy,
@@ -15,9 +13,8 @@ import {
   ReceiptText,
   Search,
   SearchX,
-  ShieldCheck,
   Store,
-  UserRound,
+  UserRoundPlus,
   Users,
   X,
   type LucideIcon,
@@ -26,6 +23,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
+import { CreateAccountSheet, ROLES, type AccountRole } from '@/features/admin/CreateAccountSheet';
 import { Button, EmptyView, ErrorView, InlineError, Loading, Sheet, SoftCard, StatusChip, TextField } from '@/components/ui';
 import { telHref } from '@/features/orders/OrderWidgets';
 import { dateLocale, parseUtc } from '@/lib/format';
@@ -50,14 +48,6 @@ interface AdminUser {
   isBlocked?: boolean;
 }
 
-const ROLES: { value: string; label: string; icon: LucideIcon; color: string }[] = [
-  { value: 'Member', label: 'زبون', icon: UserRound, color: 'var(--color-series-1)' },
-  { value: 'StoreOwner', label: 'صاحب محل', icon: Store, color: 'var(--color-accent)' },
-  { value: 'StoreEmployee', label: 'كاشير', icon: IdCard, color: 'var(--color-series-3)' },
-  { value: 'Driver', label: 'مندوب', icon: Bike, color: 'var(--color-success)' },
-  { value: 'Staff', label: 'موظف إدارة', icon: BadgeCheck, color: 'var(--color-warning)' },
-  { value: 'Manager', label: 'أدمن', icon: ShieldCheck, color: 'var(--color-warning)' },
-];
 const roleOf = (r: string) => ROLES.find((x) => x.value === r) ?? ROLES[0];
 
 /** Accounts made with a phone number carry a made-up email. */
@@ -86,6 +76,7 @@ export function AdminUsersPage() {
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<AdminUser | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const all = users.data ?? [];
   const countOf = (r: string | null) => (r ? all.filter((u) => u.role === r).length : all.length);
@@ -113,6 +104,10 @@ export function AdminUsersPage() {
           <h1 className="text-xl font-extrabold text-ink md:text-2xl">{t('المستخدمين')}</h1>
           {users.data && <p className="text-[13px] font-medium text-ink-3">{t('{n} حساب', { n: all.length })}</p>}
         </div>
+        <Button size="md" onClick={() => setCreating(true)}>
+          <UserRoundPlus className="size-5" />
+          {t('حساب جديد')}
+        </Button>
       </div>
 
       <div className="px-4 pt-4">
@@ -196,6 +191,7 @@ export function AdminUsersPage() {
         )}
       </div>
       {open && <UserSheet user={open} onClose={() => setOpen(null)} />}
+      <CreateAccountSheet open={creating} onClose={() => setCreating(false)} initialRole={role as AccountRole | null} />
     </div>
   );
 }
