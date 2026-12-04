@@ -1,6 +1,9 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "اتوصل {n} أوردر لحد دلوقتي": "{n} ordini consegnati finora",
+  "الأوردرات المفتوحة": "Ordini aperti",
+  "محتاجة مندوب": "Serve un rider",
   "أدمن كامل: يقدر يعمل كل حاجة في لوحة التحكم، زيك بالظبط.": "Amministratore completo: può fare tutto nel pannello, proprio come te.",
   "اختار قسم واحد على الأقل": "Scegli almeno una sezione",
   "الأقسام اللي يشوفها": "Sezioni visibili",

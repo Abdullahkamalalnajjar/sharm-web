@@ -1,7 +1,9 @@
 import { currentLanguage, t } from '@/lib/i18n';
 
 export function formatPrice(value: number): string {
-  const text = Number.isInteger(value) ? value.toFixed(0) : value.toFixed(2);
+  // Thousands grouped (12,450), cents only when there are any.
+  const digits = Number.isInteger(value) ? 0 : 2;
+  const text = value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   return `${text} ${t('ج.م')}`;
 }
 

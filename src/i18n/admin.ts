@@ -1,6 +1,9 @@
 // Translations for the admin pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "اتوصل {n} أوردر لحد دلوقتي": "{n} orders delivered so far",
+  "الأوردرات المفتوحة": "Open orders",
+  "محتاجة مندوب": "Need a driver",
   "أدمن كامل: يقدر يعمل كل حاجة في لوحة التحكم، زيك بالظبط.": "Full admin: can do everything in the dashboard, just like you.",
   "اختار قسم واحد على الأقل": "Choose at least one section",
   "الأقسام اللي يشوفها": "Sections they can see",
@@ -285,6 +288,9 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "اتوصل {n} أوردر لحد دلوقتي": "Доставлено заказов: {n}",
+  "الأوردرات المفتوحة": "Открытые заказы",
+  "محتاجة مندوب": "Нужен курьер",
   "أدمن كامل: يقدر يعمل كل حاجة في لوحة التحكم، زيك بالظبط.": "Полный админ: может всё в панели управления, как и вы.",
   "اختار قسم واحد على الأقل": "Выберите хотя бы один раздел",
   "الأقسام اللي يشوفها": "Доступные разделы",

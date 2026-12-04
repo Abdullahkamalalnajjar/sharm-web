@@ -9,7 +9,6 @@ import {
   Hourglass,
   Landmark,
   LayoutGrid,
-  LogOut,
   Package,
   PlusSquare,
   ReceiptText,
@@ -31,7 +30,6 @@ import { LoyaltySettingsCard } from '@/features/loyalty/LoyaltyAdmin';
 import { compactNumber, formatFullDate, formatOrderDate, formatPrice } from '@/lib/format';
 import { categoryLook, orderStatus, storeStatus } from '@/lib/meta';
 import { t, tIn } from '@/lib/i18n';
-import { useAuth } from '@/store/auth';
 import type { AdminDashboard, OrderStatus, ReportTotals, StoreStatus } from '@/types';
 
 import { AdminStoreCard } from './AdminStoreCard';
@@ -42,7 +40,6 @@ import { AppFeaturesCard } from './AppFeaturesCard';
 export function AdminDashboardPage() {
   const dashboard = useAdminDashboard();
   const navigate = useNavigate();
-  const logout = useAuth((s) => s.logout);
   const d = dashboard.data;
 
   const openStores = (status?: StoreStatus) => navigate(status ? `/admin/stores?status=${status}` : '/admin/stores');
@@ -51,30 +48,18 @@ export function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-8 md:px-6 md:pt-6">
       {/* Greeting and the two main actions */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold text-ink">{t('أهلاً يا أدمن 👋')}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t('لوحة التحكم')}</h1>
           <p className="text-[13px] text-ink-3">{formatFullDate(new Date())}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           <Button size="md" variant="outline" icon={<ReceiptText className="size-4" />} onClick={() => openOrders('all')}>
             {t('كل الأوردرات')}
           </Button>
           <Button size="md" icon={<PlusSquare className="size-4" />} onClick={() => navigate('/admin/stores/new')}>
             {t('محل جديد')}
           </Button>
-          <button
-            type="button"
-            title={t('تسجيل الخروج')}
-            aria-label={t('تسجيل الخروج')}
-            onClick={() => {
-              logout();
-              navigate('/');
-            }}
-            className="grid size-10 place-items-center rounded-full border border-line text-ink-2 hover:bg-surface md:hidden"
-          >
-            <LogOut className="size-5" />
-          </button>
         </div>
       </div>
 
@@ -87,7 +72,7 @@ export function AdminDashboardPage() {
           <AttentionRow dashboard={d} onOrders={openOrders} onStores={() => openStores('PendingApproval')} onFinance={() => navigate('/admin/finance')} />
           <TodayKpis onOpen={() => navigate('/admin/reports')} />
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid items-start gap-4 lg:grid-cols-3">
             <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
               <MonthChart onOpen={() => navigate('/admin/reports')} />
               <RecentOrders onOpen={(id) => navigate(`/admin/orders/${id}`)} onAll={() => openOrders('all')} />
@@ -101,7 +86,7 @@ export function AdminDashboardPage() {
 
           <Shortcuts />
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid items-start gap-4 lg:grid-cols-2">
             <SoftCard className="p-4">
               <div className="flex items-center">
                 <h3 className="flex-1 font-extrabold text-ink">{t('المحلات حسب القسم')}</h3>
@@ -178,7 +163,7 @@ function AttentionRow({
     );
   }
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
       {items.map((i) => (
         <button
           key={i.text}
@@ -191,10 +176,10 @@ function AttentionRow({
             <i.icon className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xl font-extrabold leading-tight text-ink">{i.count}</span>
-            <span className="block truncate text-xs font-semibold text-ink-2">{i.text}</span>
+            <span className="block text-xl font-extrabold leading-tight text-ink tabular-nums">{i.count}</span>
+            <span className="block text-xs font-semibold text-ink-2 sm:truncate">{i.text}</span>
           </span>
-          <ChevronLeft className="size-5 text-ink-3 ltr:rotate-180" />
+          <ChevronLeft className="hidden size-5 text-ink-3 sm:block ltr:rotate-180" />
         </button>
       ))}
     </div>
@@ -314,34 +299,39 @@ function RecentOrders({ onOpen, onAll }: { onOpen: (id: number) => void; onAll: 
   );
 }
 
-/** Orders by stage, each a meter against all orders on the board. */
+/** The orders still open, by stage (the delivered total would dwarf them, so it is one line under them). */
 function OrdersPipeline({ dashboard: d, onOpen }: { dashboard: AdminDashboard; onOpen: (s: OrderStatus | 'all') => void }) {
-  const rows: [OrderStatus, string, number][] = [
-    ['Pending', t('جديدة'), d.pendingOrders],
-    ['Confirmed', t('شغالة'), d.ordersInProgress],
-    ['Delivered', t('اتوصلت'), d.deliveredOrders],
+  const tiles: { status: OrderStatus | 'all'; label: string; count: number; icon: LucideIcon; color: string }[] = [
+    { status: 'Pending', label: t('جديدة'), count: d.pendingOrders, icon: orderStatus('Pending').Icon, color: orderStatus('Pending').color },
+    { status: 'Confirmed', label: t('شغالة'), count: d.ordersInProgress, icon: orderStatus('Confirmed').Icon, color: orderStatus('Confirmed').color },
+    { status: 'all', label: t('محتاجة مندوب'), count: d.unassignedOrders, icon: UserRoundSearch, color: 'var(--color-series-1)' },
   ];
-  const total = rows.reduce((n, r) => n + r[2], 0);
   return (
     <SoftCard className="p-4">
-      <CardTitle title={t('الأوردرات')} action={t('عرض الكل')} onAction={() => onOpen('all')} />
-      <div className="mt-2 flex flex-col">
-        {rows.map(([status, label, count]) => {
-          const meta = orderStatus(status);
-          return (
-            <button key={status} type="button" onClick={() => onOpen(status)} className="rounded-lg px-0.5 py-2 text-start hover:bg-surface-alt/50">
-              <div className="flex items-center gap-2">
-                <meta.Icon className="size-[18px]" style={{ color: meta.color }} />
-                <span className="flex-1 text-ink">{label}</span>
-                <span className="font-extrabold text-ink tabular-nums">{count}</span>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded" style={{ background: `color-mix(in srgb, ${meta.color} 15%, transparent)` }}>
-                <div className="h-full rounded" style={{ width: `${total === 0 ? 0 : (count / total) * 100}%`, background: meta.color }} />
-              </div>
-            </button>
-          );
-        })}
+      <CardTitle title={t('الأوردرات المفتوحة')} action={t('عرض الكل')} onAction={() => onOpen('all')} />
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {tiles.map((x) => (
+          <button
+            key={x.label}
+            type="button"
+            onClick={() => onOpen(x.status)}
+            className="flex flex-col items-start gap-1.5 rounded-xl border border-line bg-surface-alt/50 p-2.5 text-start transition-colors hover:bg-surface-alt"
+          >
+            <x.icon className="size-[18px]" style={{ color: x.color }} />
+            <span className="text-[22px] font-extrabold leading-none text-ink tabular-nums">{x.count}</span>
+            <span className="w-full truncate text-xs font-semibold text-ink-2">{x.label}</span>
+          </button>
+        ))}
       </div>
+      <button
+        type="button"
+        onClick={() => onOpen('Delivered')}
+        className="mt-3 flex w-full items-center gap-2 rounded-xl px-1 py-1.5 text-start text-[13px] text-ink-2 hover:text-ink"
+      >
+        <CircleCheck className="size-4 text-success" />
+        <span className="flex-1">{t('اتوصل {n} أوردر لحد دلوقتي', { n: d.deliveredOrders.toLocaleString('en-US') })}</span>
+        <ChevronLeft className="size-4 text-ink-3 ltr:rotate-180" />
+      </button>
     </SoftCard>
   );
 }

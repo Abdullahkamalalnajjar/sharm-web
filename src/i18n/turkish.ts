@@ -1,6 +1,9 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "اتوصل {n} أوردر لحد دلوقتي": "Şimdiye kadar {n} sipariş teslim edildi",
+  "الأوردرات المفتوحة": "Açık siparişler",
+  "محتاجة مندوب": "Kurye gerekli",
   "أدمن كامل: يقدر يعمل كل حاجة في لوحة التحكم، زيك بالظبط.": "Tam yönetici: paneldeki her şeyi yapabilir, tıpkı senin gibi.",
   "اختار قسم واحد على الأقل": "En az bir bölüm seçin",
   "الأقسام اللي يشوفها": "Görebileceği bölümler",
