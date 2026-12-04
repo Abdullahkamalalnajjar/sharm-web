@@ -222,13 +222,13 @@ export function NotificationBell({ className }: { className?: string }) {
       aria-label={unread > 0 ? t('الإشعارات، {n} جديد', { n: unread }) : t('الإشعارات')}
       title={t('الإشعارات')}
       className={clsx(
-        'relative grid size-[38px] place-items-center rounded-[10px] border border-white/28 text-white hover:bg-white/15',
+        'hdr-btn relative',
         className,
       )}
     >
       <Icon className="size-5" />
       {unread > 0 && (
-        <span className="absolute -top-1.5 -end-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-brand bg-highlight px-1 text-[10px] font-black text-black">
+        <span className="absolute -top-1.5 -end-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-black text-white">
           {unread > 99 ? '99+' : unread}
         </span>
       )}

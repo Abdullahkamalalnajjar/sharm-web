@@ -10,18 +10,60 @@ import { SHARM_AREAS, categoryOf } from '@/lib/meta';
 import { RatingBadge } from '@/features/ratings/Ratings';
 import type { CategoryRef, NearbyStore, Store } from '@/types';
 
-import { ShowcaseAction, ShowcaseCard } from './Showcase';
 
-/** Store cover filling its (relative) parent: the logo when there is one, else a dark tint of the category color with its icon. */
-export function Cover({ category, logoUrl, className, iconSize = 56 }: { category: CategoryRef; logoUrl: string | null; className?: string; iconSize?: number }) {
+/** Store cover filling its (relative) parent: the photo when there is one, else a soft tint of the category color with its icon in a tile. */
+export function Cover({
+  category,
+  logoUrl,
+  className,
+  iconSize = 40,
+  name,
+}: {
+  category: CategoryRef;
+  logoUrl: string | null;
+  className?: string;
+  iconSize?: number;
+  /** With a name, a photo-less store shows its first letter (with the category icon) instead of the icon alone. */
+  name?: string;
+}) {
+  const initial = name?.trim().charAt(0).toUpperCase();
   const meta = categoryOf(category);
   return (
     <div className={clsx('absolute inset-0 overflow-hidden bg-surface-alt', className)}>
       <div
         className="absolute inset-0 grid place-items-center"
-        style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${meta.color} 32%, transparent), var(--color-surface-alt))` }}
+        style={{
+          background: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${meta.color} 20%, transparent), transparent 70%), var(--color-surface-alt)`,
+        }}
       >
-        <meta.Icon style={{ width: iconSize, height: iconSize, color: meta.color, opacity: 0.85 }} />
+        {initial ? (
+          <span
+            className="relative grid place-items-center rounded-full font-black leading-none"
+            style={{
+              width: iconSize * 2,
+              height: iconSize * 2,
+              fontSize: iconSize * 0.95,
+              color: meta.color,
+              background: `color-mix(in srgb, ${meta.color} 14%, transparent)`,
+              boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${meta.color} 30%, transparent)`,
+            }}
+          >
+            {initial}
+            <span
+              className="absolute -bottom-1 -end-1 grid place-items-center rounded-full bg-surface"
+              style={{ width: iconSize * 0.8, height: iconSize * 0.8, boxShadow: `0 0 0 1px color-mix(in srgb, ${meta.color} 30%, transparent)` }}
+            >
+              <meta.Icon style={{ width: iconSize * 0.45, height: iconSize * 0.45, color: meta.color }} />
+            </span>
+          </span>
+        ) : (
+          <span
+            className="grid place-items-center rounded-2xl"
+            style={{ width: iconSize * 1.7, height: iconSize * 1.7, background: `color-mix(in srgb, ${meta.color} 14%, transparent)` }}
+          >
+            <meta.Icon style={{ width: iconSize, height: iconSize, color: meta.color, opacity: 0.9 }} strokeWidth={1.75} />
+          </span>
+        )}
       </div>
       <AppImage url={logoUrl} fallback={null} className="absolute inset-0" />
     </div>
@@ -138,38 +180,45 @@ function ArrowOut(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Grid card of the store list: cover, open state badge, name, category and distance, then the rating or minimum order. */
+/** Grid card of the store list: a wide cover with the open state, then the name, rating, category, distance and minimum order. */
 export function StoreCard({ store }: { store: NearbyStore }) {
+  const name = localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt);
+  const category = localized(store.categoryName, store.categoryNameEn, store.categoryNameRu, store.categoryNameTr, store.categoryNameIt);
   return (
-    <ShowcaseCard
+    <Link
       to={`/store/${store.id}`}
-      dimmed={!store.isOpen}
-      image={
-        <>
-          <Cover category={store} logoUrl={store.coverUrl ?? store.logoUrl} />
-          <StoreDiscountBadge store={store} className="absolute bottom-2.5 start-2.5 z-[1]" />
-        </>
-      }
-      badge={storeStatusLabel(store)}
-      badgeClassName={store.isOpen ? 'bg-success text-white' : 'bg-surface-alt text-ink-2'}
-      title={localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}
-      subtitle={[
-        localized(store.categoryName, store.categoryNameEn, store.categoryNameRu, store.categoryNameTr, store.categoryNameIt),
-        store.distanceKm !== null ? t('{n} كم', { n: store.distanceKm.toFixed(1) }) : null,
-      ]
-        .filter(Boolean)
-        .join(' • ')}
-      footer={
-        store.ratingsCount > 0 ? (
-          <RatingBadge average={store.ratingAverage} count={store.ratingsCount} />
-        ) : store.minOrderAmount > 0 ? (
-          <Price value={store.minOrderAmount} prefix={tIn('price', 'من')} className="text-[13px]" />
-        ) : (
-          <span className="text-xs font-bold text-ink-3">{tIn('store', 'جديد')}</span>
-        )
-      }
-      action={store.isOpen ? <ShowcaseAction icon={ArrowOut} /> : undefined}
-    />
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-line bg-surface shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-brand"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden">
+        <Cover
+          category={store}
+          logoUrl={store.coverUrl ?? store.logoUrl}
+          name={name}
+          iconSize={30}
+          className={clsx('transition-transform duration-300 group-hover:scale-[1.04]', !store.isOpen && 'opacity-55 grayscale-[50%]')}
+        />
+        <span
+          className={clsx(
+            'absolute top-2 start-2 z-[1] inline-flex max-w-[85%] items-center gap-1.5 truncate rounded-full px-2 py-0.5 text-[11px] font-bold backdrop-blur-sm',
+            store.isOpen ? 'bg-black/55 text-white' : 'bg-black/70 text-white/85',
+          )}
+        >
+          <span className={clsx('size-1.5 shrink-0 rounded-full', store.isOpen ? 'bg-success' : 'bg-white/50')} />
+          {storeStatusLabel(store)}
+        </span>
+        <StoreDiscountBadge store={store} className="absolute bottom-2 start-2 z-[1] !px-2 !py-0.5 !text-[11px]" />
+      </div>
+      <div className="flex flex-1 flex-col gap-0.5 px-3 pt-2.5 pb-3">
+        <div className="flex items-center gap-2">
+          <h3 className="min-w-0 flex-1 truncate text-[15px] font-extrabold text-ink">{name}</h3>
+          {store.ratingsCount > 0 && <RatingBadge average={store.ratingAverage} count={store.ratingsCount} className="shrink-0" />}
+        </div>
+        <p className="truncate text-[12.5px] text-ink-3">
+          {[category, store.distanceKm !== null ? t('{n} كم', { n: store.distanceKm.toFixed(1) }) : null].filter(Boolean).join(' • ')}
+        </p>
+        {store.minOrderAmount > 0 && <Price value={store.minOrderAmount} prefix={tIn('price', 'من')} className="mt-1 text-[12.5px]" />}
+      </div>
+    </Link>
   );
 }
 

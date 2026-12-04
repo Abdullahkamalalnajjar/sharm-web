@@ -16,7 +16,7 @@ export function BrandMark({ size = 36, red, className }: { size?: number; red?: 
       alt=""
       width={size}
       height={size}
-      className={clsx('shrink-0 rounded-[10px]', red ? 'shadow-brand' : 'ring-1 ring-white/30', className)}
+      className={clsx('shrink-0 rounded-[10px]', red ? 'shadow-brand' : 'ring-1 ring-line', className)}
       style={{ width: size, height: size }}
     />
   );
@@ -72,9 +72,9 @@ export function AppBanner() {
     }
   };
   return (
-    <div className="bg-[#151515] text-white text-[0.76rem] sm:text-[0.85rem]" role="region" aria-label={t('حمّل التطبيق')}>
+    <div className="border-b border-line bg-surface-alt text-ink text-[0.76rem] sm:text-[0.85rem]" role="region" aria-label={t('حمّل التطبيق')}>
       <div className="container-site flex items-center gap-2.5 py-1.5 sm:py-2">
-        <span className="grid size-[26px] sm:size-[30px] shrink-0 place-items-center rounded-[8px] sm:rounded-[9px] bg-brand">
+        <span className="grid size-[26px] sm:size-[30px] shrink-0 place-items-center rounded-[8px] sm:rounded-[9px] bg-brand text-white">
           <Smartphone className="size-4" />
         </span>
         <strong className="min-w-0 flex-1 truncate font-bold">
@@ -83,7 +83,7 @@ export function AppBanner() {
         </strong>
         <a
           href="#get-app"
-          className="lg:hidden inline-flex shrink-0 items-center gap-1 rounded-[10px] bg-highlight px-2.5 py-1 text-[0.78rem] font-bold text-[#2b1d00] hover:brightness-105"
+          className="lg:hidden inline-flex shrink-0 items-center gap-1 rounded-[10px] bg-brand px-2.5 py-1 text-[0.78rem] font-bold text-white hover:bg-brand-light"
         >
           <Download className="size-3.5" />
           {t('حمّل التطبيق')}

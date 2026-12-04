@@ -23,17 +23,16 @@ export function HomeCoupons() {
   if (coupons.length === 0) return null;
   return (
     <section className="container-site mt-8">
-      <div className="rounded-3xl bg-gradient-to-b from-brand-light to-brand p-4 sm:p-6">
-        <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold text-white sm:text-xl">
-          <span className="h-6 w-1 rounded-full bg-accent" />
-          <Tag className="size-5 text-accent" />
-          {t('أكواد الخصم')}
-        </h2>
-        <div className="no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
-          {coupons.map((c) => (
-            <CouponTicket key={c.code} coupon={c} />
-          ))}
-        </div>
+      <h2 className="section-title mb-3">
+        <span className="section-title-icon">
+          <Tag className="size-4" />
+        </span>
+        {t('أكواد الخصم')}
+      </h2>
+      <div className="no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+        {coupons.map((c) => (
+          <CouponTicket key={c.code} coupon={c} />
+        ))}
       </div>
     </section>
   );
@@ -55,18 +54,18 @@ function CouponTicket({ coupon }: { coupon: AvailableCoupon }) {
   }
 
   return (
-    <div className="flex w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm sm:w-[340px]">
-      <div className="flex w-24 shrink-0 flex-col items-center justify-center border-e-2 border-dashed border-brand/50 bg-brand-light/90 text-white">
+    <div className="flex w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface shadow-card sm:w-[340px]">
+      <div className="flex w-24 shrink-0 flex-col items-center justify-center border-e-2 border-dashed border-line bg-gradient-to-b from-brand-light to-brand text-white">
         <span dir="ltr" className="text-2xl font-extrabold">{amount}</span>
         <span className="text-sm opacity-90">{t('خصم')}</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5 p-3.5">
-        <p className="line-clamp-2 text-sm font-semibold text-neutral-800">{couponTerms(coupon)}</p>
-        <span dir="ltr" className="rounded-lg border border-brand/30 bg-brand/5 px-3 py-1 font-mono text-base font-extrabold tracking-wider text-brand">
+        <p className="line-clamp-2 text-sm font-semibold text-ink">{couponTerms(coupon)}</p>
+        <span dir="ltr" className="rounded-lg border border-dashed border-brand/40 bg-brand/8 px-3 py-1 font-mono text-base font-extrabold tracking-wider text-brand-ink">
           {coupon.code}
         </span>
-        <button type="button" onClick={copy} className="flex items-center gap-1.5 text-sm font-bold text-neutral-700 hover:text-brand">
-          {copied ? <Check className="size-4 text-green-600" /> : <Copy className="size-4" />}
+        <button type="button" onClick={copy} className="flex items-center gap-1.5 text-sm font-bold text-ink-2 hover:text-brand-ink">
+          {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
           {copied ? t('اتنسخ') : t('انسخ الكود')}
         </button>
       </div>

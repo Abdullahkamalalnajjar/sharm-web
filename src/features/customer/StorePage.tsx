@@ -15,7 +15,7 @@ import type { Menu, MenuCategory, Product, Store } from '@/types';
 
 import { ProductSheet } from './ProductSheet';
 import { ArcPicker, DiscountedPrice, SHOWCASE_GRID, ShowcaseAction, ShowcaseCard, isRtl, productPrices } from './Showcase';
-import { StoreAvatar, StoreStatusChip } from './StoreBits';
+import { Cover, StoreAvatar, StoreStatusChip } from './StoreBits';
 
 /** A store's menu: header, search, info chips, featured products, category arc and the product cards. */
 export function StorePage() {
@@ -53,8 +53,8 @@ export function StorePage() {
           <>
             <ScreenshotGuard enabled={store.data.categoryIcon === 'pharmacy'} />
             <TopBar store={store.data} />
-            <SearchField value={query} onChange={setQuery} />
             <StoreInfo store={store.data} />
+            <SearchField value={query} onChange={setQuery} />
             {store.data.bannerUrl && <StoreBanner url={store.data.bannerUrl} />}
             <StoreOffers storeId={store.data.id} />
             {menu.isLoading ? (
@@ -154,33 +154,40 @@ function featuredProducts(menu: Menu): Product[] {
   return (withImage.length > 0 ? withImage : available).slice(0, 5);
 }
 
+/** The store's cover across the page (the category tint when it has none), the logo over its edge, then the name. */
 function TopBar({ store }: { store: Store }) {
   const navigate = useNavigate();
   const meta = categoryOf(store);
+  const name = localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt);
   return (
-    <div className="flex items-center gap-2.5 pt-3 pb-3 md:pt-5">
-      <button
-        type="button"
-        aria-label={t('رجوع')}
-        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-        className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink hover:bg-surface-alt"
-      >
-        <svg viewBox="0 0 24 24" className="size-6 rtl:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
-      </button>
-      <span className="shrink-0 rounded-full border-2 border-brand p-[2.5px]">
-        <span className="block overflow-hidden rounded-full">
-          <StoreAvatar category={store} logoUrl={store.logoUrl} size={44} />
-        </span>
-      </span>
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate text-base font-black text-ink md:text-lg">{localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}</h1>
-        <p className="truncate text-xs text-ink-3">{meta.label}</p>
+    <div className="pt-3 md:pt-5">
+      <div className="relative h-36 overflow-hidden rounded-[22px] border border-line sm:h-48 md:h-56">
+        <Cover category={store} logoUrl={store.coverUrl} iconSize={44} />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/25" />
+        <button
+          type="button"
+          aria-label={t('رجوع')}
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+          className="absolute top-3 start-3 grid size-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+        >
+          <svg viewBox="0 0 24 24" className="size-6 rtl:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
       </div>
-      <div className="shrink-0 text-end">
-        <p className="text-[15px] font-extrabold text-ink">{t('أهلاً بيك 👋')}</p>
-        <p className="text-[11.5px] text-ink-2">{t('اختار وجبتك المفضلة')}</p>
+      <div className="flex items-end gap-3 px-2 sm:px-4">
+        <span className="-mt-9 shrink-0 overflow-hidden rounded-[22px] bg-surface p-1 shadow-card ring-1 ring-line sm:-mt-11">
+          <span className="block overflow-hidden rounded-[18px]">
+            <StoreAvatar category={store} logoUrl={store.logoUrl} size={72} />
+          </span>
+        </span>
+        <div className="min-w-0 flex-1 pb-0.5 pt-2">
+          <h1 className="truncate text-xl font-black tracking-tight text-ink md:text-2xl">{name}</h1>
+          <p className="flex items-center gap-1.5 truncate text-[13px] text-ink-3">
+            <meta.Icon className="size-3.5 shrink-0" style={{ color: meta.color }} />
+            {meta.label}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -191,7 +198,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (v: string)
     <form
       role="search"
       onSubmit={(e) => e.preventDefault()}
-      className="flex h-[52px] items-center gap-2 rounded-[28px] border border-line bg-surface ps-4 pe-2 focus-within:border-brand"
+      className="mt-4 flex h-[52px] items-center gap-2 rounded-[28px] border border-line bg-surface ps-4 pe-2 focus-within:border-brand"
     >
       <Search className="size-5 shrink-0 text-ink-2" />
       <input

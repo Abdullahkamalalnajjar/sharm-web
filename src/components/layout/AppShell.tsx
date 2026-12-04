@@ -102,9 +102,9 @@ function AreaButton() {
       type="button"
       onClick={() => setPickerOpen(true)}
       aria-label={t('تغيير مكان التوصيل')}
-      className="inline-flex min-w-0 items-center gap-1.5 rounded-[10px] px-2 py-1.5 text-[1.05rem] font-extrabold text-white hover:bg-white/12 lg:mx-0 mx-auto"
+      className="inline-flex min-w-0 items-center gap-1.5 rounded-[10px] px-2 py-1.5 text-[1.05rem] font-extrabold text-ink hover:bg-surface-alt lg:mx-0 mx-auto"
     >
-      <MapPin className="size-5 shrink-0 text-highlight" fill="currentColor" stroke="var(--color-brand)" strokeWidth={1.5} />
+      <MapPin className="size-5 shrink-0 text-brand-ink" />
       <span className="truncate max-w-[42vw] sm:max-w-[260px]">{location?.title ?? '...'}</span>
       <ChevronDown className="size-4 shrink-0 opacity-90" />
     </button>
@@ -137,9 +137,9 @@ export function AppShell() {
       {isCustomer && <AppBanner />}
 
       {/* Brand top bar */}
-      <header className="sticky top-0 z-30 bg-brand text-white shadow-brand">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 text-ink backdrop-blur-md supports-[backdrop-filter]:bg-surface/80">
         <div className="container-site flex min-h-[60px] items-center gap-2">
-          <NavLink to={isCustomer ? '/' : items[0].to} className="flex shrink-0 items-center gap-2 font-extrabold text-white" aria-label={SITE.name}>
+          <NavLink to={isCustomer ? '/' : items[0].to} className="flex shrink-0 items-center gap-2 font-extrabold text-ink" aria-label={SITE.name}>
             <BrandMark />
             <span className="hidden text-[1.1rem] lg:inline">{SITE.name}</span>
           </NavLink>
@@ -155,14 +155,14 @@ export function AppShell() {
                 className={({ isActive }) =>
                   clsx(
                     'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[0.9rem] font-bold transition-colors',
-                    isActive ? 'bg-white/16 text-white' : 'text-white/85 hover:bg-white/16 hover:text-white',
+                    isActive ? 'bg-brand/12 text-brand-ink' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
                   )
                 }
               >
                 <item.icon className="size-[18px]" />
                 {tIn('nav', item.label)}
                 {item.badgeKey === 'cart' && cartCount > 0 && (
-                  <span className="grid min-w-5 h-5 place-items-center rounded-full bg-highlight px-1 text-[11px] font-extrabold text-black">
+                  <span className="grid min-w-5 h-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-extrabold text-white">
                     {cartCount}
                   </span>
                 )}
@@ -175,11 +175,11 @@ export function AppShell() {
               <NavLink
                 to="/cart"
                 aria-label={t('السلة')}
-                className="relative grid size-[38px] place-items-center rounded-[10px] border border-white/28 text-white hover:bg-white/15 lg:hidden"
+                className="hdr-btn relative lg:hidden"
               >
                 <ShoppingBag className="size-5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -end-1.5 grid min-w-5 h-5 place-items-center rounded-full bg-highlight px-1 text-[11px] font-extrabold text-black">
+                  <span className="absolute -top-1.5 -end-1.5 grid min-w-5 h-5 place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[11px] font-extrabold text-white">
                     {cartCount}
                   </span>
                 )}
@@ -199,7 +199,7 @@ export function AppShell() {
                   }}
                   aria-label={t('خروج')}
                   title={t('خروج')}
-                  className="inline-flex h-[38px] items-center gap-1.5 rounded-[10px] border border-white/28 px-2.5 text-sm font-bold text-white hover:bg-white/15"
+                  className="hdr-btn gap-1.5 px-2.5 text-sm font-bold"
                 >
                   <LogOut className="size-4" />
                   <span className="hidden sm:inline">{t('خروج')}</span>
@@ -209,13 +209,13 @@ export function AppShell() {
               <>
                 <NavLink
                   to="/login"
-                  className="inline-flex h-[38px] items-center rounded-[10px] border border-white/28 px-2.5 text-sm font-bold text-white hover:bg-white/15"
+                  className="hdr-btn px-3 text-sm font-bold"
                 >
                   {t('دخول')}
                 </NavLink>
                 <NavLink
                   to="/signup"
-                  className="hidden h-[38px] items-center rounded-[10px] bg-highlight px-3 text-sm font-extrabold text-[#2b1d00] hover:brightness-105 sm:inline-flex"
+                  className="hidden h-[38px] items-center rounded-[10px] bg-brand px-3.5 text-sm font-extrabold text-white shadow-brand hover:bg-brand-light sm:inline-flex"
                 >
                   {t('حساب جديد')}
                 </NavLink>
@@ -327,7 +327,7 @@ function HeaderName({ email }: { email: string }) {
   const profile = useMyProfile();
   const name = displayName(profile.data?.fullName, email);
   if (!name) return null;
-  return <span className="hidden max-w-48 truncate text-sm text-white/85 lg:inline">{name}</span>;
+  return <span className="hidden max-w-48 truncate text-sm text-ink-2 lg:inline">{name}</span>;
 }
 
 export function TabHeader({ title, actions }: { title: string; actions?: React.ReactNode }) {

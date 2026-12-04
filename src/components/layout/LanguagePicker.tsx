@@ -16,7 +16,7 @@ export function LanguageButton() {
         onClick={() => setOpen(true)}
         aria-label={t('اللغة')}
         title={t('اللغة')}
-        className="grid size-[38px] place-items-center rounded-[10px] border border-white/28 text-white hover:bg-white/15"
+        className="hdr-btn"
       >
         <Languages className="size-5" />
       </button>

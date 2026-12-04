@@ -526,15 +526,19 @@ export function NearestPanel({ stores, onAll }: { stores: NearbyStore[]; onAll: 
   if (stores.length === 0) return null;
   return (
     <section className="container-site mt-8">
-      <div className="rounded-[24px] bg-gradient-to-b from-[#6A3FB5] to-[#5B34A3] p-[0.9rem] pb-4 text-white shadow-[0_3px_12px_rgb(0_0_0/0.25)]">
+      <div className="rounded-[24px] border border-line bg-surface p-[0.9rem] pb-4 shadow-card sm:p-5">
         <div className="mb-3 flex items-center gap-2">
-          <BookmarkCheck className="size-6 shrink-0 text-highlight" />
-          <h2 className="min-w-0 flex-1 text-[1.25rem] font-black">{t('الأقرب ليك')}</h2>
+          <h2 className="section-title min-w-0 flex-1">
+            <span className="section-title-icon">
+              <BookmarkCheck className="size-4" />
+            </span>
+            {t('الأقرب ليك')}
+          </h2>
           <button
             type="button"
             onClick={onAll}
             aria-label={t('عرض الكل')}
-            className="grid size-[42px] shrink-0 place-items-center rounded-full bg-highlight text-[#3a2600] shadow-[0_2px_8px_rgb(0_0_0/0.15)] hover:brightness-105"
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:bg-surface-alt hover:text-ink"
           >
             <ArrowLeft className="size-5 rtl:-scale-x-100" />
           </button>
@@ -560,40 +564,34 @@ export function AreaGrid({ currentTitle }: { currentTitle: string | undefined })
       <SectionTitle icon={MapPin} className="mb-3.5">
         {t('مناطق تانية')}
       </SectionTitle>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] sm:gap-3.5">
-        {SHARM_AREAS.map((area, i) => {
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        {SHARM_AREAS.map((area) => {
           const selected = selection?.kind === 'area' ? selection.name === area.name : currentTitle === area.name;
           return (
             <button
               key={area.name}
               type="button"
+              aria-pressed={selected}
               onClick={() => {
                 setSelection({ kind: 'area', name: area.name });
                 scrollTop();
               }}
               className={clsx(
-                'city-scrim lift group/city relative block aspect-[4/3] overflow-hidden rounded-[18px] text-start text-white shadow-[0_4px_14px_rgb(0_0_0/0.35)] md:aspect-[16/9]',
-                selected && 'ring-[3px] ring-brand ring-offset-[3px] ring-offset-bg',
+                'group/city flex items-center gap-3 rounded-2xl border bg-surface p-3 text-start transition-colors',
+                selected ? 'border-brand ring-1 ring-brand' : 'border-line hover:bg-surface-alt',
               )}
-              style={{ background: `linear-gradient(135deg, var(--color-brand) 0%, ${AREA_TINTS[i % AREA_TINTS.length]} 100%)` }}
             >
-              <span className="absolute inset-0 grid place-items-center opacity-55">
-                <MapPin className="size-12" />
-              </span>
-              {selected && (
-                <span className="absolute top-2.5 start-2.5 z-[1] grid size-[30px] place-items-center rounded-full bg-white text-brand shadow-md">
-                  <Check className="size-4" strokeWidth={3} />
-                </span>
-              )}
-              <span className="absolute inset-x-0 bottom-0 z-[1] flex items-center justify-between gap-2 px-3 py-2.5 text-[0.95rem] font-bold [text-shadow:0_1px_3px_rgb(0_0_0/0.45)] sm:text-[1.05rem]">
-                <span className="truncate">{t(area.name)}</span>
-                {selected ? (
-                  <small className="shrink-0 rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold [text-shadow:none]">{t('مختارة')}</small>
-                ) : (
-                  <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-white/22 backdrop-blur-sm transition-colors group-hover/city:bg-brand sm:size-[30px]">
-                    <ArrowLeft className="size-4 rtl:-scale-x-100" />
-                  </span>
+              <span
+                className={clsx(
+                  'grid size-10 shrink-0 place-items-center rounded-xl transition-colors',
+                  selected ? 'bg-brand text-white' : 'bg-brand/12 text-brand-ink group-hover/city:bg-brand group-hover/city:text-white',
                 )}
+              >
+                {selected ? <Check className="size-5" strokeWidth={2.6} /> : <MapPin className="size-5" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14.5px] font-extrabold text-ink">{t(area.name)}</span>
+                <span className="block truncate text-xs text-ink-3">{selected ? t('مختارة') : t('شرم الشيخ')}</span>
               </span>
             </button>
           );
@@ -603,5 +601,3 @@ export function AreaGrid({ currentTitle }: { currentTitle: string | undefined })
   );
 }
 
-// Darker shades of the brand, so each area card differs a little and follows the theme.
-const AREA_TINTS = [70, 55, 85, 45, 95].map((p) => `color-mix(in srgb, var(--color-brand-dark) ${p}%, black)`);
