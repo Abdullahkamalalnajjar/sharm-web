@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 
 import { api } from '@/api/client';
 import { CreateAccountSheet, ROLES, type AccountRole } from '@/features/admin/CreateAccountSheet';
@@ -498,6 +499,7 @@ function UserCard({ user, dates, onOpen }: UserListItemProps) {
 
 function UserSheet({ user: u, onClose }: { user: AdminUser; onClose: () => void }) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<'view' | 'name' | 'password'>('view');
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -595,7 +597,14 @@ function UserSheet({ user: u, onClose }: { user: AdminUser; onClose: () => void 
         )}
         {u.phoneNumber && <InfoTile icon={Phone} label={t('رقم الموبايل')} value={u.phoneNumber} ltr href={telHref(u.phoneNumber)} />}
         {u.city && <InfoTile icon={MapPin} label={t('المدينة')} value={u.city} />}
-        {u.role === 'Member' && <InfoTile icon={ReceiptText} label={t('عدد الأوردرات')} value={String(u.ordersCount)} />}
+        {u.role === 'Member' && (
+          <InfoTile
+            icon={ReceiptText}
+            label={t('عدد الأوردرات')}
+            value={String(u.ordersCount)}
+            onClick={u.ordersCount > 0 ? () => navigate(`/admin/orders?status=all&customer=${encodeURIComponent(u.email)}`) : undefined}
+          />
+        )}
         {created && <InfoTile icon={Calendar} label={t('تاريخ التسجيل')} value={dateFormatter().format(created)} />}
         {u.stores.length > 0 && (
           <InfoTile
@@ -654,6 +663,7 @@ function InfoTile({
   ltr,
   href,
   action,
+  onClick,
   className,
 }: {
   icon: LucideIcon;
@@ -662,10 +672,20 @@ function InfoTile({
   ltr?: boolean;
   href?: string;
   action?: ReactNode;
+  /** Makes the whole tile a button, with a chevron. */
+  onClick?: () => void;
   className?: string;
 }) {
+  const Root = onClick ? 'button' : 'div';
   return (
-    <div className={clsx('flex min-w-0 items-center gap-2 rounded-2xl bg-surface-alt/60 px-3 py-2.5', className)}>
+    <Root
+      {...(onClick ? { type: 'button' as const, onClick } : {})}
+      className={clsx(
+        'flex min-w-0 items-center gap-2 rounded-2xl bg-surface-alt/60 px-3 py-2.5 text-start',
+        onClick && 'transition-colors hover:bg-surface-alt',
+        className,
+      )}
+    >
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-3">
           <Icon className="size-3.5" />
@@ -682,7 +702,8 @@ function InfoTile({
         )}
       </span>
       {action}
-    </div>
+      {onClick && <ChevronRight className="size-4 shrink-0 text-ink-3 rtl:-scale-x-100" />}
+    </Root>
   );
 }
 

@@ -32,9 +32,10 @@ export function AdminOrdersPage() {
   const orders = useAdminOrders(null);
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  // Set from a customer's account sheet: only that customer's orders.
+  const customer = params.get('customer');
 
   const all = orders.data ?? [];
-  const count = (value: OrderStatus | 'all') => (value === 'all' ? all.length : all.filter((o) => o.status === value).length);
   const q = query.trim().toLowerCase();
   const matches = (o: OrderSummary) =>
     !q ||
@@ -43,7 +44,13 @@ export function AdminOrdersPage() {
     (o.customerEmail ?? '').toLowerCase().includes(q) ||
     o.addressLabel.toLowerCase().includes(q) ||
     (o.driverName ?? '').toLowerCase().includes(q);
-  const list = all.filter((o) => (raw === 'all' || o.status === raw) && matches(o));
+  const mine = customer ? all.filter((o) => o.customerEmail?.toLowerCase() === customer.toLowerCase()) : all;
+  const count = (value: OrderStatus | 'all') => (value === 'all' ? mine.length : mine.filter((o) => o.status === value).length);
+  const list = mine.filter((o) => (raw === 'all' || o.status === raw) && matches(o));
+  const clearCustomer = () => {
+    params.delete('customer');
+    setParams(params, { replace: true });
+  };
   const open = (o: OrderSummary) => navigate(`/admin/orders/${o.id}`);
 
   const setFilter = (value: OrderStatus | 'all') => {
@@ -73,6 +80,17 @@ export function AdminOrdersPage() {
           )}
         </label>
       </div>
+
+      {customer && (
+        <div className="px-4 pt-3">
+          <span className="inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-brand bg-brand/10 ps-3.5 pe-1.5 text-[13px] font-bold text-brand-ink">
+            <span className="truncate">{t('أوردرات {n}', { n: customer.endsWith('@phone.sharm.app') ? customer.split('@')[0] : customer })}</span>
+            <button type="button" aria-label={tIn('admin', 'مسح')} onClick={clearCustomer} className="grid size-6 place-items-center rounded-full hover:bg-brand/20">
+              <X className="size-4" />
+            </button>
+          </span>
+        </div>
+      )}
 
       <div className="sticky top-0 z-20 bg-bg/95 px-4 py-3 backdrop-blur md:top-[60px]">
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar">

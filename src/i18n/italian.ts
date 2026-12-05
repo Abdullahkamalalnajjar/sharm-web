@@ -420,6 +420,7 @@ export const it: Record<string, string> = {
   'أحسن شهر': 'Mese migliore',
   'أحسن يوم': 'Giorno migliore',
   '{n} أوردر': '{n} ordini',
+  'أوردرات {n}': 'Ordini di {n}',
   'أكتر المحلات بيعاً': 'Negozi più venduti',
   'مفيش مبيعات في الفترة دي': 'Nessuna vendita in questo periodo',
   '{o} أوردر • {i} منتج': '{o} ordini • {i} articoli',
