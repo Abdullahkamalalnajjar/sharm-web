@@ -1,5 +1,28 @@
 import clsx from 'clsx';
-import { Ban, BookOpen, UserRound, CalendarClock, Check, ChevronRight, Clock, ExternalLink, IdCard, Lock, LockOpen, Pencil, Percent, Phone, ReceiptText, RotateCcw, ShoppingBag, MapPin, SlidersHorizontal, Wallet, type LucideIcon } from 'lucide-react';
+import {
+  Ban,
+  BookOpen,
+  CalendarClock,
+  Check,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  IdCard,
+  Lock,
+  LockOpen,
+  MapPin,
+  Pencil,
+  Percent,
+  Phone,
+  ReceiptText,
+  RotateCcw,
+  ShoppingBag,
+  SlidersHorizontal,
+  Star,
+  UserRound,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -8,6 +31,7 @@ import { useRefreshAdmin } from '@/api/queries';
 import { AppImage, Button, Sheet, SoftCard, StatusChip, Switch } from '@/components/ui';
 import { StoreAvatar } from '@/features/customer/StoreBits';
 import { mapHref, telHref } from '@/features/orders/OrderWidgets';
+import { RatingBadge } from '@/features/ratings/Ratings';
 import { formatPrice, formatStoreHours } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { localized } from '@/lib/localized';
@@ -20,8 +44,10 @@ import type { Store } from '@/types';
 import { StoreHoursDialog } from '@/features/owner/StoreHoursDialog';
 
 import { StoreOwnerDialog } from './StoreOwnerDialog';
-import { StoreTaxDialog } from './StoreTaxDialog';
 import { StoreSettingsDialog } from './StoreSettingsDialog';
+import { StoreTaxDialog } from './StoreTaxDialog';
+
+const storeName = (store: Store) => localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt);
 
 /** Open right now (`isOpen` = switch on and within the hours) as a chip. */
 function OpenChip({ store }: { store: Store }) {
@@ -38,98 +64,336 @@ function StatusDot({ store }: { store: Store }) {
   return <StatusChip label={meta.label} color={meta.color} />;
 }
 
-function Meta({ icon: Icon, text, ltr }: { icon: LucideIcon; text: string; ltr?: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-1 text-xs text-ink-2">
-      <Icon className="size-3.5 text-ink-3" />
-      <span dir={ltr ? 'ltr' : undefined}>{text}</span>
-    </span>
-  );
-}
-
-/** Compact store card. Tap opens the details sheet; the footer holds the actions for the store's status. */
-export function AdminStoreCard({ store }: { store: Store }) {
+function useStoreCardActions(store: Store) {
   const refresh = useRefreshAdmin();
   const navigate = useNavigate();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const ownedByMe = useAuth((a) => a.session?.userId === store.ownerId);
   const meta = categoryOf(store);
+  const name = storeName(store);
+  const hours = formatStoreHours(store.opensAt, store.closesAt, store.secondOpensAt, store.secondClosesAt);
 
   const run = async (action: () => Promise<unknown>, success: string) => {
     if (await runAction(action, success)) refresh();
   };
 
   async function reject() {
-    if (!(await confirm(t('ترفض طلب "{name}"؟', { name: localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt) }), t('رفض')))) return;
+    if (!(await confirm(t('ترفض طلب "{name}"؟', { name }), t('رفض')))) return;
     await run(() => storesApi.suspend(store.id), t('الطلب اترفض'));
   }
 
+  return { detailsOpen, setDetailsOpen, ownedByMe, meta, name, hours, navigate, run, reject };
+}
+
+/** Compact store card. Tap opens the details sheet; the footer holds the actions for the store's status. */
+export function AdminStoreCard({ store }: { store: Store }) {
+  const { detailsOpen, setDetailsOpen, ownedByMe, meta, name, hours, navigate, run, reject } = useStoreCardActions(store);
+
   return (
     <>
-      <SoftCard className="flex h-full flex-col overflow-hidden">
-        <button type="button" onClick={() => setDetailsOpen(true)} className="group flex w-full flex-1 flex-col text-start">
+      <SoftCard
+        as="article"
+        className="flex h-full flex-col overflow-hidden transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-surface-high hover:shadow-card-hover"
+      >
+        <button
+          type="button"
+          onClick={() => setDetailsOpen(true)}
+          className="group flex w-full flex-1 flex-col text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+        >
           {/* Cover photo (the logo when there is none, else the category's color and icon). */}
-          <div className="relative h-32 w-full overflow-hidden" style={{ background: `color-mix(in srgb, ${meta.color} 16%, var(--color-surface-alt))` }}>
+          <div
+            className="relative h-32 w-full overflow-hidden"
+            style={{ background: `color-mix(in srgb, ${meta.color} 16%, var(--color-surface-alt))` }}
+          >
             <div className="absolute inset-0 grid place-items-center" style={{ color: meta.color }}>
-              <meta.Icon className="size-10 opacity-60" />
+              <meta.Icon aria-hidden="true" className="size-10 opacity-55" />
             </div>
-            <AppImage url={store.coverUrl ?? store.logoUrl} fallback={null} className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.03]" />
-            <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
-            <span className="absolute top-2.5 start-2.5 rounded-full bg-surface/90 backdrop-blur-sm">
+            <AppImage
+              url={store.coverUrl ?? store.logoUrl}
+              fallback={null}
+              className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+            {/* Top and bottom scrims keep corner badges legible over bright photos. */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/55"
+            />
+            <span className="absolute top-2.5 start-2.5 rounded-full bg-surface/95 shadow-sm ring-1 ring-black/10 backdrop-blur-md">
               <StatusDot store={store} />
             </span>
+            {store.ratingsCount > 0 && (
+              <span className="absolute top-2.5 end-2.5 rounded-full bg-black/65 px-2.5 py-0.5 shadow-sm ring-1 ring-white/15 backdrop-blur-md">
+                <RatingBadge average={store.ratingAverage} count={store.ratingsCount} onDark />
+              </span>
+            )}
           </div>
-          <div className="flex flex-1 flex-col px-3.5 pb-3">
-            <div className="-mt-7 flex items-end gap-3">
-              <span className="relative rounded-[19px] bg-surface p-[3px] shadow-card">
+
+          <div className="flex flex-1 flex-col px-3.5 pt-2.5 pb-3">
+            {/* Only the avatar overlaps the cover edge so the title stays cleanly on the card surface. */}
+            <div className="flex items-start gap-3">
+              <span className="relative z-10 -mt-9 shrink-0 rounded-[19px] bg-surface p-[3px] shadow-card ring-1 ring-line">
                 <StoreAvatar category={store} logoUrl={store.logoUrl} size={56} />
               </span>
-              <span className="min-w-0 flex-1 pb-0.5">
-                <span className="block truncate font-extrabold text-ink">{localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}</span>
-                <span className="block truncate text-[13px] text-ink-2">{store.address}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1">
+                  <span className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold leading-snug text-ink transition-colors group-hover:text-brand-ink">
+                    {name}
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                  />
+                </span>
+                <span className="mt-0.5 flex items-center gap-1 text-[12.5px] text-ink-2">
+                  <MapPin aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                  <span className="truncate">{store.address}</span>
+                </span>
               </span>
             </div>
-            <div className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1">
-              <Meta icon={meta.Icon} text={meta.label} />
-              <Meta icon={Phone} text={store.phone} ltr />
-              {store.minOrderAmount > 0 && <Meta icon={ShoppingBag} text={t('أقل طلب {p}', { p: formatPrice(store.minOrderAmount) })} />}
-              {(store.commissionPercent ?? 0) > 0 && <Meta icon={Percent} text={t('عمولة {n}%', { n: store.commissionPercent ?? 0 })} />}
-              {store.opensAt && store.closesAt && <Meta icon={Clock} text={formatStoreHours(store.opensAt, store.closesAt, store.secondOpensAt, store.secondClosesAt)!} />}
+
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-bold text-ink"
+                style={{ background: `color-mix(in srgb, ${meta.color} 15%, transparent)` }}
+              >
+                <meta.Icon aria-hidden="true" className="size-3.5 shrink-0" style={{ color: meta.color }} />
+                {meta.label}
+              </span>
+              {(store.commissionPercent ?? 0) > 0 && (
+                <TagBadge icon={Percent} text={t('عمولة {n}%', { n: store.commissionPercent ?? 0 })} />
+              )}
+              {(store.taxPercent ?? 0) > 0 && (
+                <TagBadge icon={ReceiptText} text={`${t('الضريبة')} ${store.taxPercent}%`} />
+              )}
+              {store.allowsScheduledOrders && <TagBadge icon={CalendarClock} text={t('المجدولة')} />}
+              {ownedByMe && (
+                <TagBadge icon={UserRound} text={t('من غير مالك')} tone="warning" />
+              )}
+            </div>
+
+            <div className="mt-2.5 flex flex-col gap-1 border-t border-line/70 pt-2 text-xs text-ink-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                  <Phone aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                  <bdi dir="ltr" className="tabular-nums">
+                    {store.phone}
+                  </bdi>
+                </span>
+                {store.minOrderAmount > 0 && (
+                  <span className="inline-flex items-center gap-1">
+                    <ShoppingBag aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                    <span className="tabular-nums">{t('أقل طلب {p}', { p: formatPrice(store.minOrderAmount) })}</span>
+                  </span>
+                )}
+              </div>
+              {hours && (
+                <div className="flex min-w-0 items-center gap-1 text-ink-2">
+                  <Clock aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                  <span className="truncate" title={hours}>
+                    {hours}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </button>
-        <div className="flex items-center gap-2 border-t border-line bg-surface-alt/60 px-3 py-2.5">
+
+        <StoreFooterActions store={store} run={run} reject={reject} navigate={navigate} />
+      </SoftCard>
+      <StoreDetailsSheet store={store} open={detailsOpen} onClose={() => setDetailsOpen(false)} />
+    </>
+  );
+}
+
+/** Compact list row for high-density scanning of all stores. */
+export function AdminStoreRow({ store }: { store: Store }) {
+  const { detailsOpen, setDetailsOpen, ownedByMe, meta, name, hours, navigate, run, reject } = useStoreCardActions(store);
+
+  return (
+    <>
+      <article className="flex flex-col gap-3 bg-surface px-3.5 py-3 transition-colors hover:bg-surface-alt/45 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1.25fr)_minmax(0,0.9fr)_auto] lg:items-center lg:gap-4">
+        <button
+          type="button"
+          onClick={() => setDetailsOpen(true)}
+          className="group flex min-w-0 items-center gap-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xl"
+        >
+          <StoreAvatar category={store} logoUrl={store.logoUrl} size={46} />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <span className="truncate text-[14.5px] font-extrabold text-ink transition-colors group-hover:text-brand-ink">
+                {name}
+              </span>
+              {store.ratingsCount > 0 && <RatingBadge average={store.ratingAverage} count={store.ratingsCount} className="shrink-0" />}
+              {ownedByMe && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-bold text-warning">
+                  {t('من غير مالك')}
+                </span>
+              )}
+            </span>
+            <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-2">
+              <MapPin aria-hidden="true" className="size-3 shrink-0 text-ink-3" />
+              <span className="truncate">{store.address}</span>
+            </span>
+          </span>
+        </button>
+
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-2">
+          <span
+            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-bold text-ink"
+            style={{ background: `color-mix(in srgb, ${meta.color} 15%, transparent)` }}
+          >
+            <meta.Icon aria-hidden="true" className="size-3.5 shrink-0" style={{ color: meta.color }} />
+            {meta.label}
+          </span>
+          <span className="inline-flex items-center gap-1 font-semibold text-ink">
+            <Phone aria-hidden="true" className="size-3 text-ink-3" />
+            <bdi dir="ltr" className="tabular-nums">
+              {store.phone}
+            </bdi>
+          </span>
+          {hours && (
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-ink-3" title={hours}>
+              <Clock aria-hidden="true" className="size-3 shrink-0" />
+              <span className="truncate">{hours}</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <StatusDot store={store} />
+          {(store.commissionPercent ?? 0) > 0 && (
+            <TagBadge icon={Percent} text={t('عمولة {n}%', { n: store.commissionPercent ?? 0 })} />
+          )}
+          {store.minOrderAmount > 0 && (
+            <TagBadge icon={ShoppingBag} text={formatPrice(store.minOrderAmount)} />
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 border-t border-line/60 pt-2 lg:border-t-0 lg:pt-0">
           {store.status === 'PendingApproval' ? (
             <>
-              <Button size="sm" className="flex-[3]" icon={<Check className="size-4" />} onClick={() => run(() => storesApi.approve(store.id), t('المحل اتفعّل'))}>
+              <Button size="sm" icon={<Check className="size-4" />} onClick={() => run(() => storesApi.approve(store.id), t('المحل اتفعّل'))}>
                 {t('موافقة')}
               </Button>
-              <Button size="sm" variant="outline" className="flex-[2] text-danger border-danger/50 hover:bg-danger/10" onClick={reject}>
+              <Button size="sm" variant="outline" className="border-danger/50 text-danger hover:bg-danger/10" onClick={reject}>
                 {t('رفض')}
               </Button>
             </>
           ) : store.status === 'Active' ? (
             <>
-              <Switch checked={store.openSwitch} label={t('مفتوح للطلبات')} onChange={(open) => run(() => storesApi.setOpen(store.id, open), open ? t('المحل اتفتح') : t('المحل اتقفل'))} />
-              <span className="text-[13px] text-ink-2">{switchLabel(store)}</span>
-              <span className="flex-1" />
-              <Button size="sm" variant="outline" icon={<BookOpen className="size-4" />} onClick={() => navigate(`/admin/stores/${store.id}/menu`)}>
-                {t('المنيو')}
-              </Button>
+              <Switch
+                checked={store.openSwitch}
+                label={t('مفتوح للطلبات')}
+                onChange={(open) => run(() => storesApi.setOpen(store.id, open), open ? t('المحل اتفتح') : t('المحل اتقفل'))}
+              />
+              <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-2 lg:hidden">{switchLabel(store)}</span>
             </>
           ) : (
-            <>
-              <Button size="sm" variant="secondary" className="flex-1" icon={<RotateCcw className="size-4" />} onClick={() => run(() => storesApi.approve(store.id), t('المحل اتفعّل تاني'))}>
-                {t('إعادة التفعيل')}
-              </Button>
-              <Button size="sm" variant="outline" icon={<BookOpen className="size-4" />} onClick={() => navigate(`/admin/stores/${store.id}/menu`)}>
-                {t('المنيو')}
-              </Button>
-            </>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<RotateCcw className="size-4" />}
+              onClick={() => run(() => storesApi.approve(store.id), t('المحل اتفعّل تاني'))}
+            >
+              {t('إعادة التفعيل')}
+            </Button>
           )}
+          <QuickIconButton icon={Pencil} label={t('تعديل البيانات')} onClick={() => navigate(`/admin/stores/${store.id}/edit`)} />
+          <QuickIconButton icon={Wallet} label={t('المحفظة')} onClick={() => navigate(`/admin/stores/${store.id}/wallet`)} />
+          <Button size="sm" variant="outline" icon={<BookOpen className="size-3.5" />} onClick={() => navigate(`/admin/stores/${store.id}/menu`)}>
+            {t('المنيو')}
+          </Button>
         </div>
-      </SoftCard>
+      </article>
       <StoreDetailsSheet store={store} open={detailsOpen} onClose={() => setDetailsOpen(false)} />
     </>
+  );
+}
+
+function TagBadge({ icon: Icon, text, tone }: { icon: LucideIcon; text: string; tone?: 'warning' }) {
+  return (
+    <span
+      className={clsx(
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums',
+        tone === 'warning' ? 'bg-warning/15 text-warning' : 'bg-surface-alt text-ink-2',
+      )}
+    >
+      <Icon aria-hidden="true" className="size-3 shrink-0" />
+      {text}
+    </span>
+  );
+}
+
+function QuickIconButton({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="grid size-9 shrink-0 place-items-center rounded-full border border-surface-high bg-surface text-ink-2 transition-colors hover:bg-surface-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+    >
+      <Icon aria-hidden="true" className="size-4" />
+    </button>
+  );
+}
+
+function StoreFooterActions({
+  store,
+  run,
+  reject,
+  navigate,
+}: {
+  store: Store;
+  run: (action: () => Promise<unknown>, success: string) => Promise<void>;
+  reject: () => Promise<void>;
+  navigate: ReturnType<typeof useNavigate>;
+}) {
+  return (
+    <div className="flex items-center gap-1.5 border-t border-line bg-surface-alt/55 px-3 py-2.5">
+      {store.status === 'PendingApproval' ? (
+        <>
+          <Button size="sm" className="flex-[3]" icon={<Check className="size-4" />} onClick={() => run(() => storesApi.approve(store.id), t('المحل اتفعّل'))}>
+            {t('موافقة')}
+          </Button>
+          <Button size="sm" variant="outline" className="flex-[2] border-danger/50 text-danger hover:bg-danger/10" onClick={reject}>
+            {t('رفض')}
+          </Button>
+        </>
+      ) : store.status === 'Active' ? (
+        <>
+          <Switch
+            checked={store.openSwitch}
+            label={t('مفتوح للطلبات')}
+            onChange={(open) => run(() => storesApi.setOpen(store.id, open), open ? t('المحل اتفتح') : t('المحل اتقفل'))}
+          />
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-2" title={switchLabel(store)}>
+            {switchLabel(store)}
+          </span>
+          <QuickIconButton icon={Pencil} label={t('تعديل البيانات')} onClick={() => navigate(`/admin/stores/${store.id}/edit`)} />
+          <QuickIconButton icon={Wallet} label={t('المحفظة')} onClick={() => navigate(`/admin/stores/${store.id}/wallet`)} />
+          <Button size="sm" variant="outline" icon={<BookOpen className="size-3.5" />} onClick={() => navigate(`/admin/stores/${store.id}/menu`)}>
+            {t('المنيو')}
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="flex-1"
+            icon={<RotateCcw className="size-4" />}
+            onClick={() => run(() => storesApi.approve(store.id), t('المحل اتفعّل تاني'))}
+          >
+            {t('إعادة التفعيل')}
+          </Button>
+          <QuickIconButton icon={Pencil} label={t('تعديل البيانات')} onClick={() => navigate(`/admin/stores/${store.id}/edit`)} />
+          <Button size="sm" variant="outline" icon={<BookOpen className="size-3.5" />} onClick={() => navigate(`/admin/stores/${store.id}/menu`)}>
+            {t('المنيو')}
+          </Button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -139,6 +403,7 @@ function StoreDetailsSheet({ store, open, onClose }: { store: Store; open: boole
   const navigate = useNavigate();
   const meta = categoryOf(store);
   const status = storeStatus(store.status);
+  const name = storeName(store);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [hoursOpen, setHoursOpen] = useState(false);
   const [ownerOpen, setOwnerOpen] = useState(false);
@@ -151,7 +416,7 @@ function StoreDetailsSheet({ store, open, onClose }: { store: Store; open: boole
   };
 
   async function suspend() {
-    if (!(await confirm(t('توقف "{name}"؟ هيتقفل ويختفي من الزباين.', { name: localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt) }), t('إيقاف')))) return;
+    if (!(await confirm(t('توقف "{name}"؟ هيتقفل ويختفي من الزباين.', { name }), t('إيقاف')))) return;
     await run(() => storesApi.suspend(store.id), t('المحل اتوقف'));
   }
 
@@ -168,23 +433,27 @@ function StoreDetailsSheet({ store, open, onClose }: { store: Store; open: boole
       <StoreTaxDialog store={store} open={taxOpen} onClose={() => setTaxOpen(false)} />
       <Sheet open={open} onClose={onClose} wide>
         {/* Cover with the logo over its edge. */}
-        <div className="-mx-5 -mt-4 relative h-32 overflow-hidden sm:h-36" style={{ background: `color-mix(in srgb, ${meta.color} 18%, var(--color-surface-alt))` }}>
+        <div
+          className="-mx-5 -mt-4 relative h-32 overflow-hidden sm:h-36"
+          style={{ background: `color-mix(in srgb, ${meta.color} 18%, var(--color-surface-alt))` }}
+        >
           <div className="absolute inset-0 grid place-items-center" style={{ color: meta.color }}>
-            <meta.Icon className="size-12 opacity-50" />
+            <meta.Icon aria-hidden="true" className="size-12 opacity-50" />
           </div>
           <AppImage url={store.coverUrl ?? store.logoUrl} fallback={null} className="absolute inset-0" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
         </div>
-        <div className="relative -mt-9 flex items-end gap-3.5">
-          <span className="rounded-[20px] bg-surface p-[3px] shadow-card">
+        <div className="flex items-start gap-3.5 pt-2.5">
+          <span className="relative z-10 -mt-10 shrink-0 rounded-[20px] bg-surface p-[3px] shadow-card ring-1 ring-line">
             <StoreAvatar category={store} logoUrl={store.logoUrl} size={68} />
           </span>
-          <div className="min-w-0 flex-1 pb-0.5">
-            <h3 className="truncate text-[20px] font-extrabold leading-tight text-ink">{localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}</h3>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-[20px] font-extrabold leading-tight text-ink">{name}</h3>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <StatusChip label={status.label} color={status.color} />
               {store.status === 'Active' && <OpenChip store={store} />}
               {store.status === 'Active' && store.openSwitch && !store.isOpen && <StatusChip label={t('برا المواعيد')} color="var(--color-warning)" />}
+              {store.ratingsCount > 0 && <RatingBadge average={store.ratingAverage} count={store.ratingsCount} className="ms-1" />}
             </div>
           </div>
         </div>
@@ -237,6 +506,11 @@ function StoreDetailsSheet({ store, open, onClose }: { store: Store; open: boole
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <InfoTile icon={meta.Icon} label={t('القسم')} value={meta.label} />
           <InfoTile icon={Phone} label={t('التليفون')} value={store.phone} ltr href={telHref(store.phone)} />
+          <InfoTile
+            icon={Star}
+            label={t('التقييم')}
+            value={store.ratingsCount > 0 ? `${store.ratingAverage.toFixed(1)} (${store.ratingsCount})` : t('من غير تقييم')}
+          />
           <InfoTile icon={ShoppingBag} label={t('أقل طلب')} value={store.minOrderAmount > 0 ? formatPrice(store.minOrderAmount) : t('مفيش حد أدنى')} />
           <InfoTile icon={Percent} label={t('العمولة')} value={`${store.commissionPercent ?? 0}%`} />
           <InfoTile icon={ReceiptText} label={t('الضريبة')} value={store.taxPercent ? `${store.taxPercent}%` : t('من غير ضريبة')} />
@@ -245,7 +519,7 @@ function StoreDetailsSheet({ store, open, onClose }: { store: Store; open: boole
             icon={Clock}
             label={t('المواعيد')}
             value={formatStoreHours(store.opensAt, store.closesAt, store.secondOpensAt, store.secondClosesAt) ?? t('مفيش (الزرار بس)')}
-            className="col-span-2 sm:col-span-3"
+            className="col-span-2"
           />
           <InfoTile
             icon={MapPin}

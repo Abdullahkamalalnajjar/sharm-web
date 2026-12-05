@@ -89,7 +89,7 @@ export function AdminSidebar() {
       <nav aria-label={t('لوحة التحكم')} className="flex flex-col gap-5">
         {ADMIN_GROUPS.map((group) => (
           <div key={group.title}>
-            <p className="mb-1.5 px-3 text-[11px] font-extrabold tracking-wide text-ink-3">{t(group.title)}</p>
+            <p className="mb-1.5 px-3 text-[11px] font-extrabold tracking-wide text-ink-3">{tIn('nav', group.title)}</p>
             <div className="flex flex-col gap-0.5">
               {group.links.map((link) => {
                 const count = link.badge ? badges[link.badge] : 0;
