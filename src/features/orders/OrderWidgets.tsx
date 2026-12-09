@@ -287,12 +287,15 @@ export function OrderTotalsCard({ order }: { order: Order }) {
     order.isCustomOrder && order.subtotal === 0 && order.status === 'Pending' ? (
       <span className="text-[13px] text-warning">{t('هيتحدد بعد الشراء')}</span>
     ) : (
-      <span className="text-ink">{formatPrice(order.subtotal)}</span>
+      <span className="text-ink">{formatPrice(order.subtotal + (order.productsDiscount ?? 0))}</span>
     );
 
   return (
     <SoftCard className="p-4">
       <Row label={t('المنتجات')} value={productsValue} />
+      {(order.productsDiscount ?? 0) > 0 && (
+        <Row label={t('خصم على المنتجات')} value={<span className="text-success">−{formatPrice(order.productsDiscount ?? 0)}</span>} />
+      )}
       <Row
         label={order.deliveryDistanceKm != null ? t('التوصيل ({km} كم)', { km: order.deliveryDistanceKm.toFixed(1) }) : t('التوصيل')}
         value={order.deliveryFee == null ? <span className="text-[13px] text-warning">{t('هيتحدد من الإدارة')}</span> : <span className="text-ink">{formatPrice(order.deliveryFee)}</span>}

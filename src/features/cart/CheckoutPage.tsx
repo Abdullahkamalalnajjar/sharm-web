@@ -110,7 +110,10 @@ export function CheckoutPage() {
           </div>
         ))}
         <div className="my-2.5 border-t border-line" />
-        <Row label={t('المنتجات')} value={formatPrice(cart.subtotal)} />
+        <Row label={t('المنتجات')} value={formatPrice(cart.subtotal + (cart.productsDiscount ?? 0))} />
+        {(cart.productsDiscount ?? 0) > 0 && (
+          <Row label={t('خصم على المنتجات')} value={<span className="text-success">−{formatPrice(cart.productsDiscount ?? 0)}</span>} />
+        )}
         {discount > 0 && <Row label={t('خصم الكوبون ({code})', { code: coupon?.code ?? '' })} value={<span className="text-success">−{formatPrice(discount)}</span>} />}
         {taxAmount > 0 && (
           <Row label={t('ضريبة المحل ({p})', { p: formatPercent(cart.taxPercent ?? cart.stores[0]?.taxPercent ?? 0) })} value={formatPrice(taxAmount)} />

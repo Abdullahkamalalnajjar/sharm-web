@@ -342,6 +342,8 @@ export interface Cart {
   canCheckout: boolean;
   taxPercent?: number;
   taxAmount?: number;
+  /** What product discounts took off the subtotal (already counted in it). */
+  productsDiscount?: number;
 }
 
 export const EMPTY_CART: Cart = { stores: [], itemsCount: 0, subtotal: 0, canCheckout: false };
@@ -445,6 +447,8 @@ export interface Order {
   tip?: number;
   /** What the coupon `couponCode` took off the products (the total already has it removed). */
   discount?: number;
+  /** What product discounts took off the subtotal (already counted in it; not the coupon). */
+  productsDiscount?: number;
   couponCode?: string | null;
   itemsCount: number;
   canCustomerCancel: boolean;

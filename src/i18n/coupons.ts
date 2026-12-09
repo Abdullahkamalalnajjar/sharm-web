@@ -1,6 +1,7 @@
 // Coupons: who pays for the discount (the app or the store) and store-only coupons.
 
 export const en: Record<string, string> = {
+  "خصم على المنتجات": "Product discounts",
   "الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، وإنت بتختار هو على حساب الأبلكيشن ولا المحل.": "The discount is on products only (not delivery or tip); you choose whether the app or the store pays for it.",
   "على حساب المحل": "Paid by the store",
   "على حساب الأبلكيشن": "Paid by the app",
@@ -16,6 +17,7 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "خصم على المنتجات": "Скидка на товары",
   "الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، وإنت بتختار هو على حساب الأبلكيشن ولا المحل.": "Скидка только на товары (не на доставку и чаевые); вы выбираете, кто её оплачивает: приложение или магазин.",
   "على حساب المحل": "За счёт магазина",
   "على حساب الأبلكيشن": "За счёт приложения",
@@ -31,6 +33,7 @@ export const ru: Record<string, string> = {
 };
 
 export const tr: Record<string, string> = {
+  "خصم على المنتجات": "Ürün indirimi",
   "الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، وإنت بتختار هو على حساب الأبلكيشن ولا المحل.": "İndirim yalnızca ürünlerde (teslimat veya bahşişte değil); ödeyenin uygulama mı işletme mi olacağını sen seçersin.",
   "على حساب المحل": "İşletme öder",
   "على حساب الأبلكيشن": "Uygulama öder",
@@ -46,6 +49,7 @@ export const tr: Record<string, string> = {
 };
 
 export const it: Record<string, string> = {
+  "خصم على المنتجات": "Sconto sui prodotti",
   "الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، وإنت بتختار هو على حساب الأبلكيشن ولا المحل.": "Lo sconto è solo sui prodotti (non consegna o mancia); scegli tu se lo paga l’app o il negozio.",
   "على حساب المحل": "A carico del negozio",
   "على حساب الأبلكيشن": "A carico dell’app",
