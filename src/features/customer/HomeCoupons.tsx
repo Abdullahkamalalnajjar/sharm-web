@@ -10,6 +10,7 @@ import type { AvailableCoupon } from '@/types';
 /** What the coupon asks for, as one line: "up to 20 EGP • orders of 200 EGP+ • until 5 Dec". */
 export function couponTerms(c: AvailableCoupon): string {
   const terms = [
+    c.storeName ? t('من {store} بس', { store: c.storeName }) : null,
     c.kind === 'Percent' && c.maxDiscount ? t('لحد {price}', { price: formatPrice(c.maxDiscount) }) : null,
     c.minOrder ? t('لطلب {price} أو أكتر', { price: formatPrice(c.minOrder) }) : null,
     c.endsAtUtc ? t('لحد {date}', { date: new Date(c.endsAtUtc).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) }) : null,

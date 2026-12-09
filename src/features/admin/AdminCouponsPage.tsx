@@ -1,11 +1,11 @@
 import clsx from 'clsx';
-import { CalendarClock, CircleCheck, Copy, Hourglass, Pencil, PowerOff, Plus, Search, SearchX, ShoppingBag, Ticket, UserRound, X, type LucideIcon } from 'lucide-react';
+import { CalendarClock, CircleCheck, Copy, Hourglass, Pencil, PowerOff, Plus, Search, SearchX, ShoppingBag, Store, Ticket, UserRound, Wallet, X, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { couponsApi } from '@/api';
 import { errorMessage } from '@/api/client';
-import { keys, useAdminCoupons } from '@/api/queries';
+import { keys, useAdminCoupons, useAdminStores } from '@/api/queries';
 import { Button, Chip, EmptyView, ErrorView, InlineError, Loading, Sheet, SoftCard, StatusChip, Switch, TextField } from '@/components/ui';
 import { formatOrderDate, formatPrice } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
@@ -107,7 +107,7 @@ export function AdminCouponsPage() {
                 )}
               </label>
               <p className="text-xs leading-relaxed text-ink-3 md:max-w-md md:text-end">
-                {t('الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، والمحل بياخد أرباحه كاملة.')}
+                {t('الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، وإنت بتختار هو على حساب الأبلكيشن ولا المحل.')}
               </p>
             </div>
 
@@ -196,6 +196,16 @@ function CouponCard({ coupon: c, onEdit, onToggle }: { coupon: Coupon; onEdit: (
               <ShoppingBag className="size-3.5 shrink-0 text-ink-3" />
               {c.minOrder ? `${t('أقل طلب')} ${formatPrice(c.minOrder)}` : t('مفيش حد أدنى')}
             </span>
+            {c.storeName && (
+              <span className="inline-flex items-center gap-1.5">
+                <Store className="size-3.5 shrink-0 text-ink-3" />
+                <span className="truncate">{c.storeName}</span>
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <Wallet className="size-3.5 shrink-0 text-ink-3" />
+              {c.fundedBy === 'Store' ? t('على حساب المحل') : t('على حساب الأبلكيشن')}
+            </span>
             {c.perCustomerLimit != null && (
               <span className="inline-flex items-center gap-1.5">
                 <UserRound className="size-3.5 shrink-0 text-ink-3" />
@@ -267,6 +277,9 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
   const [usageLimit, setUsageLimit] = useState(coupon?.usageLimit != null ? String(coupon.usageLimit) : '');
   const [perCustomer, setPerCustomer] = useState(coupon?.perCustomerLimit != null ? String(coupon.perCustomerLimit) : '');
   const [isActive, setIsActive] = useState(coupon?.isActive ?? true);
+  const [fundedBy, setFundedBy] = useState<'App' | 'Store'>(coupon?.fundedBy ?? 'App');
+  const [storeId, setStoreId] = useState<number | null>(coupon?.storeId ?? null);
+  const stores = [...(useAdminStores().data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -276,6 +289,7 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
     if (!code.trim()) return setError(t('اكتب كود الكوبون'));
     if (!(amount > 0)) return setError(t('اكتب قيمة الخصم'));
     if (kind === 'Percent' && amount > 100) return setError(t('النسبة مينفعش تعدّي 100'));
+    if (fundedBy === 'Store' && storeId == null) return setError(t('اختار المحل اللي هيتحمّل الخصم'));
     setBusy(true);
     setError(null);
     try {
@@ -290,6 +304,8 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
         usageLimit: toNumberOrNull(usageLimit),
         perCustomerLimit: toNumberOrNull(perCustomer),
         isActive,
+        fundedBy,
+        storeId,
       };
       if (isNew) await couponsApi.create(input);
       else await couponsApi.update(coupon.id, input);
@@ -317,6 +333,27 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
         {kind === 'Percent' && (
           <TextField name="max" type="number" inputMode="decimal" ltr min={0} label={t('أقصى خصم (ج.م) - اختياري')} value={maxDiscount} onChange={(e) => setMaxDiscount(e.target.value)} />
         )}
+        <p className="text-sm font-bold text-ink-2">{t('الخصم على حساب مين؟')}</p>
+        <div className="flex gap-2">
+          <Chip selected={fundedBy === 'App'} onClick={() => setFundedBy('App')}>{t('الأبلكيشن')}</Chip>
+          <Chip selected={fundedBy === 'Store'} onClick={() => setFundedBy('Store')}>{t('المحل')}</Chip>
+        </div>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-bold text-ink-2">{fundedBy === 'Store' ? t('المحل') : t('المحل - اختياري')}</span>
+          <select
+            className="h-12 rounded-xl border border-line bg-surface px-3 text-ink"
+            value={storeId ?? ''}
+            onChange={(e) => setStoreId(e.target.value === '' ? null : Number(e.target.value))}
+          >
+            <option value="">{fundedBy === 'Store' ? '—' : t('كل المحلات')}</option>
+            {stores.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          {fundedBy === 'Store' && <span className="text-xs text-ink-3">{t('الكوبون هيشتغل على طلبات المحل ده بس')}</span>}
+        </label>
         <TextField name="min" type="number" inputMode="decimal" ltr min={0} label={t('أقل قيمة للمنتجات (ج.م) - اختياري')} value={minOrder} onChange={(e) => setMinOrder(e.target.value)} />
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -333,7 +370,9 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
           <Switch checked={isActive} onChange={setIsActive} label={t('الكوبون شغال')} />
         </div>
         <p className="text-xs leading-relaxed text-ink-3">
-          {t('الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، والمحل بياخد أرباحه كاملة.')}
+          {fundedBy === 'Store'
+            ? t('الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، وبيتخصم من أرباح المحل، والعمولة بتتحسب على السعر بعد الخصم.')
+            : t('الخصم على المنتجات بس (مش التوصيل ولا البقشيش)، والمحل بياخد أرباحه كاملة.')}
         </p>
 
         {error && <InlineError message={error} />}

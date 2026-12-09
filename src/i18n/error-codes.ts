@@ -8,6 +8,8 @@ export const errorTexts: Record<string, string> = {
   "Order.CannotCancelDelivered": "الأوردر اتسلم، مينفعش يتلغي. اعمل استرجاع بدل كده",
   "Address.NotFound": "العنوان ده مش موجود",
   "Coupon.NotFound": "كود الخصم ده مش موجود",
+  "Coupon.WrongStore": "كود الخصم ده لمحل تاني",
+  "Coupon.StoreRequired": "اختار المحل اللي هيتحمّل الخصم",
   "Coupon.Unavailable": "كود الخصم ده مش شغال دلوقتي",
   "Coupon.UsageLimitReached": "كود الخصم ده خلص عدد مرات استخدامه",
   "Coupon.AlreadyUsed": "انت استخدمت كود الخصم ده قبل كده",

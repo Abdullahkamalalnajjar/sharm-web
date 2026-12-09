@@ -1080,6 +1080,9 @@ export interface AvailableCoupon {
   maxDiscount?: number | null;
   minOrder?: number | null;
   endsAtUtc?: string | null;
+  /** The only store it works for; null = every store. */
+  storeId?: number | null;
+  storeName?: string | null;
 }
 
 /** A coupon as the admin sees it. */
@@ -1097,6 +1100,10 @@ export interface Coupon {
   isActive: boolean;
   timesUsed: number;
   createdUtc: string;
+  /** Who pays for the discount: the app, or the store (off its earnings). */
+  fundedBy?: 'App' | 'Store';
+  storeId?: number | null;
+  storeName?: string | null;
 }
 
 export interface CouponInput {
@@ -1110,4 +1117,6 @@ export interface CouponInput {
   usageLimit: number | null;
   perCustomerLimit: number | null;
   isActive: boolean;
+  fundedBy: 'App' | 'Store';
+  storeId: number | null;
 }
