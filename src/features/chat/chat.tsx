@@ -4,7 +4,7 @@ import { MessageCircle, SendHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { api, errorMessage } from '@/api/client';
-import { ErrorView, Loading, Sheet } from '@/components/ui';
+import { AppImage, ErrorView, Loading, Sheet } from '@/components/ui';
 import { currentLanguage, t } from '@/lib/i18n';
 
 // ---------- Types ----------
@@ -21,6 +21,8 @@ export interface ChatMessage {
   text: string;
   sentUtc: string;
   readUtc: string | null;
+  senderName: string | null;
+  senderPhotoUrl: string | null;
 }
 
 export interface SupportThread {
@@ -149,6 +151,15 @@ function defaultTitle(thread: ChatThread): string {
   return t('شات مع المندوب');
 }
 
+/** The sender's photo, or the first letter of the name. */
+function Avatar({ name, url }: { name: string; url: string | null }) {
+  return (
+    <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-brand/14 text-[13px] font-black text-brand-ink">
+      <AppImage url={url} fallback={name.charAt(0).toUpperCase()} />
+    </span>
+  );
+}
+
 /** A chat in a sheet: messages (newest at the bottom), and a box to write when sending is allowed. */
 export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
@@ -266,9 +277,15 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
           )}
           {messages.map((m) => {
             const mine = m.sender === me;
+            const name = mine ? t('إنت') : m.senderName || senderLabel(m.sender);
             return (
-              <div key={m.id} className={clsx('flex flex-col', mine ? 'items-start' : 'items-end')}>
-                {!mine && <span className="mb-0.5 px-1 text-[11px] font-bold text-ink-3">{senderLabel(m.sender)}</span>}
+              <div key={m.id} className={clsx('flex items-end gap-2', mine ? 'flex-row' : 'flex-row-reverse')}>
+                <Avatar name={m.senderName || senderLabel(m.sender)} url={m.senderPhotoUrl} />
+                <div className={clsx('flex min-w-0 flex-1 flex-col', mine ? 'items-start' : 'items-end')}>
+                <span className="mb-0.5 px-1 text-[11px] font-bold text-ink-3">
+                  {name}
+                  {!mine && m.sender !== 'Customer' && m.senderName && ` • ${senderLabel(m.sender)}`}
+                </span>
                 <div
                   className={clsx(
                     'max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[14.5px]',
@@ -281,6 +298,7 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
                   {time(m.sentUtc)}
                   {mine && m.readUtc && ` • ${t('اتقرت')}`}
                 </span>
+                </div>
               </div>
             );
           })}
