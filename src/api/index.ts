@@ -67,11 +67,14 @@ async function authenticate(path: string, body: Record<string, unknown>): Promis
 
 export const profileApi = {
   get: () =>
-    api.get<{ userId: string; email: string; fullName?: string | null; userName?: string | null; phoneNumber: string | null; city: string | null }>(
+    api.get<{ userId: string; email: string; fullName?: string | null; userName?: string | null; phoneNumber: string | null; city: string | null; photoUrl?: string | null }>(
       '/api/profile',
     ),
   /** `userName` is the display name (saved as the account's full name). */
   update: (input: { userName: string; phoneNumber: string; city?: string | null }) => api.put<unknown>('/api/profile', input),
+  /** Upload (or replace) the profile photo; for a driver it is also the driver photo. Returns the new path. */
+  setPhoto: (file: File) => api.upload<string>('/api/profile/photo', file),
+  removePhoto: () => api.delete<string | null>('/api/profile/photo'),
   changePassword: (currentPassword: string, newPassword: string) =>
     api.post<unknown>('/api/profile/change-password', { currentPassword, newPassword }),
   /** Deletes the signed-in account and its personal data (orders stay, without them). */

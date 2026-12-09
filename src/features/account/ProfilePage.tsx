@@ -1,11 +1,11 @@
-import { KeyRound, Lock, Phone, Building2, UserRound } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { Camera, KeyRound, Lock, Phone, Building2, Trash2, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { profileApi } from '@/api';
 import { keys, useMyProfile } from '@/api/queries';
 import { PageHeader } from '@/components/layout/AppShell';
-import { Button, ErrorView, InlineError, Loading, Sheet, TextField } from '@/components/ui';
+import { AppImage, Button, ErrorView, InlineError, Loading, Sheet, Spinner, TextField } from '@/components/ui';
 import { isValidEgyptPhone } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { runAction } from '@/lib/run-action';
@@ -21,6 +21,22 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function changePhoto(file: File | null) {
+    setPhotoBusy(true);
+    const ok = await runAction(
+      () => (file ? profileApi.setPhoto(file) : profileApi.removePhoto()),
+      file ? t('اتغيرت الصورة') : t('اتشالت الصورة'),
+    );
+    setPhotoBusy(false);
+    if (ok) {
+      qc.invalidateQueries({ queryKey: keys.myProfile });
+      qc.invalidateQueries({ queryKey: ['chat'] });
+      qc.invalidateQueries({ queryKey: ['driver'] });
+    }
+  }
 
   useEffect(() => {
     if (!profile.data || loaded) return;
@@ -58,9 +74,40 @@ export function ProfilePage() {
         ) : (
           <form onSubmit={save} className="flex flex-col gap-3">
             <div className="flex flex-col items-center gap-2 py-2">
-              <span className="grid size-[84px] place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-3xl font-black text-white shadow-brand">
-                {initial || <UserRound className="size-10" />}
-              </span>
+              <button
+                type="button"
+                disabled={photoBusy}
+                onClick={() => fileRef.current?.click()}
+                aria-label={t('غيّر الصورة')}
+                className="relative grid size-[84px] place-items-center overflow-hidden rounded-full bg-gradient-to-br from-brand-light to-brand-dark text-3xl font-black text-white shadow-brand"
+              >
+                <AppImage url={profile.data?.photoUrl} fallback={initial || <UserRound className="size-10" />} />
+                <span className="absolute inset-x-0 bottom-0 grid h-6 place-items-center bg-black/45">
+                  {photoBusy ? <Spinner className="size-3.5 text-white" /> : <Camera className="size-3.5" />}
+                </span>
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  e.target.value = '';
+                  if (file) changePhoto(file);
+                }}
+              />
+              <div className="flex items-center gap-3 text-[13px] font-bold">
+                <button type="button" disabled={photoBusy} onClick={() => fileRef.current?.click()} className="text-brand-ink hover:underline">
+                  {t('غيّر الصورة')}
+                </button>
+                {profile.data?.photoUrl && (
+                  <button type="button" disabled={photoBusy} onClick={() => changePhoto(null)} className="flex items-center gap-1 text-danger hover:underline">
+                    <Trash2 className="size-3.5" />
+                    {t('شيل الصورة')}
+                  </button>
+                )}
+              </div>
               <span className="text-sm text-ink-3" dir="ltr">
                 {profile.data?.email}
               </span>
