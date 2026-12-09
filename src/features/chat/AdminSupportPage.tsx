@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { errorMessage } from '@/api/client';
 import { PageHeader } from '@/components/layout/AppShell';
-import { EmptyView, ErrorView, Loading, SoftCard } from '@/components/ui';
+import { AppImage, EmptyView, ErrorView, Loading, SoftCard } from '@/components/ui';
 import { currentLanguage, t } from '@/lib/i18n';
 
 import { ChatSheet, useSupportThreads, type SupportThread } from './chat';
@@ -35,8 +35,8 @@ export function AdminSupportPage() {
               return (
                 <button key={th.customerId} type="button" onClick={() => setOpen(th)} className="text-start">
                   <SoftCard className="flex items-center gap-3 p-3.5 hover:bg-surface-alt">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/12 text-lg font-black text-brand-ink">
-                      {name.charAt(0).toUpperCase()}
+                    <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-brand/12 text-lg font-black text-brand-ink">
+                      <AppImage url={th.customerPhotoUrl} fallback={name.charAt(0).toUpperCase()} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">

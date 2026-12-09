@@ -34,6 +34,7 @@ export interface SupportThread {
   lastSender: ChatSender;
   lastSentUtc: string;
   unread: number;
+  customerPhotoUrl: string | null;
 }
 
 interface OrderChat {
