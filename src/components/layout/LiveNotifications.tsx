@@ -8,7 +8,8 @@ import { create } from 'zustand';
 
 import { apiBaseUrl, freshAccessToken } from '@/api/client';
 import { useUnreadNotifications } from '@/api/queries';
-import { alertSound, notificationLook, notificationTarget } from '@/lib/notifications';
+import { alertSound, chatChime, notificationLook, notificationTarget } from '@/lib/notifications';
+import { isChatOpen, type ChatMessage } from '@/features/chat/chat';
 import { useAuth } from '@/store/auth';
 import type { LiveNotification } from '@/types';
 import { currentLanguage, t } from '@/lib/i18n';
@@ -17,7 +18,7 @@ import { currentLanguage, t } from '@/lib/i18n';
 
 interface BannerState {
   current: LiveNotification | null;
-  show: (n: LiveNotification) => void;
+  show: (n: LiveNotification, ring?: boolean) => void;
   hide: () => void;
 }
 
@@ -28,11 +29,13 @@ const BANNER_MS = 2 * 60_000;
 
 const useBanner = create<BannerState>((set) => ({
   current: null,
-  show(current) {
+  show(current, ring = true) {
     clearTimeout(hideTimer);
+    alertSound.stop();
     set({ current });
-    alertSound.start();
-    hideTimer = setTimeout(() => useBanner.getState().hide(), BANNER_MS);
+    if (ring) alertSound.start();
+    // A chat message shows for a short time and doesn't ring.
+    hideTimer = setTimeout(() => useBanner.getState().hide(), ring ? BANNER_MS : 8000);
   },
   hide() {
     clearTimeout(hideTimer);
@@ -116,8 +119,37 @@ export function useLiveNotifications() {
     });
 
     // A chat message or a read receipt: refresh the open chat and the unread badges.
-    hub.on('chat', () => {
+    hub.on('chat', (raw: { event?: string; message?: ChatMessage }) => {
       qc.invalidateQueries({ queryKey: ['chat'] });
+      const m = raw?.message;
+      if (raw?.event !== 'message' || !m || m.senderUserId === userId) return;
+      // Admins get every support message live, also other admins' replies: only the customer's count.
+      if (roleRef.current === 'admin' && m.sender !== 'Customer') return;
+      // Already reading this chat.
+      if (isChatOpen(m)) return;
+
+      const who =
+        m.senderName ||
+        (m.sender === 'Admin' ? t('الدعم') : m.sender === 'Driver' ? t('المندوب') : t('الزبون'));
+      const n: LiveNotification = {
+        type: 'chat',
+        event: 'chat',
+        title: m.orderId ? t('{name} • أوردر #{n}', { name: who, n: 1000 + m.orderId }) : who,
+        body: m.text,
+        data: { kind: m.kind, customerId: m.customerId, orderId: m.orderId ? String(m.orderId) : '' },
+        actorUserId: m.senderUserId,
+      };
+      useBanner.getState().show(n, false);
+      chatChime();
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        const system = new Notification(n.title, { body: n.body, tag: `chat-${m.kind}-${m.orderId ?? m.customerId}`, icon: '/favicon.svg' });
+        system.onclick = () => {
+          window.focus();
+          const to = roleRef.current ? notificationTarget(roleRef.current, n) : null;
+          if (to) navigateRef.current(to);
+          system.close();
+        };
+      }
     });
 
     // Automatic reconnect gave up (e.g. long offline): keep trying slowly.

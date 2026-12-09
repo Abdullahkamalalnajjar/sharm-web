@@ -1,7 +1,7 @@
 import { Banknote, Bike, CheckCheck, MapPin, PackageCheck, Store, XCircle, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 
 import { driversApi } from '@/api';
 import { keys, useDriverOrder } from '@/api/queries';
@@ -20,6 +20,7 @@ import type { Order } from '@/types';
 export function DriverOrderPage() {
   const id = Number(useParams().id);
   const order = useDriverOrder(id);
+  const openChatFromLink = useSearchParams()[0].get('chat') === '1';
   const chatUnread = useChatUnread('driver').data?.orders?.[String(id)] ?? 0;
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -84,7 +85,7 @@ export function DriverOrderPage() {
               </div>
               <Price value={o.cashToCollect ?? o.total} className="text-[22px]" />
             </SoftCard>
-            <ChatButton thread={{ type: 'order', orderId: id, as: 'driver' }} label="شات مع الزبون" unread={chatUnread} />
+            <ChatButton thread={{ type: 'order', orderId: id, as: 'driver' }} label="شات مع الزبون" unread={chatUnread} initialOpen={openChatFromLink} />
             <div className="grid gap-3 md:grid-cols-2 md:items-start">
               <div className="flex flex-col gap-3">
                 <Title icon={Store} text="هتستلم من" />

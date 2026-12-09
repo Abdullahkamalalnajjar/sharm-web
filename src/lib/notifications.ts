@@ -1,4 +1,4 @@
-import { Bike, Bell, CircleCheck, CheckCircle2, Gift, Megaphone, ReceiptText, Tag, XCircle, type LucideIcon } from 'lucide-react';
+import { Bike, Bell, CircleCheck, CheckCircle2, Gift, Megaphone, MessageCircle, ReceiptText, Tag, XCircle, type LucideIcon } from 'lucide-react';
 
 import type { AppRole } from '@/types';
 import { t } from '@/lib/i18n';
@@ -7,6 +7,8 @@ import { dateLocale } from '@/lib/format';
 /** Icon and color per event, shared by the banner and the inbox. */
 export function notificationLook(event: string): { Icon: LucideIcon; color: string } {
   switch (event) {
+    case 'chat':
+      return { Icon: MessageCircle, color: 'var(--color-brand)' };
     case 'Placed':
       return { Icon: Bell, color: 'var(--color-accent)' };
     case 'Confirmed':
@@ -63,6 +65,18 @@ export function notificationTarget(
     return null;
   }
   if (n.type === 'loyalty') return role === 'customer' ? '/points' : null;
+  // A chat message opens that chat.
+  if (n.type === 'chat') {
+    if (n.data.kind === 'Support') {
+      if (role === 'admin') return `/admin/support?customer=${encodeURIComponent(n.data.customerId)}`;
+      return role === 'customer' ? '/account?chat=support' : null;
+    }
+    const id = Number(n.data.orderId);
+    if (!Number.isFinite(id)) return null;
+    if (role === 'customer') return `/orders/${id}?chat=1`;
+    if (role === 'driver') return `/driver/orders/${id}?chat=1`;
+    return role === 'admin' ? `/admin/orders/${id}` : null;
+  }
   if (n.type === 'wallet') {
     if (role === 'admin') return n.data.driverId ? `/admin/drivers/${n.data.driverId}/wallet` : '/admin/finance';
     if (role === 'storeOwner' && n.data.storeId) return `/owner/stores/${n.data.storeId}/wallet`;
@@ -87,6 +101,31 @@ export function notificationTarget(
       return `/cashier/orders/${orderId}`;
     default:
       return null;
+  }
+}
+
+/** A short two-note chime for chat messages (no looping ring like orders). */
+export function chatChime() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    [880, 1320].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      const start = ctx.currentTime + i * 0.14;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.25);
+    });
+    setTimeout(() => void ctx.close(), 800);
+  } catch {
+    // Sound blocked or not supported.
   }
 }
 

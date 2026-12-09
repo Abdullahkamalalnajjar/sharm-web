@@ -17,8 +17,8 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import { profileApi } from '@/api';
 import { useMyOrders, useMyPoints, useMyProfile, useMyWallet } from '@/api/queries';
@@ -50,6 +50,11 @@ export function AccountPage() {
   const orders = useMyOrders();
   const lang = useLanguage((s) => s.language);
   const [supportOpen, setSupportOpen] = useState(false);
+  // Opened from a chat notification.
+  const chatParam = useSearchParams()[0].get('chat');
+  useEffect(() => {
+    if (chatParam === 'support') setSupportOpen(true);
+  }, [chatParam]);
   const supportUnread = useChatUnread('customer', session?.role === 'customer').data?.support ?? 0;
 
   if (!session) {

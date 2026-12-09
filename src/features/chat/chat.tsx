@@ -63,6 +63,23 @@ export type ChatThread =
   | { type: 'adminSupport'; customerId: string; name: string }
   | { type: 'order'; orderId: number; as: 'customer' | 'driver' | 'admin' };
 
+// ---------- Which chat is on screen ----------
+
+let openChat: string | null = null;
+
+function threadKey(thread: ChatThread): string {
+  if (thread.type === 'support') return 'support';
+  if (thread.type === 'adminSupport') return `support:${thread.customerId}`;
+  return `order:${thread.orderId}`;
+}
+
+/** True when the message's chat is open right now (no banner needed). */
+export function isChatOpen(m: ChatMessage): boolean {
+  if (!openChat) return false;
+  if (m.kind === 'Order') return openChat === `order:${m.orderId}`;
+  return openChat === 'support' || openChat === `support:${m.customerId}`;
+}
+
 // ---------- API ----------
 
 const send = (text: string) => ({ text });
@@ -172,6 +189,15 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
 
   // Live messages arrive over SignalR ("chat"); the interval is a fallback.
   const q = useQuery({ queryKey: key, queryFn: () => load(thread), enabled: open, refetchInterval: open ? 15_000 : false });
+
+  const openKey = threadKey(thread);
+  useEffect(() => {
+    if (!open) return;
+    openChat = openKey;
+    return () => {
+      if (openChat === openKey) openChat = null;
+    };
+  }, [open, openKey]);
 
   const messages = q.data?.messages ?? [];
   const lastId = messages.length ? messages[messages.length - 1].id : 0;
@@ -310,8 +336,24 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
 }
 
 /** A button that opens a chat, with the unread count. */
-export function ChatButton({ thread, label, unread = 0, className }: { thread: ChatThread; label: string; unread?: number; className?: string }) {
-  const [open, setOpen] = useState(false);
+export function ChatButton({
+  thread,
+  label,
+  unread = 0,
+  className,
+  initialOpen = false,
+}: {
+  thread: ChatThread;
+  label: string;
+  unread?: number;
+  className?: string;
+  /** Opened from a notification. */
+  initialOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(initialOpen);
+  useEffect(() => {
+    if (initialOpen) setOpen(true);
+  }, [initialOpen]);
   return (
     <>
       <button

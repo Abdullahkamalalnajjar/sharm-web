@@ -1,6 +1,7 @@
 // Chat: customer with support, customer with the order's driver.
 
 export const en: Record<string, string> = {
+  "{name} • أوردر #{n}": "{name} • Order #{n}",
   "غيّر الصورة": "Change photo",
   "شيل الصورة": "Remove photo",
   "اتغيرت الصورة": "Photo changed",
@@ -26,6 +27,7 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "{name} • أوردر #{n}": "{name} • Заказ №{n}",
   "غيّر الصورة": "Сменить фото",
   "شيل الصورة": "Удалить фото",
   "اتغيرت الصورة": "Фото изменено",
@@ -51,6 +53,7 @@ export const ru: Record<string, string> = {
 };
 
 export const tr: Record<string, string> = {
+  "{name} • أوردر #{n}": "{name} • Sipariş #{n}",
   "غيّر الصورة": "Fotoğrafı değiştir",
   "شيل الصورة": "Fotoğrafı kaldır",
   "اتغيرت الصورة": "Fotoğraf değişti",
@@ -76,6 +79,7 @@ export const tr: Record<string, string> = {
 };
 
 export const it: Record<string, string> = {
+  "{name} • أوردر #{n}": "{name} • Ordine #{n}",
   "غيّر الصورة": "Cambia foto",
   "شيل الصورة": "Rimuovi foto",
   "اتغيرت الصورة": "Foto cambiata",

@@ -1,5 +1,6 @@
 import { MessageCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 import { errorMessage } from '@/api/client';
 import { PageHeader } from '@/components/layout/AppShell';
@@ -17,6 +18,15 @@ function when(iso: string): string {
 export function AdminSupportPage() {
   const threads = useSupportThreads();
   const [open, setOpen] = useState<SupportThread | null>(null);
+  // Opened from a notification: ?customer=<id>.
+  const [params, setParams] = useSearchParams();
+  const linked = params.get('customer');
+  useEffect(() => {
+    if (!linked || !threads.data) return;
+    const th = threads.data.find((x) => x.customerId === linked);
+    if (th) setOpen(th);
+    setParams({}, { replace: true });
+  }, [linked, threads.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="mx-auto max-w-3xl pb-16">
