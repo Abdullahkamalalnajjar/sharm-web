@@ -6,6 +6,7 @@ import {
   Gift,
   LayoutDashboard,
   LayoutGrid,
+  MessageCircle,
   GalleryHorizontalEnd,
   Megaphone,
   ReceiptText,
@@ -18,6 +19,7 @@ import {
 import { NavLink } from 'react-router';
 
 import { useAdminDashboard, useWalletsOverview } from '@/api/queries';
+import { useChatUnread } from '@/features/chat/chat';
 import { t, tIn } from '@/lib/i18n';
 
 export interface AdminLink {
@@ -25,7 +27,7 @@ export interface AdminLink {
   label: string;
   icon: LucideIcon;
   end?: boolean;
-  badge?: 'orders' | 'stores' | 'withdrawals';
+  badge?: 'orders' | 'stores' | 'withdrawals' | 'support';
 }
 
 /** Every admin page, grouped. The sidebar (desktop) and the dashboard's shortcuts (phone) both use it. */
@@ -41,6 +43,7 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
     title: 'التشغيل',
     links: [
       { to: '/admin/orders', label: 'الأوردرات', icon: ReceiptText, badge: 'orders' },
+      { to: '/admin/support', label: 'رسايل الدعم', icon: MessageCircle, badge: 'support' },
       { to: '/admin/drivers', label: 'المندوبين', icon: Bike },
     ],
   },
@@ -74,10 +77,12 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
 export function useAdminBadges(): Record<NonNullable<AdminLink['badge']>, number> {
   const d = useAdminDashboard().data;
   const w = useWalletsOverview().data;
+  const chat = useChatUnread('admin').data;
   return {
     orders: d?.pendingOrders ?? 0,
     stores: d?.pendingStores ?? 0,
     withdrawals: w?.pendingWithdrawalsCount ?? 0,
+    support: chat?.support ?? 0,
   };
 }
 

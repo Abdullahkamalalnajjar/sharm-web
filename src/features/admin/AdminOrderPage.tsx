@@ -29,6 +29,7 @@ import type { Order, OrderItem, OrderStatus } from '@/types';
 
 import { ChargesDialog } from './ChargesDialog';
 import { DriverPicker } from './DriverPicker';
+import { ChatButton } from '@/features/chat/chat';
 import { OrderItemPicker } from '@/features/orders/OrderItemPicker';
 
 /** Admin view of one order with the next step for its status:
@@ -148,6 +149,7 @@ export function AdminOrderPage() {
                 ) : (
                   o.driver && <OrderDriverCard driver={o.driver} />
                 )}
+                {o.driver && <ChatButton thread={{ type: 'order', orderId: o.id, as: 'admin' }} label={t('شات الزبون والمندوب')} />}
                 <OrderTimeline order={o} />
               </div>
               <div className="flex flex-col gap-3">

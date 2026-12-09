@@ -7,6 +7,7 @@ import { driversApi } from '@/api';
 import { keys, useDriverOrder } from '@/api/queries';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, ErrorView, IconWell, Loading, Price, SoftCard, StatusChip } from '@/components/ui';
+import { ChatButton, useChatUnread } from '@/features/chat/chat';
 import { OrderAddressCard, OrderItemsCard, OrderStoreCard, OrderTimeline } from '@/features/orders/OrderWidgets';
 import { formatPrice } from '@/lib/format';
 import { isAwaitingPickup } from '@/lib/meta';
@@ -19,6 +20,7 @@ import type { Order } from '@/types';
 export function DriverOrderPage() {
   const id = Number(useParams().id);
   const order = useDriverOrder(id);
+  const chatUnread = useChatUnread('driver').data?.orders?.[String(id)] ?? 0;
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
 
@@ -82,6 +84,7 @@ export function DriverOrderPage() {
               </div>
               <Price value={o.cashToCollect ?? o.total} className="text-[22px]" />
             </SoftCard>
+            <ChatButton thread={{ type: 'order', orderId: id, as: 'driver' }} label="شات مع الزبون" unread={chatUnread} />
             <div className="grid gap-3 md:grid-cols-2 md:items-start">
               <div className="flex flex-col gap-3">
                 <Title icon={Store} text="هتستلم من" />

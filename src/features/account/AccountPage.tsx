@@ -5,6 +5,7 @@ import {
   Gift,
   LogOut,
   MapPin,
+  MessageCircle,
   Pencil,
   ReceiptText,
   RefreshCcw,
@@ -16,6 +17,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { profileApi } from '@/api';
@@ -23,6 +25,7 @@ import { useMyOrders, useMyPoints, useMyProfile, useMyWallet } from '@/api/queri
 import { TabHeader } from '@/components/layout/AppShell';
 import { SoftCard } from '@/components/ui';
 import { LoginRequired } from '@/features/auth/LoginRequired';
+import { ChatSheet, useChatUnread } from '@/features/chat/chat';
 import { displayName } from '@/lib/display-name';
 import { formatPrice } from '@/lib/format';
 import { t, useLanguage } from '@/lib/i18n';
@@ -46,6 +49,8 @@ export function AccountPage() {
   const points = useMyPoints();
   const orders = useMyOrders();
   const lang = useLanguage((s) => s.language);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const supportUnread = useChatUnread('customer', session?.role === 'customer').data?.support ?? 0;
 
   if (!session) {
     return <LoginRequired title={t('حسابي')} icon={UserRound} message={t('أهلاً بيك في MARID Egypt 👋\nسجّل دخول أو اعمل حساب جديد في ثانية.')} />;
@@ -117,6 +122,13 @@ export function AccountPage() {
           <>
             <Tile icon={MapPin} title={t('عناويني')} subtitle={t('أضف أو عدّل أماكن التوصيل')} onClick={() => navigate('/addresses')} />
             <Tile icon={Sparkles} title={t('طلب خاص')} subtitle={t('اطلب أي حاجة من خارج المنيو')} onClick={() => navigate('/custom-order')} />
+            <Tile
+              icon={MessageCircle}
+              title={supportUnread > 0 ? `${t('كلّم الدعم')} (${supportUnread})` : t('كلّم الدعم')}
+              subtitle={t('ابعت رسالة للإدارة وهيردّوا عليك')}
+              onClick={() => setSupportOpen(true)}
+            />
+            <ChatSheet thread={{ type: 'support' }} open={supportOpen} onClose={() => setSupportOpen(false)} />
           </>
         )}
         {session.role === 'storeOwner' && <Tile icon={Store} title={t('محلاتي')} subtitle={t('إدارة المحلات والمنيو')} onClick={() => navigate('/owner')} />}

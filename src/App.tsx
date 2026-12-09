@@ -17,6 +17,7 @@ import { AdminUsersPage } from '@/features/admin/AdminUsersPage';
 import { AdminOffersPage } from '@/features/admin/AdminOffersPage';
 import { AdminOrdersPage } from '@/features/admin/AdminOrdersPage';
 import { AdminStoresPage } from '@/features/admin/AdminStoresPage';
+import { AdminSupportPage } from '@/features/chat/AdminSupportPage';
 import { ReportedRatingsPage } from '@/features/admin/ReportedRatingsPage';
 import { StoreEmployeesPage } from '@/features/admin/StoreEmployeesPage';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -97,6 +98,7 @@ export function App() {
           <Route path="admin" element={<AdminDashboardPage />} />
           <Route path="admin/orders" element={<AdminOrdersPage />} />
           <Route path="admin/orders/:id" element={<AdminOrderPage />} />
+          <Route path="admin/support" element={<AdminSupportPage />} />
           <Route path="admin/stores" element={<AdminStoresPage />} />
           <Route path="admin/ratings/reported" element={<ReportedRatingsPage />} />
           <Route path="admin/drivers" element={<AdminDriversPage />} />

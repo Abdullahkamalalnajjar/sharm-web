@@ -115,6 +115,11 @@ export function useLiveNotifications() {
       }
     });
 
+    // A chat message or a read receipt: refresh the open chat and the unread badges.
+    hub.on('chat', () => {
+      qc.invalidateQueries({ queryKey: ['chat'] });
+    });
+
     // Automatic reconnect gave up (e.g. long offline): keep trying slowly.
     const connect = async () => {
       if (stopped) return;
