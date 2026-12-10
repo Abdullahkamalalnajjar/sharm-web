@@ -449,6 +449,10 @@ export interface Order {
   discount?: number;
   /** What product discounts took off the subtotal (already counted in it; not the coupon). */
   productsDiscount?: number;
+  /** What a free-delivery coupon took off the delivery fee (the total already has it removed). */
+  deliveryDiscount?: number;
+  /** The customer attached a prescription photo (private: read through the order's prescription endpoint). */
+  hasPrescription?: boolean;
   couponCode?: string | null;
   itemsCount: number;
   canCustomerCancel: boolean;
@@ -790,6 +794,8 @@ export type StoreOrdersFilter = 'New' | 'Active' | 'Done';
 /** What a store sees of an order: items and note, not the customer's details. */
 export interface StoreOrder {
   id: number;
+  /** The customer attached a prescription photo (storeOrdersApi.prescription). */
+  hasPrescription?: boolean;
   number: string;
   storeId: number;
   storeName: string;
@@ -1072,14 +1078,19 @@ export interface CouponPreview {
   code: string;
   discount: number;
   subtotal: number;
-  kind: 'Percent' | 'Fixed';
+  kind: CouponKind;
   value: number;
+  /** A FreeDelivery coupon's cap on the delivery fee it waives (null: all of it). */
+  maxDiscount?: number | null;
 }
+
+/** Percent / Fixed come off the products; FreeDelivery waives the delivery fee (value 0, maxDiscount caps the fee). */
+export type CouponKind = 'Percent' | 'Fixed' | 'FreeDelivery';
 
 /** A coupon the customer can use right now (GET /api/coupons). */
 export interface AvailableCoupon {
   code: string;
-  kind: 'Percent' | 'Fixed';
+  kind: CouponKind;
   value: number;
   maxDiscount?: number | null;
   minOrder?: number | null;
@@ -1093,7 +1104,7 @@ export interface AvailableCoupon {
 export interface Coupon {
   id: number;
   code: string;
-  kind: 'Percent' | 'Fixed';
+  kind: CouponKind;
   value: number;
   maxDiscount: number | null;
   minOrder: number | null;
@@ -1112,7 +1123,7 @@ export interface Coupon {
 
 export interface CouponInput {
   code: string;
-  kind: 'Percent' | 'Fixed';
+  kind: CouponKind;
   value: number;
   maxDiscount: number | null;
   minOrder: number | null;

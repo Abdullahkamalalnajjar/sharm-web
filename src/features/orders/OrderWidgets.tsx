@@ -17,10 +17,12 @@ import {
   XCircle,
   ArrowLeftRight,
   Sandwich,
+  ReceiptText,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 import { useMenu } from '@/api/queries';
-import { AppImage, Button, IconWell, Price, SoftCard, StatusChip } from '@/components/ui';
+import { AppImage, Button, IconWell, Price, Sheet, SoftCard, StatusChip } from '@/components/ui';
 import { addressDetails, formatOrderDate, formatPrice } from '@/lib/format';
 import { currentLanguage, t } from '@/lib/i18n';
 import { formatScheduledTime, localized } from '@/lib/localized';
@@ -300,6 +302,9 @@ export function OrderTotalsCard({ order }: { order: Order }) {
         label={order.deliveryDistanceKm != null ? t('التوصيل ({km} كم)', { km: order.deliveryDistanceKm.toFixed(1) }) : t('التوصيل')}
         value={order.deliveryFee == null ? <span className="text-[13px] text-warning">{t('هيتحدد من الإدارة')}</span> : <span className="text-ink">{formatPrice(order.deliveryFee)}</span>}
       />
+      {(order.deliveryDiscount ?? 0) > 0 && (
+        <Row label={t('توصيل مجاني ({code})', { code: order.couponCode ?? '' })} value={<span className="text-success">−{formatPrice(order.deliveryDiscount ?? 0)}</span>} />
+      )}
       {(order.discount ?? 0) > 0 && (
         <Row label={t('خصم الكوبون ({code})', { code: order.couponCode ?? '' })} value={<span className="text-success">−{formatPrice(order.discount ?? 0)}</span>} />
       )}
@@ -480,5 +485,47 @@ export function OrderStoreCard({ store }: { store: OrderStoreGroup }) {
         )}
       </div>
     </SoftCard>
+  );
+}
+
+/** "الزبون رفع روشتة": opens the private prescription photo, loaded by [load] only when asked. */
+export function PrescriptionCard({ load, mine }: { load: () => Promise<Blob>; mine?: boolean }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    if (!open || url) return;
+    let cancelled = false;
+    load()
+      .then((blob) => !cancelled && setUrl(URL.createObjectURL(blob)))
+      .catch(() => !cancelled && setError(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, url, load]);
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+
+  return (
+    <>
+      <SoftCard className="flex items-center gap-2.5 p-4">
+        <ReceiptText className="size-5 shrink-0 text-accent" />
+        <span className="flex-1 font-bold text-ink">{mine ? t('الروشتة اللي رفعتها') : t('الزبون رفع روشتة مع الطلب')}</span>
+        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+          {t('شوف الروشتة')}
+        </Button>
+      </SoftCard>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('الروشتة')}>
+        {error ? (
+          <p className="py-6 text-center text-danger">{t('مقدرناش نفتح الروشتة')}</p>
+        ) : url ? (
+          <a href={url} target="_blank" rel="noreferrer">
+            <img src={url} alt={t('الروشتة')} className="w-full rounded-card" />
+          </a>
+        ) : (
+          <p className="py-10 text-center text-ink-3">{t('بيحمّل…')}</p>
+        )}
+      </Sheet>
+    </>
   );
 }

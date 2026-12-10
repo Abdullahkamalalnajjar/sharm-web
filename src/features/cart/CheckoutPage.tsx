@@ -1,6 +1,6 @@
 import clsx from 'clsx';
-import { Banknote, CalendarClock, Circle, CircleDot, Clock, Info, MapPinPlus, Store, Tag, Wallet, X } from 'lucide-react';
-import { useState } from 'react';
+import { Banknote, CalendarClock, Circle, CircleDot, Clock, Info, MapPinPlus, ReceiptText, Store, Tag, Wallet, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -52,9 +52,14 @@ export function CheckoutPage() {
   const [coupon, setCoupon] = useState<CouponPreview | null>(null);
   const [couponCode, setCouponCode] = useState('');
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+  // An optional prescription photo for a pharmacy order, sent right after the order is placed.
+  const [prescription, setPrescription] = useState<File | null>(null);
   const availableCoupons = useAvailableCoupons().data ?? [];
   const discount = coupon ? Math.min(coupon.discount, cart.subtotal) : 0;
-  const total = cart.subtotal - discount + taxAmount + (quote.data?.deliveryFee ?? 0) + tip;
+  // A free-delivery coupon waives the fee (up to its cap); the server checks it again.
+  const fee = quote.data?.deliveryFee ?? 0;
+  const deliveryDiscount = coupon?.kind === 'FreeDelivery' ? Math.min(fee, coupon.maxDiscount ?? fee) : 0;
+  const total = cart.subtotal - discount + taxAmount + fee - deliveryDiscount + tip;
   const walletBalance = useMyWallet().data?.balance ?? 0;
   const [useWallet, setUseWallet] = useState(true);
   const fromWallet = useWallet ? Math.min(walletBalance, total) : 0;
@@ -79,6 +84,14 @@ export function CheckoutPage() {
     setPlacing(true);
     try {
       const order = await ordersApi.place(selected.id, note.trim() || null, scheduledFor, useWallet && walletBalance > 0, tip, coupon?.code);
+      // The prescription goes up with the new order; the order stands even if this upload fails.
+      if (prescription) {
+        try {
+          await ordersApi.attachPrescription(order.id, prescription);
+        } catch {
+          showMessage(t('الطلب اتعمل، بس الروشتة مترفعتش. ابعتها للمحل.'), true);
+        }
+      }
       qc.invalidateQueries({ queryKey: keys.cart });
       qc.invalidateQueries({ queryKey: keys.myWallet });
       qc.invalidateQueries({ queryKey: keys.myOrders });
@@ -115,6 +128,9 @@ export function CheckoutPage() {
           <Row label={t('خصم على المنتجات')} value={<span className="text-success">−{formatPrice(cart.productsDiscount ?? 0)}</span>} />
         )}
         {discount > 0 && <Row label={t('خصم الكوبون ({code})', { code: coupon?.code ?? '' })} value={<span className="text-success">−{formatPrice(discount)}</span>} />}
+        {deliveryDiscount > 0 && (
+          <Row label={t('توصيل مجاني ({code})', { code: coupon?.code ?? '' })} value={<span className="text-success">−{formatPrice(deliveryDiscount)}</span>} />
+        )}
         {taxAmount > 0 && (
           <Row label={t('ضريبة المحل ({p})', { p: formatPercent(cart.taxPercent ?? cart.stores[0]?.taxPercent ?? 0) })} value={formatPrice(taxAmount)} />
         )}
@@ -237,7 +253,7 @@ export function CheckoutPage() {
               <div className="flex items-center gap-2.5 rounded-2xl bg-success/10 px-3.5 py-3">
                 <Tag className="size-5 text-success" />
                 <span className="flex-1 font-extrabold text-ink">
-                  {coupon.code} <span className="text-success">−{formatPrice(discount)}</span>
+                  {coupon.code} <span className="text-success">{coupon.kind === 'FreeDelivery' ? t('توصيل مجاني') : `−${formatPrice(discount)}`}</span>
                 </span>
                 <button type="button" title={t('شيل الكوبون')} onClick={() => setCoupon(null)} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-surface-alt">
                   <X className="size-5" />
@@ -279,7 +295,13 @@ export function CheckoutPage() {
             )}
           </Step>
 
-          <Step n={store?.allowsScheduledOrders ? 5 : 4} title={t('ملاحظة للطلب')}>
+          {store?.categoryIcon === 'pharmacy' && (
+            <Step n={store?.allowsScheduledOrders ? 5 : 4} title={t('الروشتة (اختياري)')} hint={t('لو طلبك فيه أدوية بروشتة، صوّرها عشان الصيدلية تجهّز الطلب صح')}>
+              <PrescriptionPicker file={prescription} onChange={setPrescription} />
+            </Step>
+          )}
+
+          <Step n={(store?.allowsScheduledOrders ? 5 : 4) + (store?.categoryIcon === 'pharmacy' ? 1 : 0)} title={t('ملاحظة للطلب')}>
             <TextArea name="note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('مثلاً: رن الجرس مرتين، أو اتصل قبل ما توصل')} />
             <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-3">
               <Info className="size-4 shrink-0" />
@@ -436,6 +458,7 @@ function AvailableCouponCard({ coupon, disabled, onPick }: { coupon: AvailableCo
   const amount = coupon.kind === 'Percent' ? formatPercent(coupon.value) : formatPrice(coupon.value);
   const terms = [
     coupon.kind === 'Percent' && coupon.maxDiscount ? t('لحد {price}', { price: formatPrice(coupon.maxDiscount) }) : null,
+    coupon.kind === 'FreeDelivery' && coupon.maxDiscount ? t('توصيل لحد {price}', { price: formatPrice(coupon.maxDiscount) }) : null,
     coupon.minOrder ? t('لطلب {price} أو أكتر', { price: formatPrice(coupon.minOrder) }) : null,
     coupon.endsAtUtc
       ? t('لحد {date}', { date: new Date(coupon.endsAtUtc).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) })
@@ -451,11 +474,61 @@ function AvailableCouponCard({ coupon, disabled, onPick }: { coupon: AvailableCo
       <Tag className="size-5 shrink-0 text-brand" />
       <span className="min-w-0 flex-1">
         <span className="block font-extrabold text-ink">
-          {t('خصم {amount}', { amount })} <span dir="ltr" className="ms-1 font-mono text-sm text-brand">{coupon.code}</span>
+          {coupon.kind === 'FreeDelivery' ? t('توصيل مجاني') : t('خصم {amount}', { amount })} <span dir="ltr" className="ms-1 font-mono text-sm text-brand">{coupon.code}</span>
         </span>
         {terms.length > 0 && <span className="block truncate text-xs text-ink-3">{terms.join(' • ')}</span>}
       </span>
       <span className="text-sm font-bold text-brand">{t('استخدمه')}</span>
     </button>
+  );
+}
+
+/** A pharmacy order's optional prescription photo: pick it (or take it on a phone), preview it, change or remove it. */
+function PrescriptionPicker({ file, onChange }: { file: File | null; onChange: (file: File | null) => void }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file) return setPreview(null);
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  return (
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-brand/40 bg-brand/5 p-3 transition hover:bg-brand/10">
+      {preview ? (
+        <img src={preview} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
+      ) : (
+        <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+          <ReceiptText className="size-6" />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-extrabold text-ink">{file ? t('الروشتة متضافة') : t('ارفع صورة الروشتة')}</span>
+        <span className="block truncate text-xs text-ink-3">{file ? file.name : t('صورة واضحة للروشتة، JPG أو PNG')}</span>
+      </span>
+      {file && (
+        <button
+          type="button"
+          title={t('شيل الروشتة')}
+          onClick={(e) => {
+            e.preventDefault();
+            onChange(null);
+          }}
+          className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-surface-alt"
+        >
+          <X className="size-5" />
+        </button>
+      )}
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          const picked = e.target.files?.[0];
+          if (picked) onChange(picked);
+          e.target.value = '';
+        }}
+      />
+    </label>
   );
 }

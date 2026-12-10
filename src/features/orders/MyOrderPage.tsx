@@ -13,7 +13,7 @@ import { RateOrderCard } from '@/features/ratings/Ratings';
 import { ChatButton, useChatUnread } from '@/features/chat/chat';
 import { confirm } from '@/store/ui';
 
-import { OrderAddressCard, OrderDriverCard, OrderItemsCard, OrderStoreCard, OrderStatusBadge, OrderTimeline, OrderTotalsCard, canAssignDriver } from './OrderWidgets';
+import { OrderAddressCard, OrderDriverCard, PrescriptionCard, OrderItemsCard, OrderStoreCard, OrderStatusBadge, OrderTimeline, OrderTotalsCard, canAssignDriver } from './OrderWidgets';
 
 /** Customer view of one order: status, items, totals, address; cancel while pending. */
 export function MyOrderPage() {
@@ -72,6 +72,7 @@ export function MyOrderPage() {
                 )}
                 {!order.data.isCustomOrder && order.data.stores.map((s) => <OrderStoreCard key={s.storeId} store={s} />)}
                 <OrderAddressCard order={order.data} />
+                {order.data.hasPrescription && <PrescriptionCard mine load={() => ordersApi.myPrescription(order.data!.id)} />}
               </div>
               <div className="flex flex-col gap-3">
                 <OrderItemsCard order={order.data} />

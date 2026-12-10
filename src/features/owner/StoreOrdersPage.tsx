@@ -11,7 +11,7 @@ import { formatOrderDate, formatPrice } from '@/lib/format';
 import { localized } from '@/lib/localized';
 import { orderStatus } from '@/lib/meta';
 import { runAction } from '@/lib/run-action';
-import { ProductThumb, ScheduledChip, optionsTextOf } from '@/features/orders/OrderWidgets';
+import { PrescriptionCard, ProductThumb, ScheduledChip, optionsTextOf } from '@/features/orders/OrderWidgets';
 import { RefundsCard } from '@/features/orders/RefundsCard';
 import { OrderItemPicker, QuantityStepper } from '@/features/orders/OrderItemPicker';
 import { useAuth } from '@/store/auth';
@@ -231,6 +231,7 @@ export function StoreOrderPage() {
             />
             {/* The owner refunds; the cashier only sees them. */}
             {o.status === 'Delivered' && <RefundsCard side="store" orderId={o.id} canRefund={!isCashier} />}
+            {o.hasPrescription && <PrescriptionCard load={() => storeOrdersApi.prescription(o.id)} />}
             {o.note && (
               <SoftCard className="flex items-start gap-2.5 p-4">
                 <StickyNote className="size-5 shrink-0 text-accent" />

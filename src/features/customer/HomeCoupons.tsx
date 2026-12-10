@@ -12,10 +12,11 @@ export function couponTerms(c: AvailableCoupon): string {
   const terms = [
     c.storeName ? t('من {store} بس', { store: c.storeName }) : null,
     c.kind === 'Percent' && c.maxDiscount ? t('لحد {price}', { price: formatPrice(c.maxDiscount) }) : null,
+    c.kind === 'FreeDelivery' && c.maxDiscount ? t('توصيل لحد {price}', { price: formatPrice(c.maxDiscount) }) : null,
     c.minOrder ? t('لطلب {price} أو أكتر', { price: formatPrice(c.minOrder) }) : null,
     c.endsAtUtc ? t('لحد {date}', { date: new Date(c.endsAtUtc).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) }) : null,
   ].filter(Boolean);
-  return terms.length > 0 ? terms.join(' • ') : t('خصم على أي طلب');
+  return terms.length > 0 ? terms.join(' • ') : c.kind === 'FreeDelivery' ? t('توصيل مجاني لأي طلب') : t('خصم على أي طلب');
 }
 
 /** "أكواد الخصم": the live coupons as tickets on the home; the customer copies a code and types it at checkout. */
@@ -41,7 +42,8 @@ export function HomeCoupons() {
 
 function CouponTicket({ coupon }: { coupon: AvailableCoupon }) {
   const [copied, setCopied] = useState(false);
-  const amount = coupon.kind === 'Percent' ? formatPercent(coupon.value) : formatPrice(coupon.value);
+  const free = coupon.kind === 'FreeDelivery';
+  const amount = free ? t('مجاني') : coupon.kind === 'Percent' ? formatPercent(coupon.value) : formatPrice(coupon.value);
 
   async function copy() {
     try {
@@ -58,7 +60,7 @@ function CouponTicket({ coupon }: { coupon: AvailableCoupon }) {
     <div className="flex w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface shadow-card sm:w-[340px]">
       <div className="flex w-24 shrink-0 flex-col items-center justify-center border-e-2 border-dashed border-line bg-gradient-to-b from-brand-light to-brand text-white">
         <span dir="ltr" className="text-2xl font-extrabold">{amount}</span>
-        <span className="text-sm opacity-90">{t('خصم')}</span>
+        <span className="text-sm opacity-90">{free ? t('توصيل') : t('خصم')}</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5 p-3.5">
         <p className="line-clamp-2 text-sm font-semibold text-ink">{couponTerms(coupon)}</p>

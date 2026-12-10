@@ -1,6 +1,9 @@
 // Translations for the admin pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "توصيل مجاني": "Free delivery",
+  "الزبون مش هيدفع التوصيل، والمندوب بياخد أجرته كاملة على حساب اللي بيتحمّل الكوبون.": "The customer pays no delivery; the driver still gets his full fee, paid by whoever funds the coupon.",
+  "أقصى رسوم توصيل يغطيها (ج.م) - اختياري": "Most delivery fee it covers (EGP) - optional",
   "اتوصل {n} أوردر لحد دلوقتي": "{n} orders delivered so far",
   "الأوردرات المفتوحة": "Open orders",
   "محتاجة مندوب": "Need a driver",
@@ -299,6 +302,9 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "توصيل مجاني": "Бесплатная доставка",
+  "الزبون مش هيدفع التوصيل، والمندوب بياخد أجرته كاملة على حساب اللي بيتحمّل الكوبون.": "Клиент не платит за доставку; курьер получает полную оплату за счёт того, кто оплачивает купон.",
+  "أقصى رسوم توصيل يغطيها (ج.م) - اختياري": "Макс. оплата доставки (EGP) — необязательно",
   "اتوصل {n} أوردر لحد دلوقتي": "Доставлено заказов: {n}",
   "الأوردرات المفتوحة": "Открытые заказы",
   "محتاجة مندوب": "Нужен курьер",

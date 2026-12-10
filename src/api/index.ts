@@ -335,6 +335,12 @@ export const ordersApi = {
 
   all: (status?: OrderStatus | null) => api.get<OrderSummary[]>(adminOrders, { status }),
   byId: (id: number) => api.get<Order>(`${adminOrders}/${id}`),
+  /** The prescription photo of any order (admin). */
+  adminPrescription: (id: number) => api.blob(`${adminOrders}/${id}/prescription`),
+  /** Attaches a prescription photo to the customer's own order (stored privately). */
+  attachPrescription: (id: number, file: File) => api.upload<Order>(`/api/orders/mine/${id}/prescription`, file),
+  /** The customer's own prescription photo. */
+  myPrescription: (id: number) => api.blob(`/api/orders/mine/${id}/prescription`),
   /** Confirms now; a store that has not answered is accepted on its behalf. `taxPercent` is on the products only. */
   confirm: (id: number, deliveryFee: number, taxPercent: number) =>
     api.post<Order>(`${adminOrders}/${id}/confirm`, { deliveryFee, taxPercent }),
@@ -464,6 +470,8 @@ const storeOrders = '/api/store-orders';
 export const storeOrdersApi = {
   list: (filter: StoreOrdersFilter) => api.get<StoreOrder[]>(storeOrders, { filter }),
   byId: (id: number) => api.get<StoreOrder>(`${storeOrders}/${id}`),
+  /** The prescription photo the customer attached to the order. */
+  prescription: (id: number) => api.blob(`${storeOrders}/${id}/prescription`),
   accept: (id: number) => api.post<StoreOrder>(`${storeOrders}/${id}/accept`),
   /** The order is cancelled; the reason reaches the customer and the admin. */
   reject: (id: number, reason: string | null) => api.post<StoreOrder>(`${storeOrders}/${id}/reject`, { reason }),

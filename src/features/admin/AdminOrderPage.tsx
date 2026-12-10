@@ -13,6 +13,7 @@ import { CustomerWalletCard } from '@/features/wallet/CustomerWalletAdmin';
 import { NumberDialog, ReasonDialog } from '@/features/owner/Dialogs';
 import {
   OrderAddressCard,
+  PrescriptionCard,
   OrderDriverCard,
   OrderItemsCard,
   OrderStatusBadge,
@@ -125,6 +126,7 @@ export function AdminOrderPage() {
                   />
                 )}
                 <OrderAddressCard order={o} customer={o.customer} showActions />
+                {o.hasPrescription && <PrescriptionCard load={() => ordersApi.adminPrescription(o.id)} />}
                 {o.customer?.userId && <CustomerPointsCard customerId={o.customer.userId} />}
                 {o.customer?.userId && <CustomerWalletCard customerId={o.customer.userId} />}
                 {o.status === 'Delivered' && <RefundsCard side="admin" orderId={o.id} />}

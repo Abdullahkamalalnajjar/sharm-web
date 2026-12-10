@@ -11,7 +11,7 @@ import { formatOrderDate, formatPrice } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
 import { runAction } from '@/lib/run-action';
 import { showMessage } from '@/store/ui';
-import type { Coupon } from '@/types';
+import type { Coupon, CouponKind } from '@/types';
 
 type CouponFilter = 'all' | 'live' | 'off' | 'later' | 'over';
 
@@ -161,10 +161,12 @@ function CouponCard({ coupon: c, onEdit, onToggle }: { coupon: Coupon; onEdit: (
           className={clsx('relative flex w-[104px] shrink-0 flex-col items-center justify-center gap-0.5 px-2 py-4 text-center', live ? 'bg-brand text-white' : 'bg-surface-alt text-ink-2')}
         >
           <span className="text-[26px] font-black leading-none tabular-nums" dir="ltr">
-            {c.kind === 'Fixed' ? c.value : `${c.value}%`}
+            {c.kind === 'FreeDelivery' ? '🛵' : c.kind === 'Fixed' ? c.value : `${c.value}%`}
           </span>
-          <span className={clsx('text-[11px] font-bold', live ? 'text-white/85' : 'text-ink-3')}>{c.kind === 'Fixed' ? t('ج.م خصم') : t('خصم')}</span>
-          {c.kind === 'Percent' && c.maxDiscount ? (
+          <span className={clsx('text-[11px] font-bold', live ? 'text-white/85' : 'text-ink-3')}>
+            {c.kind === 'FreeDelivery' ? t('توصيل مجاني') : c.kind === 'Fixed' ? t('ج.م خصم') : t('خصم')}
+          </span>
+          {c.kind !== 'Fixed' && c.maxDiscount ? (
             <span className={clsx('mt-1 text-[10.5px] font-semibold', live ? 'text-white/75' : 'text-ink-3')}>
               {t('لحد')} {formatPrice(c.maxDiscount)}
             </span>
@@ -268,7 +270,8 @@ const toNumberOrNull = (value: string): number | null => (value.trim() === '' ? 
 function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; coupon: Coupon | null; onClose: () => void; onSaved: () => void }) {
   const isNew = coupon === null;
   const [code, setCode] = useState(coupon?.code ?? '');
-  const [kind, setKind] = useState<'Percent' | 'Fixed'>(coupon?.kind ?? 'Percent');
+  const [kind, setKind] = useState<CouponKind>(coupon?.kind ?? 'Percent');
+  const freeDelivery = kind === 'FreeDelivery';
   const [value, setValue] = useState(coupon ? String(coupon.value) : '');
   const [maxDiscount, setMaxDiscount] = useState(coupon?.maxDiscount != null ? String(coupon.maxDiscount) : '');
   const [minOrder, setMinOrder] = useState(coupon?.minOrder != null ? String(coupon.minOrder) : '');
@@ -287,7 +290,7 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
     e.preventDefault();
     const amount = Number(value);
     if (!code.trim()) return setError(t('اكتب كود الكوبون'));
-    if (!(amount > 0)) return setError(t('اكتب قيمة الخصم'));
+    if (!freeDelivery && !(amount > 0)) return setError(t('اكتب قيمة الخصم'));
     if (kind === 'Percent' && amount > 100) return setError(t('النسبة مينفعش تعدّي 100'));
     if (fundedBy === 'Store' && storeId == null) return setError(t('اختار المحل اللي هيتحمّل الخصم'));
     setBusy(true);
@@ -296,8 +299,8 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
       const input = {
         code: code.trim().toUpperCase(),
         kind,
-        value: amount,
-        maxDiscount: kind === 'Percent' ? toNumberOrNull(maxDiscount) : null,
+        value: freeDelivery ? 0 : amount,
+        maxDiscount: kind !== 'Fixed' ? toNumberOrNull(maxDiscount) : null,
         minOrder: toNumberOrNull(minOrder),
         startsAtUtc: fromLocalInput(startsAt),
         endsAtUtc: fromLocalInput(endsAt),
@@ -328,8 +331,16 @@ function CouponFormSheet({ open, coupon, onClose, onSaved }: { open: boolean; co
         <div className="flex gap-2">
           <Chip selected={kind === 'Percent'} onClick={() => setKind('Percent')}>{t('نسبة %')}</Chip>
           <Chip selected={kind === 'Fixed'} onClick={() => setKind('Fixed')}>{t('مبلغ ثابت')}</Chip>
+          <Chip selected={freeDelivery} onClick={() => setKind('FreeDelivery')}>{t('توصيل مجاني')}</Chip>
         </div>
-        <TextField name="value" type="number" inputMode="decimal" ltr min={0} label={kind === 'Percent' ? t('النسبة (%)') : t('المبلغ (ج.م)')} value={value} onChange={(e) => setValue(e.target.value)} />
+        {freeDelivery ? (
+          <>
+            <p className="text-xs text-ink-3">{t('الزبون مش هيدفع التوصيل، والمندوب بياخد أجرته كاملة على حساب اللي بيتحمّل الكوبون.')}</p>
+            <TextField name="max" type="number" inputMode="decimal" ltr min={0} label={t('أقصى رسوم توصيل يغطيها (ج.م) - اختياري')} value={maxDiscount} onChange={(e) => setMaxDiscount(e.target.value)} />
+          </>
+        ) : (
+          <TextField name="value" type="number" inputMode="decimal" ltr min={0} label={kind === 'Percent' ? t('النسبة (%)') : t('المبلغ (ج.م)')} value={value} onChange={(e) => setValue(e.target.value)} />
+        )}
         {kind === 'Percent' && (
           <TextField name="max" type="number" inputMode="decimal" ltr min={0} label={t('أقصى خصم (ج.م) - اختياري')} value={maxDiscount} onChange={(e) => setMaxDiscount(e.target.value)} />
         )}
