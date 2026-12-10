@@ -4,7 +4,7 @@ import { profileApi, addressesApi, adminApi, customerWalletApi, cartApi, catalog
 import { SHARM_AREAS } from '@/lib/meta';
 import { useAuth } from '@/store/auth';
 import { useBrowse } from '@/store/ui';
-import type { Address, Cart, OrderStatus, Report, StoreOrdersFilter, WithdrawalStatus } from '@/types';
+import type { Address, Cart, OfferProduct, OfferTile, OrderStatus, Report, StoreOrdersFilter, WithdrawalStatus } from '@/types';
 import { EMPTY_CART } from '@/types';
 import { t } from '@/lib/i18n';
 
@@ -394,6 +394,28 @@ export function useRefreshWallets() {
 
 /** The home tiles (guests too). */
 export const useOffers = () => useQuery({ queryKey: keys.offers, queryFn: offersApi.visible, staleTime: 60_000 });
+/**
+ * The daily offers' products: the admin's offers' products plus every product on discount in any store, once
+ * each. Orderable first (store open, in stock), then the highest price first; a part that fails is skipped.
+ */
+export const useDailyOfferProducts = () =>
+  useQuery({
+    queryKey: ['offers', 'daily-products'],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const offers = await offersApi.visible().catch(() => [] as OfferTile[]);
+      const parts = await Promise.all([
+        offersApi.discountedProducts().catch(() => [] as OfferProduct[]),
+        ...offers.map((o) => offersApi.byId(o.id).then((d) => d.products).catch(() => [] as OfferProduct[])),
+      ]);
+      const seen = new Set<number>();
+      const list = parts.flat().filter((p) => !seen.has(p.product.id) && (seen.add(p.product.id), true));
+      const rank = (p: OfferProduct) => (p.product.isAvailable && p.storeIsOpen ? 0 : 1);
+      const price = (p: OfferProduct) => p.product.finalPrice ?? p.product.price;
+      return list.sort((a, b) => rank(a) - rank(b) || price(b) - price(a));
+    },
+  });
+
 export const useOffer = (id: number) => useQuery({ queryKey: keys.offer(id), queryFn: () => offersApi.byId(id), retry: false });
 export const useStoreOffers = (storeId: number) =>
   useQuery({ queryKey: keys.storeOffers(storeId), queryFn: () => offersApi.ofStore(storeId) });

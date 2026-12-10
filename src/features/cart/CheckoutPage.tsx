@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/layout/AppShell';
 import { Button, Chip, EmptyView, ErrorView, IconWell, Loading, Sheet, SoftCard, Switch, TextArea, TextField } from '@/components/ui';
 import { AddressFormSheet } from '@/features/addresses/AddressForm';
 import { addressIcon } from '@/features/customer/DeliveryPicker';
-import { addressDetails, dateLocale, formatPercent, formatPrice } from '@/lib/format';
+import { addressDetails, dateLocale, formatPercent, formatPrice, isAddressComplete } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { formatScheduledTime } from '@/lib/localized';
 import { showMessage } from '@/store/ui';
@@ -41,6 +41,8 @@ export function CheckoutPage() {
   const [note, setNote] = useState('');
   const [placing, setPlacing] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  // An address opened in the form to fill in what it misses (street, building, apartment).
+  const [completing, setCompleting] = useState<Address | null>(null);
 
   const list = addresses.data ?? [];
   const selected = list.find((a) => a.id === addressId) ?? list.find((a) => a.isDefault) ?? list[0];
@@ -104,8 +106,19 @@ export function CheckoutPage() {
   }
 
   const placeButton = (
-    <Button block size="lg" loading={placing} disabled={!selected || !cart.canCheckout || needsTime} onClick={place}>
-      {needsTime ? t('اختار ميعاد التوصيل') : t('تأكيد الطلب • {price}', { price: formatPrice(toPay) })}
+    // An incomplete address can't be ordered to: the button opens it to complete it instead.
+    <Button
+      block
+      size="lg"
+      loading={placing}
+      disabled={!selected || !cart.canCheckout || needsTime}
+      onClick={selected && !isAddressComplete(selected) ? () => setCompleting(selected) : place}
+    >
+      {selected && !isAddressComplete(selected)
+        ? t('كمّل بيانات العنوان')
+        : needsTime
+          ? t('اختار ميعاد التوصيل')
+          : t('تأكيد الطلب • {price}', { price: formatPrice(toPay) })}
     </Button>
   );
 
@@ -196,6 +209,15 @@ export function CheckoutPage() {
                 {list.map((a) => (
                   <AddressOption key={a.id} address={a} selected={a.id === selected?.id} onSelect={() => setAddressId(a.id)} />
                 ))}
+              </div>
+            )}
+            {selected && !isAddressComplete(selected) && (
+              <div className="mt-2.5 flex items-center gap-2.5 rounded-2xl border border-danger/40 bg-danger/8 p-3">
+                <Info className="size-5 shrink-0 text-danger" />
+                <p className="flex-1 text-sm font-semibold text-danger">{t('العنوان ده ناقص. اكتب الشارع والعمارة والشقة عشان تقدر تأكد الطلب.')}</p>
+                <Button size="sm" variant="outline" onClick={() => setCompleting(selected)}>
+                  {t('كمّله')}
+                </Button>
               </div>
             )}
           </Step>
@@ -319,6 +341,7 @@ export function CheckoutPage() {
       </div>
 
       <AddressFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={(a) => setAddressId(a.id)} />
+      <AddressFormSheet open={completing !== null} address={completing ?? undefined} onClose={() => setCompleting(null)} onSaved={(a) => setAddressId(a.id)} />
       <SlotsSheet
         storeId={store?.storeId}
         open={slotsOpen}

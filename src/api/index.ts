@@ -53,6 +53,7 @@ import type {
   StoreEmployeeInput,
   OfferAdmin,
   OfferDetails,
+  OfferProduct,
   OfferSaveInput,
   OfferTile,
 } from '@/types';
@@ -580,6 +581,8 @@ export const offersApi = {
   visible: () => api.get<OfferTile[]>('/api/offers'),
   /** 404 when the offer is not shown to customers any more. */
   byId: (id: number) => api.get<OfferDetails>(`/api/offers/${id}`),
+  /** Every product on discount in any active store, biggest discount first (guests too). */
+  discountedProducts: () => api.get<OfferProduct[]>('/api/offers/discounted-products'),
 
   // Store owner (same permission as the store's menu)
   ofStore: (storeId: number) => api.get<OfferAdmin[]>(storeOffers(storeId)),

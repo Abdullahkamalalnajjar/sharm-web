@@ -58,6 +58,7 @@ function AddressForm({ address, onClose, onSaved }: { address: Address | null; o
     e.preventDefault();
     if (!label.trim()) return setError(t('اسم العنوان مطلوب'));
     if (!line.trim()) return setError(t('الشارع / العنوان مطلوب'));
+    if (!building.trim() || !apartment.trim()) return setError(t('العمارة والشقة مطلوبين عشان المندوب يوصلك'));
     setError(null);
     setSaving(true);
     const input: AddressInput = {

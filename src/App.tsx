@@ -27,6 +27,7 @@ import { CheckoutPage } from '@/features/cart/CheckoutPage';
 import { CustomOrderPage } from '@/features/customer/CustomOrderPage';
 import { HomePage } from '@/features/customer/HomePage';
 import { OfferPage } from '@/features/customer/OfferPage';
+import { DailyOffersPage } from '@/features/customer/DailyOffers';
 import { PointsPage } from '@/features/loyalty/PointsPage';
 import { WalletPage } from '@/features/wallet/WalletPage';
 import { DriverHomePage } from '@/features/driver/DriverHomePage';
@@ -59,6 +60,7 @@ export function App() {
           <Route path="store/:id" element={<StorePage />} />
           <Route path="store/:id/ratings" element={<StoreRatingsPage />} />
           <Route path="offers/:id" element={<OfferPage />} />
+          <Route path="daily-offers" element={<DailyOffersPage />} />
           <Route path="cart" element={<CartPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="orders" element={<MyOrdersPage />} />

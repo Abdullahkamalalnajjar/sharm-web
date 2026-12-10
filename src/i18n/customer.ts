@@ -1,6 +1,13 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "العمارة والشقة مطلوبين عشان المندوب يوصلك": "The building and apartment are required so the driver can reach you",
+  "كمّل بيانات العنوان": "Complete the address",
+  "كمّله": "Complete it",
+  "العنوان ده ناقص. اكتب الشارع والعمارة والشقة عشان تقدر تأكد الطلب.": "This address is incomplete. Add the street, building and apartment to confirm the order.",
+  "مفيش عروض دلوقتي": "No offers right now",
+  "مقفول دلوقتي": "Closed now",
+  "مقفول": "Closed",
   "الروشتة (اختياري)": "Prescription (optional)",
   "ارفع صورة الروشتة": "Upload the prescription photo",
   "الروشتة متضافة": "Prescription added",
@@ -425,6 +432,13 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "العمارة والشقة مطلوبين عشان المندوب يوصلك": "Укажите дом и квартиру, чтобы курьер вас нашёл",
+  "كمّل بيانات العنوان": "Заполните адрес",
+  "كمّله": "Заполнить",
+  "العنوان ده ناقص. اكتب الشارع والعمارة والشقة عشان تقدر تأكد الطلب.": "Адрес неполный. Укажите улицу, дом и квартиру, чтобы подтвердить заказ.",
+  "مفيش عروض دلوقتي": "Сейчас нет предложений",
+  "مقفول دلوقتي": "Сейчас закрыто",
+  "مقفول": "Закрыто",
   "الروشتة (اختياري)": "Рецепт (необязательно)",
   "ارفع صورة الروشتة": "Загрузите фото рецепта",
   "الروشتة متضافة": "Рецепт добавлен",

@@ -129,10 +129,12 @@ export function OpenStoreCard({ store }: { store: NearbyStore }) {
         <div className="flex items-center gap-1 text-white text-xs font-semibold">
           <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
             <RatingBadge average={store.ratingAverage} count={store.ratingsCount} onDark className="me-1.5 shrink-0" />
-            {store.distanceKm !== null && (
+            {(store.distanceKm !== null || store.address?.trim()) && (
               <>
                 <Navigation className="size-3.5 shrink-0 text-brand-light" />
-                <span className="truncate">{t('{n} كم', { n: store.distanceKm.toFixed(1) })}</span>
+                <span className="truncate">
+                  {[store.distanceKm !== null ? t('{n} كم', { n: store.distanceKm.toFixed(1) }) : null, store.address?.trim() || null].filter(Boolean).join(' • ')}
+                </span>
               </>
             )}
           </span>
@@ -214,7 +216,8 @@ export function StoreCard({ store }: { store: NearbyStore }) {
           {store.ratingsCount > 0 && <RatingBadge average={store.ratingAverage} count={store.ratingsCount} className="shrink-0" />}
         </div>
         <p className="truncate text-[12.5px] text-ink-3">
-          {[category, store.distanceKm !== null ? t('{n} كم', { n: store.distanceKm.toFixed(1) }) : null].filter(Boolean).join(' • ')}
+          {/* Its area (the address) shows for guests too, before or without a location. */}
+          {[category, store.address?.trim() || null, store.distanceKm !== null ? t('{n} كم', { n: store.distanceKm.toFixed(1) }) : null].filter(Boolean).join(' • ')}
         </p>
         {store.minOrderAmount > 0 && <Price value={store.minOrderAmount} prefix={tIn('price', 'من')} className="mt-1 text-[12.5px]" />}
       </div>

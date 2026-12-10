@@ -1,6 +1,11 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "العمارة والشقة مطلوبين عشان المندوب يوصلك": "Kuryenin size ulaşması için bina ve daire gerekli",
+  "كمّل بيانات العنوان": "Adresi tamamla",
+  "كمّله": "Tamamla",
+  "العنوان ده ناقص. اكتب الشارع والعمارة والشقة عشان تقدر تأكد الطلب.": "Bu adres eksik. Siparişi onaylamak için sokak, bina ve daireyi ekleyin.",
+  "مفيش عروض دلوقتي": "Şu anda kampanya yok",
   "الروشتة (اختياري)": "Reçete (isteğe bağlı)",
   "ارفع صورة الروشتة": "Reçete fotoğrafını yükle",
   "الروشتة متضافة": "Reçete eklendi",

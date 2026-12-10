@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Clock,
   Flame,
-  Gift,
   MapPin,
   Search,
   SlidersHorizontal,
@@ -21,8 +20,7 @@ import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
-import { useDeliveryLocation, useOffers } from '@/api/queries';
-import { AutoSwipeOffers } from './OfferCards';
+import { useDeliveryLocation } from '@/api/queries';
 import { formatPrice, storeStatusLabel } from '@/lib/format';
 import type { HomeOffer } from '@/lib/home-content';
 import { t } from '@/lib/i18n';
@@ -448,16 +446,8 @@ export function OffersCarousel({ offers, categories }: { offers: HomeOffer[]; ca
 // ---------- Daily offers ----------
 
 /** "العروض اليومية": the offers' cards, moving on by themselves like in the apps; hidden when there are none. */
-export function DailyOffersRow() {
-  const offers = useOffers().data ?? [];
-  if (offers.length === 0) return null;
-  return (
-    <section className="container-site mt-8">
-      <SectionHead title={t('العروض اليومية')} icon={Gift} />
-      <AutoSwipeOffers offers={offers} />
-    </section>
-  );
-}
+// The daily offers section lives in DailyOffers.tsx.
+export { DailyOffersRow } from './DailyOffers';
 
 // ---------- Open now ----------
 

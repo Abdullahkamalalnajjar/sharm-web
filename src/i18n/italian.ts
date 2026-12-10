@@ -1,6 +1,11 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "العمارة والشقة مطلوبين عشان المندوب يوصلك": "Edificio e appartamento sono obbligatori così il corriere ti trova",
+  "كمّل بيانات العنوان": "Completa l'indirizzo",
+  "كمّله": "Completa",
+  "العنوان ده ناقص. اكتب الشارع والعمارة والشقة عشان تقدر تأكد الطلب.": "Questo indirizzo è incompleto. Aggiungi via, edificio e appartamento per confermare l'ordine.",
+  "مفيش عروض دلوقتي": "Nessuna offerta al momento",
   "الروشتة (اختياري)": "Ricetta (facoltativa)",
   "ارفع صورة الروشتة": "Carica la foto della ricetta",
   "الروشتة متضافة": "Ricetta aggiunta",

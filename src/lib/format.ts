@@ -52,6 +52,18 @@ export function compactNumber(value: number): string {
 }
 
 /** e.g. "عمارة 12 • الدور 2 • شقة 5" */
+/** The street line a map pin is saved with in the app until the customer writes the real one. */
+export const PINNED_ADDRESS_LINE = 'المكان المحدد على الخريطة';
+
+/**
+ * Enough for the driver to reach the door: a written street line (not the map pin's), the building and the
+ * apartment (or room). The floor stays optional. An order needs a complete address.
+ */
+export function isAddressComplete(a: { addressLine: string; building: string | null; apartment: string | null }): boolean {
+  const filled = (v: string | null) => !!v && v.trim().length > 0;
+  return filled(a.addressLine) && a.addressLine.trim() !== PINNED_ADDRESS_LINE && filled(a.building) && filled(a.apartment);
+}
+
 export function addressDetails(a: { building: string | null; floor: string | null; apartment: string | null }): string {
   return [
     a.building && t('عمارة {n}', { n: a.building }),
