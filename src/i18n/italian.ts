@@ -1,6 +1,11 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "مكان المندوب": "Posizione del corriere",
+  "من {n} ساعة": "{n} h fa",
+  "مقدرناش نجيب مكان المندوب": "Impossibile ottenere la posizione del corriere",
+  "المندوب لسه مبعتش مكانه. بيظهر لما يفتح الأبلكيشن وهو معاه الطلب.": "Il corriere non ha ancora inviato la posizione. Appare quando apre l'app con l'ordine.",
+  "من: {name}": "Di: {name}",
   "العمارة والشقة مطلوبين عشان المندوب يوصلك": "Edificio e appartamento sono obbligatori così il corriere ti trova",
   "كمّل بيانات العنوان": "Completa l'indirizzo",
   "كمّله": "Completa",

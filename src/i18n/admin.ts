@@ -1,6 +1,12 @@
 // Translations for the admin pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "مكان المندوب": "Driver's location",
+  "دلوقتي": "Now",
+  "من {n} دقيقة": "{n} min ago",
+  "من {n} ساعة": "{n} h ago",
+  "مقدرناش نجيب مكان المندوب": "Couldn't load the driver's location",
+  "المندوب لسه مبعتش مكانه. بيظهر لما يفتح الأبلكيشن وهو معاه الطلب.": "The driver hasn't sent a location yet. It shows once they open the app while carrying the order.",
   "توصيل مجاني": "Free delivery",
   "الزبون مش هيدفع التوصيل، والمندوب بياخد أجرته كاملة على حساب اللي بيتحمّل الكوبون.": "The customer pays no delivery; the driver still gets his full fee, paid by whoever funds the coupon.",
   "أقصى رسوم توصيل يغطيها (ج.م) - اختياري": "Most delivery fee it covers (EGP) - optional",
@@ -302,6 +308,12 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "مكان المندوب": "Местоположение курьера",
+  "دلوقتي": "Сейчас",
+  "من {n} دقيقة": "{n} мин назад",
+  "من {n} ساعة": "{n} ч назад",
+  "مقدرناش نجيب مكان المندوب": "Не удалось получить местоположение курьера",
+  "المندوب لسه مبعتش مكانه. بيظهر لما يفتح الأبلكيشن وهو معاه الطلب.": "Курьер ещё не передал местоположение. Оно появится, когда он откроет приложение с заказом.",
   "توصيل مجاني": "Бесплатная доставка",
   "الزبون مش هيدفع التوصيل، والمندوب بياخد أجرته كاملة على حساب اللي بيتحمّل الكوبون.": "Клиент не платит за доставку; курьер получает полную оплату за счёт того, кто оплачивает купон.",
   "أقصى رسوم توصيل يغطيها (ج.م) - اختياري": "Макс. оплата доставки (EGP) — необязательно",

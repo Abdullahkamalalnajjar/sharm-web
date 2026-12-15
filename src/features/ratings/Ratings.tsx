@@ -168,6 +168,7 @@ export function StoreRatingsPage() {
             ) : (
               items.map((r) => (
                 <SoftCard key={r.id} className="p-4">
+                  <p className="mb-1 font-extrabold text-ink">{r.customerName ?? t('عميل')}</p>
                   <div className="flex items-center">
                     <Stars value={r.stars} />
                     <span className="flex-1" />

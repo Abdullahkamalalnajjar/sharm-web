@@ -1,6 +1,11 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "مكان المندوب": "Kuryenin konumu",
+  "من {n} ساعة": "{n} sa önce",
+  "مقدرناش نجيب مكان المندوب": "Kuryenin konumu alınamadı",
+  "المندوب لسه مبعتش مكانه. بيظهر لما يفتح الأبلكيشن وهو معاه الطلب.": "Kurye henüz konum göndermedi. Siparişle uygulamayı açınca görünür.",
+  "من: {name}": "Yazan: {name}",
   "العمارة والشقة مطلوبين عشان المندوب يوصلك": "Kuryenin size ulaşması için bina ve daire gerekli",
   "كمّل بيانات العنوان": "Adresi tamamla",
   "كمّله": "Tamamla",

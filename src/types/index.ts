@@ -736,6 +736,8 @@ export interface StoreRating {
   stars: number;
   comment: string | null;
   createdUtc: string;
+  /** The rater's name as others may see it (never the email); null when unknown. */
+  customerName?: string | null;
 }
 
 /** A review a customer reported; its comment is hidden until the admin keeps or deletes it. */
@@ -747,6 +749,7 @@ export interface ReportedRating {
   comment: string | null;
   reportsCount: number;
   createdUtc: string;
+  customerName?: string | null;
 }
 
 /** A page of a store's ratings, newest first. */

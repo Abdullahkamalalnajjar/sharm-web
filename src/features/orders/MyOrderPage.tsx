@@ -1,6 +1,6 @@
 import { PartyPopper, X, RefreshCcw } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocation, useParams, useSearchParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 
 import { ordersApi } from '@/api';
 import { keys, useMyOrder } from '@/api/queries';
@@ -10,7 +10,6 @@ import { t, useLanguage } from '@/lib/i18n';
 import { orderStatus } from '@/lib/meta';
 import { runAction } from '@/lib/run-action';
 import { RateOrderCard } from '@/features/ratings/Ratings';
-import { ChatButton, useChatUnread } from '@/features/chat/chat';
 import { confirm } from '@/store/ui';
 
 import { OrderAddressCard, OrderDriverCard, PrescriptionCard, OrderItemsCard, OrderStoreCard, OrderStatusBadge, OrderTimeline, OrderTotalsCard, canAssignDriver } from './OrderWidgets';
@@ -19,8 +18,6 @@ import { OrderAddressCard, OrderDriverCard, PrescriptionCard, OrderItemsCard, Or
 export function MyOrderPage() {
   const id = Number(useParams().id);
   const order = useMyOrder(id);
-  const openChatFromLink = useSearchParams()[0].get('chat') === '1';
-  const chatUnread = useChatUnread('customer').data?.orders?.[String(id)] ?? 0;
   const qc = useQueryClient();
   const justPlaced = Boolean((useLocation().state as { justPlaced?: boolean } | null)?.justPlaced);
 
@@ -66,9 +63,6 @@ export function MyOrderPage() {
                 <OrderTimeline order={order.data} />
                 {order.data.driver && canAssignDriver(order.data) && (
                   <OrderDriverCard driver={order.data.driver} title={t('المندوب اللي هيوصّلك')} />
-                )}
-                {order.data.driver && order.data.status !== 'Cancelled' && (
-                  <ChatButton thread={{ type: 'order', orderId: id, as: 'customer' }} label={t('شات مع المندوب')} unread={chatUnread} initialOpen={openChatFromLink} />
                 )}
                 {!order.data.isCustomOrder && order.data.stores.map((s) => <OrderStoreCard key={s.storeId} store={s} />)}
                 <OrderAddressCard order={order.data} />

@@ -46,7 +46,10 @@ export function ReportedRatingsPage() {
           {list.data.map((r) => (
             <SoftCard key={r.id} className="flex flex-col gap-2 p-4">
               <div className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate font-extrabold text-ink">{r.storeName}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-extrabold text-ink">{r.storeName}</span>
+                  <span className="block truncate text-xs text-ink-3">{t('من: {name}', { name: r.customerName ?? t('عميل') })}</span>
+                </span>
                 <Stars value={r.stars} />
               </div>
               <p className="leading-relaxed text-ink">{r.comment ?? '—'}</p>

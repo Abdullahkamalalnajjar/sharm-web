@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 
 import { ordersApi } from '@/api';
+import { DriverTrackingCard } from './DriverTracking';
 import { keys, useAdminOrder } from '@/api/queries';
 import { PageHeader } from '@/components/layout/AppShell';
 import { Button, ErrorView, IconWell, Loading, Sheet, SoftCard, StatusChip } from '@/components/ui';
@@ -127,6 +128,7 @@ export function AdminOrderPage() {
                 )}
                 <OrderAddressCard order={o} customer={o.customer} showActions />
                 {o.hasPrescription && <PrescriptionCard load={() => ordersApi.adminPrescription(o.id)} />}
+                {o.driver && !['Delivered', 'Cancelled'].includes(o.status) && <DriverTrackingCard orderId={o.id} />}
                 {o.customer?.userId && <CustomerPointsCard customerId={o.customer.userId} />}
                 {o.customer?.userId && <CustomerWalletCard customerId={o.customer.userId} />}
                 {o.status === 'Delivered' && <RefundsCard side="admin" orderId={o.id} />}

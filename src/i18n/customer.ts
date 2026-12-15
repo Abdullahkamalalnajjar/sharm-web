@@ -1,6 +1,8 @@
 // Translations for the customer pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "عميل": "Customer",
+  "من: {name}": "By: {name}",
   "العمارة والشقة مطلوبين عشان المندوب يوصلك": "The building and apartment are required so the driver can reach you",
   "كمّل بيانات العنوان": "Complete the address",
   "كمّله": "Complete it",
@@ -432,6 +434,8 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "عميل": "Клиент",
+  "من: {name}": "От: {name}",
   "العمارة والشقة مطلوبين عشان المندوب يوصلك": "Укажите дом и квартиру, чтобы курьер вас нашёл",
   "كمّل بيانات العنوان": "Заполните адрес",
   "كمّله": "Заполнить",
