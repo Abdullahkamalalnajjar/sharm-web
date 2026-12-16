@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { MessageCircle, SendHorizontal } from 'lucide-react';
+import { ImagePlus, ImageOff, MessageCircle, SendHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { api, errorMessage } from '@/api/client';
@@ -23,6 +23,8 @@ export interface ChatMessage {
   readUtc: string | null;
   senderName: string | null;
   senderPhotoUrl: string | null;
+  /** A photo comes with it (read through the viewer's own image endpoint); text is then an optional caption. */
+  hasImage?: boolean;
 }
 
 export interface SupportThread {
@@ -97,6 +99,71 @@ function base(thread: ChatThread): string {
           ? `/api/admin/chat/orders/${thread.orderId}`
           : `/api/chat/orders/${thread.orderId}`;
   }
+}
+
+/** A message's photo, from the viewer's own endpoint (private: needs the token). */
+function imageUrl(thread: ChatThread, messageId: number): string {
+  const side = thread.type === 'adminSupport' || (thread.type === 'order' && thread.as === 'admin')
+    ? '/api/admin/chat'
+    : thread.type === 'order' && thread.as === 'driver'
+      ? '/api/driver/chat'
+      : '/api/chat';
+  return `${side}/messages/${messageId}/image`;
+}
+
+/** Shrinks a picked photo to at most 1600 px as a JPEG (phone photos are often over the 5 MB limit). */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', 0.85),
+    );
+  } catch {
+    return file; // The server checks the type and size.
+  }
+}
+
+/** A chat photo: loaded with the token, click to see it full size. */
+function ChatPhoto({ url }: { url: string }) {
+  const [zoom, setZoom] = useState(false);
+  const q = useQuery({
+    queryKey: ['chat', 'photo', url],
+    queryFn: async () => URL.createObjectURL(await api.blob(url)),
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+  });
+  if (q.isError) {
+    return (
+      <button type="button" onClick={() => q.refetch()} className="grid h-32 w-52 place-items-center rounded-xl bg-black/5 text-ink-3">
+        <span className="flex flex-col items-center gap-1 text-xs">
+          <ImageOff className="size-6" />
+          {t('اضغط تاني للتحميل')}
+        </span>
+      </button>
+    );
+  }
+  if (!q.data) return <div className="h-40 w-56 animate-pulse rounded-xl bg-black/8" />;
+  return (
+    <>
+      <button type="button" onClick={() => setZoom(true)} className="block overflow-hidden rounded-xl">
+        <img src={q.data} alt="" className="max-h-72 w-auto max-w-[15rem] object-cover" />
+      </button>
+      {zoom && (
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-black/90 p-4" onClick={() => setZoom(false)}>
+          <button type="button" aria-label={t('قفل')} className="absolute end-4 top-4 grid size-10 place-items-center rounded-full bg-white/15 text-white">
+            <X className="size-5" />
+          </button>
+          <img src={q.data} alt="" className="max-h-full max-w-full object-contain" />
+        </div>
+      )}
+    </>
+  );
 }
 
 interface Loaded {
@@ -218,14 +285,28 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
     }
   }, [open, lastId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** A message we sent: clear the box and show it right away. */
+  const added = (m: ChatMessage) => {
+    setText('');
+    setError(null);
+    qc.setQueryData<Loaded>(key, (old) => (old && !old.messages.some((x) => x.id === m.id) ? { ...old, messages: [...old.messages, m] } : old));
+    qc.invalidateQueries({ queryKey: chatKeys.threads });
+  };
+
   const sendMessage = useMutation({
     mutationFn: (value: string) => api.post<ChatMessage>(base(thread), send(value)),
-    onSuccess: (m) => {
-      setText('');
-      setError(null);
-      qc.setQueryData<Loaded>(key, (old) => (old && !old.messages.some((x) => x.id === m.id) ? { ...old, messages: [...old.messages, m] } : old));
-      qc.invalidateQueries({ queryKey: chatKeys.threads });
+    onSuccess: added,
+    onError: (e) => setError(errorMessage(e)),
+  });
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const sendPhoto = useMutation({
+    mutationFn: async (file: File) => {
+      const fields: Record<string, string | Blob> = { file: new File([await shrinkPhoto(file)], 'photo.jpg', { type: 'image/jpeg' }) };
+      if (text.trim()) fields.text = text.trim();
+      return api.postForm<ChatMessage>(`${base(thread)}/image`, fields);
     },
+    onSuccess: added,
     onError: (e) => setError(errorMessage(e)),
   });
 
@@ -261,6 +342,31 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
                 submit();
               }}
             >
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) sendPhoto.mutate(file);
+                }}
+              />
+              <button
+                type="button"
+                aria-label={t('ابعت صورة')}
+                title={t('ابعت صورة')}
+                disabled={sendPhoto.isPending}
+                onClick={() => fileRef.current?.click()}
+                className="grid size-11 shrink-0 place-items-center rounded-full text-brand-ink hover:bg-brand/10 disabled:opacity-50"
+              >
+                {sendPhoto.isPending ? (
+                  <span className="size-5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+                ) : (
+                  <ImagePlus className="size-5" />
+                )}
+              </button>
               <textarea
                 value={text}
                 maxLength={1000}
@@ -315,11 +421,13 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
                 </span>
                 <div
                   className={clsx(
-                    'max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[14.5px]',
+                    'max-w-[80%] whitespace-pre-wrap break-words rounded-2xl text-[14.5px]',
+                    m.hasImage ? 'p-1' : 'px-3.5 py-2',
                     mine ? 'rounded-ss-md bg-brand text-white' : 'rounded-se-md bg-surface-alt text-ink',
                   )}
                 >
-                  {m.text}
+                  {m.hasImage && <ChatPhoto url={imageUrl(thread, m.id)} />}
+                  {m.text && <div className={m.hasImage ? 'px-2.5 pb-1 pt-1.5' : undefined}>{m.text}</div>}
                 </div>
                 <span className="mt-0.5 px-1 text-[10.5px] text-ink-3">
                   {time(m.sentUtc)}
