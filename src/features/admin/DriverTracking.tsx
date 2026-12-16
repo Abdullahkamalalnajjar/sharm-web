@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Bike } from 'lucide-react';
+import { Bike, Clock } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { api } from '@/api/client';
@@ -13,6 +13,37 @@ interface OrderDriverLocation {
   updatedUtc: string | null;
   destinationLatitude: number;
   destinationLongitude: number;
+  /** Road time and distance left to the customer (Google Routes); null when routing is off. */
+  etaSeconds?: number | null;
+  routeDistanceMeters?: number | null;
+  /** Google encoded polyline of the road route from the driver to the customer. */
+  routePolyline?: string | null;
+}
+
+/** Decodes a Google encoded polyline (precision 5). */
+function decodePolyline(encoded: string): [number, number][] {
+  const points: [number, number][] = [];
+  let index = 0;
+  let lat = 0;
+  let lng = 0;
+  const next = () => {
+    let result = 0;
+    let shift = 0;
+    let b: number;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20 && index < encoded.length);
+    return result & 1 ? ~(result >> 1) : result >> 1;
+  };
+  while (index < encoded.length) {
+    lat += next();
+    if (index >= encoded.length) break;
+    lng += next();
+    points.push([lat / 1e5, lng / 1e5]);
+  }
+  return points;
 }
 
 const EVERY_MS = 15_000;
@@ -79,12 +110,16 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
     layer.current!.clearLayers();
     const driver = L.latLng(loc.latitude!, loc.longitude!);
     const destination = L.latLng(loc.destinationLatitude, loc.destinationLongitude);
+    const route = loc.routePolyline ? decodePolyline(loc.routePolyline) : [];
+    if (route.length > 1) {
+      L.polyline(route, { color: '#9b1b30', weight: 5, opacity: 0.8 }).addTo(layer.current!);
+    }
     L.marker(destination, { icon: destinationIcon }).addTo(layer.current!);
     L.marker(driver, { icon: driverIcon }).addTo(layer.current!);
     // Frame both once; later refreshes keep the admin's own zoom.
     if (!fitted.current) {
       fitted.current = true;
-      map.current.fitBounds(L.latLngBounds([driver, destination]), { padding: [40, 40], maxZoom: 16 });
+      map.current.fitBounds(L.latLngBounds([driver, destination, ...route]), { padding: [40, 40], maxZoom: 16 });
     }
   }, [loc, hasDriver]);
 
@@ -99,6 +134,15 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
         <span className="flex-1 font-extrabold text-ink">{t('مكان المندوب')}</span>
         {loc?.updatedUtc && <span className={stale ? 'text-xs text-warning' : 'text-xs text-ink-3'}>{ago(loc.updatedUtc)}</span>}
       </div>
+      {hasDriver && loc?.etaSeconds != null && (
+        <div className="flex items-center gap-2 px-4 pb-3 text-sm">
+          <Clock className="size-4 text-brand" />
+          <span className="font-bold text-ink">{t('يوصل خلال {n} دقيقة', { n: Math.max(1, Math.ceil(loc.etaSeconds / 60)) })}</span>
+          {loc.routeDistanceMeters != null && (
+            <span className="text-ink-3">• {t('{km} كم', { km: (loc.routeDistanceMeters / 1000).toFixed(1) })}</span>
+          )}
+        </div>
+      )}
       {hasDriver ? (
         <div ref={el} className="h-64 w-full" />
       ) : (

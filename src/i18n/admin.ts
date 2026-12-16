@@ -2,6 +2,8 @@
 
 export const en: Record<string, string> = {
   "مكان المندوب": "Driver's location",
+  "يوصل خلال {n} دقيقة": "Arrives in {n} min",
+  "{km} كم": "{km} km",
   "دلوقتي": "Now",
   "من {n} دقيقة": "{n} min ago",
   "من {n} ساعة": "{n} h ago",
@@ -309,6 +311,8 @@ export const en: Record<string, string> = {
 
 export const ru: Record<string, string> = {
   "مكان المندوب": "Местоположение курьера",
+  "يوصل خلال {n} دقيقة": "Прибудет через {n} мин",
+  "{km} كم": "{km} км",
   "دلوقتي": "Сейчас",
   "من {n} دقيقة": "{n} мин назад",
   "من {n} ساعة": "{n} ч назад",

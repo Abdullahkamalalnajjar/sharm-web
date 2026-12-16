@@ -2,6 +2,8 @@
 
 export const it: Record<string, string> = {
   "مكان المندوب": "Posizione del corriere",
+  "يوصل خلال {n} دقيقة": "Arriva tra {n} min",
+  "{km} كم": "{km} km",
   "من {n} ساعة": "{n} h fa",
   "مقدرناش نجيب مكان المندوب": "Impossibile ottenere la posizione del corriere",
   "المندوب لسه مبعتش مكانه. بيظهر لما يفتح الأبلكيشن وهو معاه الطلب.": "Il corriere non ha ancora inviato la posizione. Appare quando apre l'app con l'ordine.",

@@ -2,6 +2,8 @@
 
 export const tr: Record<string, string> = {
   "مكان المندوب": "Kuryenin konumu",
+  "يوصل خلال {n} دقيقة": "{n} dk içinde varır",
+  "{km} كم": "{km} km",
   "من {n} ساعة": "{n} sa önce",
   "مقدرناش نجيب مكان المندوب": "Kuryenin konumu alınamadı",
   "المندوب لسه مبعتش مكانه. بيظهر لما يفتح الأبلكيشن وهو معاه الطلب.": "Kurye henüz konum göndermedi. Siparişle uygulamayı açınca görünür.",
