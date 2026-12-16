@@ -1,60 +1,103 @@
-import { MessageCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import clsx from 'clsx';
+import { MessageCircle, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { errorMessage } from '@/api/client';
-import { PageHeader } from '@/components/layout/AppShell';
-import { AppImage, EmptyView, ErrorView, Loading, SoftCard } from '@/components/ui';
+import { EmptyView, ErrorView, Loading } from '@/components/ui';
 import { currentLanguage, t } from '@/lib/i18n';
 
-import { ChatSheet, useSupportThreads, type SupportThread } from './chat';
+import { Avatar, ChatPanel, useSupportThreads, type SupportThread } from './chat';
 
+/** Today: the time; otherwise the date. */
 function when(iso: string): string {
   const d = new Date(iso.endsWith('Z') ? iso : `${iso}Z`);
-  return d.toLocaleString(currentLanguage() === 'ar' ? 'ar-EG' : currentLanguage(), { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
+  const lang = currentLanguage() === 'ar' ? 'ar-EG' : currentLanguage();
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })
+    : d.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
 }
 
-/** The admin's support inbox: one conversation per customer, newest first. */
+const nameOf = (th: SupportThread) => th.customerName || th.customerPhone || th.customerEmail || t('زبون');
+
+/**
+ * The admin's support inbox: conversations on one side (newest first, searchable), the open one beside it.
+ * On phones the list and the conversation take turns.
+ */
 export function AdminSupportPage() {
   const threads = useSupportThreads();
-  const [open, setOpen] = useState<SupportThread | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
   // Opened from a notification: ?customer=<id>.
   const [params, setParams] = useSearchParams();
   const linked = params.get('customer');
   useEffect(() => {
-    if (!linked || !threads.data) return;
-    const th = threads.data.find((x) => x.customerId === linked);
-    if (th) setOpen(th);
+    if (!linked) return;
+    setOpenId(linked);
     setParams({}, { replace: true });
-  }, [linked, threads.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [linked]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const list = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const all = threads.data ?? [];
+    return q
+      ? all.filter((th) => [th.customerName, th.customerPhone, th.customerEmail, th.lastText].some((v) => v?.toLowerCase().includes(q)))
+      : all;
+  }, [threads.data, search]);
+  const open = threads.data?.find((th) => th.customerId === openId) ?? null;
+  const unreadTotal = threads.data?.reduce((n, th) => n + th.unread, 0) ?? 0;
 
   return (
-    <div className="mx-auto max-w-3xl pb-16">
-      <PageHeader title={t('رسايل الدعم')} />
-      <div className="px-4">
-        {threads.isLoading ? (
-          <Loading />
-        ) : threads.isError ? (
-          <ErrorView message={errorMessage(threads.error)} onRetry={() => threads.refetch()} />
-        ) : !threads.data?.length ? (
-          <EmptyView icon={MessageCircle} message={t('مفيش رسايل لسه')} />
-        ) : (
-          <div className="flex flex-col gap-2">
-            {threads.data.map((th) => {
-              const name = th.customerName || th.customerPhone || th.customerEmail || t('زبون');
-              return (
-                <button key={th.customerId} type="button" onClick={() => setOpen(th)} className="text-start">
-                  <SoftCard className="flex items-center gap-3 p-3.5 hover:bg-surface-alt">
-                    <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-brand/12 text-lg font-black text-brand-ink">
-                      <AppImage url={th.customerPhotoUrl} fallback={name.charAt(0).toUpperCase()} />
-                    </span>
+    <div className="mx-auto h-[calc(100dvh-60px)] max-w-6xl p-0 md:p-4">
+      <div className="flex h-full overflow-hidden border-line bg-surface md:rounded-3xl md:border md:shadow-sm">
+        {/* Conversations */}
+        <aside className={clsx('flex w-full flex-col border-line md:w-80 md:border-e lg:w-96', open && 'hidden md:flex')}>
+          <div className="border-b border-line p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <h1 className="flex-1 text-lg font-extrabold text-ink">{t('رسايل الدعم')}</h1>
+              {unreadTotal > 0 && (
+                <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-black text-white">{t('{n} جديد', { n: unreadTotal })}</span>
+              )}
+            </div>
+            <label className="flex h-10 items-center gap-2 rounded-2xl bg-surface-alt px-3 text-ink-3 focus-within:ring-2 focus-within:ring-brand/30">
+              <Search className="size-4 shrink-0" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('دوّر باسم أو رقم')}
+                className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+              />
+            </label>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {threads.isLoading ? (
+              <Loading />
+            ) : threads.isError ? (
+              <ErrorView message={errorMessage(threads.error)} onRetry={() => threads.refetch()} />
+            ) : !list.length ? (
+              <EmptyView icon={MessageCircle} message={t('مفيش رسايل لسه')} />
+            ) : (
+              list.map((th) => {
+                const name = nameOf(th);
+                const active = th.customerId === openId;
+                return (
+                  <button
+                    key={th.customerId}
+                    type="button"
+                    onClick={() => setOpenId(th.customerId)}
+                    className={clsx(
+                      'flex w-full items-center gap-3 border-b border-line/60 px-4 py-3 text-start transition-colors',
+                      active ? 'bg-brand/10' : 'hover:bg-surface-alt',
+                    )}
+                  >
+                    <Avatar name={name} url={th.customerPhotoUrl} size="size-11" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate font-extrabold text-ink">{name}</span>
-                        <span className="shrink-0 text-[11px] text-ink-3">{when(th.lastSentUtc)}</span>
+                        <span className={clsx('min-w-0 flex-1 truncate text-ink', th.unread ? 'font-black' : 'font-bold')}>{name}</span>
+                        <span className={clsx('shrink-0 text-[11px]', th.unread ? 'font-bold text-brand-ink' : 'text-ink-3')}>{when(th.lastSentUtc)}</span>
                       </span>
-                      <span className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">
+                      <span className="mt-0.5 flex items-center gap-2">
+                        <span className={clsx('min-w-0 flex-1 truncate text-[13px]', th.unread ? 'font-semibold text-ink' : 'text-ink-3')}>
                           {th.lastSender === 'Admin' && `${t('إنت')}: `}
                           {th.lastText}
                         </span>
@@ -63,20 +106,36 @@ export function AdminSupportPage() {
                         )}
                       </span>
                     </span>
-                  </SoftCard>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })
+            )}
           </div>
-        )}
+        </aside>
+
+        {/* The open conversation */}
+        <section className={clsx('min-w-0 flex-1', !open && 'hidden md:block')}>
+          {open ? (
+            <ChatPanel
+              key={open.customerId}
+              thread={{ type: 'adminSupport', customerId: open.customerId, name: nameOf(open) }}
+              title={nameOf(open)}
+              subtitle={[open.customerPhone, open.customerEmail].filter((v) => v && v !== nameOf(open)).join(' • ') || null}
+              photoUrl={open.customerPhotoUrl}
+              onBack={() => setOpenId(null)}
+            />
+          ) : (
+            <div className="grid h-full place-items-center p-8 text-center text-ink-3">
+              <div className="flex flex-col items-center gap-3">
+                <span className="grid size-20 place-items-center rounded-full bg-brand/10 text-brand-ink">
+                  <MessageCircle className="size-10" />
+                </span>
+                <p className="font-bold text-ink-2">{t('اختار محادثة عشان تفتحها')}</p>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
-      {open && (
-        <ChatSheet
-          thread={{ type: 'adminSupport', customerId: open.customerId, name: open.customerName || open.customerPhone || open.customerEmail || t('زبون') }}
-          open
-          onClose={() => setOpen(null)}
-        />
-      )}
     </div>
   );
 }

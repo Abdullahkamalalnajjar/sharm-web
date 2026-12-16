@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { ImagePlus, ImageOff, MessageCircle, SendHorizontal, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCheck, ImageOff, ImagePlus, MessageCircle, SendHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { api, errorMessage } from '@/api/client';
@@ -218,14 +218,22 @@ function senderLabel(s: ChatSender): string {
   return s === 'Admin' ? t('الدعم') : s === 'Driver' ? t('المندوب') : t('الزبون');
 }
 
-function time(iso: string): string {
-  const d = new Date(iso.endsWith('Z') ? iso : `${iso}Z`);
-  return d.toLocaleString(currentLanguage() === 'ar' ? 'ar-EG' : currentLanguage(), {
-    hour: 'numeric',
-    minute: '2-digit',
-    day: 'numeric',
-    month: 'short',
-  });
+const parse = (iso: string) => new Date(iso.endsWith('Z') ? iso : `${iso}Z`);
+const locale = () => (currentLanguage() === 'ar' ? 'ar-EG' : currentLanguage());
+
+function clock(iso: string): string {
+  return parse(iso).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+}
+
+function dayLabel(iso: string): string {
+  const d = parse(iso);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const same = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+  if (same(d, today)) return t('النهارده');
+  if (same(d, yesterday)) return t('امبارح');
+  return d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 function defaultTitle(thread: ChatThread): string {
@@ -237,42 +245,47 @@ function defaultTitle(thread: ChatThread): string {
 }
 
 /** The sender's photo, or the first letter of the name. */
-function Avatar({ name, url }: { name: string; url: string | null }) {
+export function Avatar({ name, url, size = 'size-8' }: { name: string; url: string | null; size?: string }) {
   return (
-    <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-brand/14 text-[13px] font-black text-brand-ink">
+    <span className={clsx('grid shrink-0 place-items-center overflow-hidden rounded-full bg-brand/14 text-[13px] font-black text-brand-ink', size)}>
       <AppImage url={url} fallback={name.charAt(0).toUpperCase()} />
     </span>
   );
 }
 
-/** A chat in a sheet: messages (newest at the bottom), and a box to write when sending is allowed. */
-export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open: boolean; onClose: () => void }) {
+/** Same sender (same person for staff) within a few minutes: shown as one group. */
+const sameRun = (a: ChatMessage | undefined, b: ChatMessage) =>
+  !!a && a.sender === b.sender && a.senderUserId === b.senderUserId && Math.abs(parse(b.sentUtc).getTime() - parse(a.sentUtc).getTime()) < 5 * 60_000;
+
+/** Everything one open conversation needs: its messages, the box, sending text and photos. */
+function useConversation(thread: ChatThread, active: boolean) {
   const qc = useQueryClient();
   const key = chatKeys.thread(thread);
   const me = mySide(thread);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // Live messages arrive over SignalR ("chat"); the interval is a fallback.
-  const q = useQuery({ queryKey: key, queryFn: () => load(thread), enabled: open, refetchInterval: open ? 15_000 : false });
+  const q = useQuery({ queryKey: key, queryFn: () => load(thread), enabled: active, refetchInterval: active ? 15_000 : false });
 
   const openKey = threadKey(thread);
   useEffect(() => {
-    if (!open) return;
+    if (!active) return;
     openChat = openKey;
     return () => {
       if (openChat === openKey) openChat = null;
     };
-  }, [open, openKey]);
+  }, [active, openKey]);
 
   const messages = q.data?.messages ?? [];
   const lastId = messages.length ? messages[messages.length - 1].id : 0;
 
   // Opened (or a new message came in): mark read and scroll down.
   useEffect(() => {
-    if (!open || !q.data) return;
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    if (!active || !q.data) return;
+    requestAnimationFrame(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight }));
     const unread = q.data.messages.some((m) => m.sender !== me && !m.readUtc);
     if (unread && !(thread.type === 'order' && thread.as === 'admin')) {
       api
@@ -283,7 +296,7 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
         })
         .catch(() => {});
     }
-  }, [open, lastId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, lastId, openKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** A message we sent: clear the box and show it right away. */
   const added = (m: ChatMessage) => {
@@ -299,7 +312,6 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
     onError: (e) => setError(errorMessage(e)),
   });
 
-  const fileRef = useRef<HTMLInputElement>(null);
   const sendPhoto = useMutation({
     mutationFn: async (file: File) => {
       const fields: Record<string, string | Blob> = { file: new File([await shrinkPhoto(file)], 'photo.jpg', { type: 'image/jpeg' }) };
@@ -326,120 +338,191 @@ export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open:
           ? t('قراءة بس')
           : null;
 
+  return { thread, q, me, messages, text, setText, error, listRef, fileRef, sendMessage, sendPhoto, submit, note };
+}
+
+type Conversation = ReturnType<typeof useConversation>;
+
+/** The messages: day separators, runs grouped (one name at the top, one avatar at the bottom). */
+function MessageList({ c, className }: { c: Conversation; className?: string }) {
+  const { q, messages, me, thread } = c;
+  if (q.isLoading) return <Loading />;
+  if (q.isError) return <ErrorView message={errorMessage(q.error)} onRetry={() => q.refetch()} />;
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={q.data?.title || defaultTitle(thread)}
-      footer={
-        q.data?.canSend ? (
-          <div>
-            {error && <p className="mb-2 text-[13px] text-danger">{error}</p>}
-            <form
-              className="flex items-end gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                submit();
-              }}
-            >
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = '';
-                  if (file) sendPhoto.mutate(file);
-                }}
-              />
-              <button
-                type="button"
-                aria-label={t('ابعت صورة')}
-                title={t('ابعت صورة')}
-                disabled={sendPhoto.isPending}
-                onClick={() => fileRef.current?.click()}
-                className="grid size-11 shrink-0 place-items-center rounded-full text-brand-ink hover:bg-brand/10 disabled:opacity-50"
-              >
-                {sendPhoto.isPending ? (
-                  <span className="size-5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-                ) : (
-                  <ImagePlus className="size-5" />
-                )}
-              </button>
-              <textarea
-                value={text}
-                maxLength={1000}
-                rows={1}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    submit();
-                  }
-                }}
-                placeholder={t('اكتب رسالة...')}
-                className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-surface-alt px-3.5 py-2.5 text-ink outline-none focus:border-brand"
-              />
-              <button
-                type="submit"
-                aria-label={t('إرسال')}
-                disabled={!text.trim() || sendMessage.isPending}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white disabled:opacity-50"
-              >
-                <SendHorizontal className="size-5 rtl:-scale-x-100" />
-              </button>
-            </form>
-          </div>
-        ) : note ? (
-          <p className="text-center text-[13px] text-ink-3">{note}</p>
-        ) : undefined
-      }
-    >
-      {q.isLoading ? (
-        <Loading />
-      ) : q.isError ? (
-        <ErrorView message={errorMessage(q.error)} onRetry={() => q.refetch()} />
-      ) : (
-        <div ref={listRef} className="flex max-h-[60dvh] min-h-[40dvh] flex-col gap-2 overflow-y-auto">
-          {messages.length === 0 && (
-            <div className="m-auto flex flex-col items-center gap-2 py-10 text-ink-3">
-              <MessageCircle className="size-10" />
-              <p>{t('مفيش رسايل لسه')}</p>
-            </div>
-          )}
-          {messages.map((m) => {
-            const mine = m.sender === me;
-            const name = mine ? t('إنت') : m.senderName || senderLabel(m.sender);
-            return (
-              <div key={m.id} className={clsx('flex items-end gap-2', mine ? 'flex-row' : 'flex-row-reverse')}>
-                <Avatar name={m.senderName || senderLabel(m.sender)} url={m.senderPhotoUrl} />
-                <div className={clsx('flex min-w-0 flex-1 flex-col', mine ? 'items-start' : 'items-end')}>
-                <span className="mb-0.5 px-1 text-[11px] font-bold text-ink-3">
-                  {name}
-                  {!mine && m.sender !== 'Customer' && m.senderName && ` • ${senderLabel(m.sender)}`}
+    <div ref={c.listRef} className={clsx('flex flex-col overflow-y-auto px-3 py-3', className)}>
+      {messages.length === 0 && (
+        <div className="m-auto flex flex-col items-center gap-3 py-10 text-ink-3">
+          <span className="grid size-16 place-items-center rounded-full bg-brand/10 text-brand-ink">
+            <MessageCircle className="size-8" />
+          </span>
+          <p className="font-bold">{t('مفيش رسايل لسه')}</p>
+        </div>
+      )}
+      {messages.map((m, i) => {
+        const prev = messages[i - 1];
+        const next = messages[i + 1];
+        const newDay = !prev || parse(prev.sentUtc).toDateString() !== parse(m.sentUtc).toDateString();
+        const nextDay = !next || parse(next.sentUtc).toDateString() !== parse(m.sentUtc).toDateString();
+        const first = newDay || !sameRun(prev, m);
+        const last = nextDay || !sameRun(m, next);
+        const mine = m.sender === me;
+        // The customer sees the support team as one, not each admin.
+        const asTeam = m.sender === 'Admin' && me !== 'Admin';
+        const name = asTeam ? t('الدعم الفني') : m.senderName || senderLabel(m.sender);
+        const title = !asTeam && m.sender !== 'Customer' && m.senderName ? `${name} • ${senderLabel(m.sender)}` : name;
+        return (
+          <div key={m.id}>
+            {newDay && (
+              <div className="my-3 flex justify-center">
+                <span className="rounded-full bg-surface-alt px-3 py-1 text-[11.5px] font-bold text-ink-2">{dayLabel(m.sentUtc)}</span>
+              </div>
+            )}
+            <div className={clsx('flex items-end gap-2', first ? 'mt-2.5' : 'mt-0.5', mine ? 'justify-end' : 'justify-start')}>
+              {!mine && (
+                <span className="w-8 shrink-0">
+                  {last && (asTeam ? <img src="/driver-genie.png" alt="" className="size-8 rounded-full" /> : <Avatar name={name} url={m.senderPhotoUrl} />)}
                 </span>
+              )}
+              <div className={clsx('flex min-w-0 max-w-[78%] flex-col', mine ? 'items-end' : 'items-start')}>
+                {first && !mine && <span className="mb-1 px-1.5 text-[11.5px] font-extrabold text-ink-3">{title}</span>}
                 <div
                   className={clsx(
-                    'max-w-[80%] whitespace-pre-wrap break-words rounded-2xl text-[14.5px]',
-                    m.hasImage ? 'p-1' : 'px-3.5 py-2',
-                    mine ? 'rounded-ss-md bg-brand text-white' : 'rounded-se-md bg-surface-alt text-ink',
+                    'whitespace-pre-wrap break-words text-[14.5px] leading-relaxed shadow-sm',
+                    m.hasImage ? 'p-1' : 'px-3.5 pb-1.5 pt-2',
+                    mine ? 'bg-brand text-white' : 'border border-line bg-surface text-ink',
+                    'rounded-2xl',
+                    mine ? (first ? 'rounded-ee-md' : 'rounded-se-md rounded-ee-md') : first ? 'rounded-es-md' : 'rounded-ss-md rounded-es-md',
                   )}
                 >
                   {m.hasImage && <ChatPhoto url={imageUrl(thread, m.id)} />}
-                  {m.text && <div className={m.hasImage ? 'px-2.5 pb-1 pt-1.5' : undefined}>{m.text}</div>}
-                </div>
-                <span className="mt-0.5 px-1 text-[10.5px] text-ink-3">
-                  {time(m.sentUtc)}
-                  {mine && m.readUtc && ` • ${t('اتقرت')}`}
-                </span>
+                  {m.text && <div className={m.hasImage ? 'px-2.5 pt-1.5' : undefined}>{m.text}</div>}
+                  <div className={clsx('mt-0.5 flex items-center justify-end gap-1 text-[10.5px]', m.hasImage && 'px-2 pb-0.5', mine ? 'text-white/70' : 'text-ink-3')}>
+                    {clock(m.sentUtc)}
+                    {mine && (m.readUtc ? <CheckCheck className="size-3.5 text-accent" /> : <Check className="size-3.5" />)}
+                  </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The box: photo button, text, send. Or why it is closed. */
+function Composer({ c }: { c: Conversation }) {
+  if (!c.q.data) return null;
+  if (!c.q.data.canSend) return c.note ? <p className="py-1 text-center text-[13px] text-ink-3">{c.note}</p> : null;
+  return (
+    <div>
+      {c.error && <p className="mb-2 text-[13px] text-danger">{c.error}</p>}
+      <form
+        className="flex items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          c.submit();
+        }}
+      >
+        <input
+          ref={c.fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) c.sendPhoto.mutate(file);
+          }}
+        />
+        <button
+          type="button"
+          aria-label={t('ابعت صورة')}
+          title={t('ابعت صورة')}
+          disabled={c.sendPhoto.isPending}
+          onClick={() => c.fileRef.current?.click()}
+          className="grid size-11 shrink-0 place-items-center rounded-full text-brand-ink hover:bg-brand/10 disabled:opacity-50"
+        >
+          {c.sendPhoto.isPending ? (
+            <span className="size-5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          ) : (
+            <ImagePlus className="size-5" />
+          )}
+        </button>
+        <textarea
+          value={c.text}
+          maxLength={1000}
+          rows={1}
+          onChange={(e) => c.setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              c.submit();
+            }
+          }}
+          placeholder={t('اكتب رسالة...')}
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl border border-transparent bg-surface-alt px-4 py-2.5 text-ink outline-none focus:border-brand/50"
+        />
+        <button
+          type="submit"
+          aria-label={t('إرسال')}
+          disabled={!c.text.trim() || c.sendMessage.isPending}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white shadow-sm transition-opacity disabled:opacity-40"
+        >
+          <SendHorizontal className="size-5 rtl:-scale-x-100" />
+        </button>
+      </form>
+    </div>
+  );
+}
+
+/** A chat in a sheet: messages (newest at the bottom), and a box to write when sending is allowed. */
+export function ChatSheet({ thread, open, onClose }: { thread: ChatThread; open: boolean; onClose: () => void }) {
+  const c = useConversation(thread, open);
+  return (
+    <Sheet open={open} onClose={onClose} title={c.q.data?.title || defaultTitle(thread)} footer={<Composer c={c} />}>
+      <MessageList c={c} className="max-h-[60dvh] min-h-[40dvh]" />
     </Sheet>
+  );
+}
+
+/**
+ * A chat filling its container (e.g. the admin's inbox): a header with the other person, the messages, and the box.
+ * [onBack] shows a back button (phones, where the list and the chat take turns).
+ */
+export function ChatPanel({
+  thread,
+  title,
+  subtitle,
+  photoUrl,
+  onBack,
+}: {
+  thread: ChatThread;
+  title: string;
+  subtitle?: string | null;
+  photoUrl?: string | null;
+  onBack?: () => void;
+}) {
+  const c = useConversation(thread, true);
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+        {onBack && (
+          <button type="button" onClick={onBack} aria-label={t('رجوع')} className="grid size-9 place-items-center rounded-full text-ink hover:bg-surface-alt md:hidden">
+            <ArrowRight className="size-5 ltr:rotate-180" />
+          </button>
+        )}
+        <Avatar name={title} url={photoUrl ?? null} size="size-10" />
+        <div className="min-w-0">
+          <p className="truncate font-extrabold text-ink">{title}</p>
+          {subtitle && <p className="truncate text-xs text-ink-3" dir="ltr">{subtitle}</p>}
+        </div>
+      </div>
+      <MessageList c={c} className="min-h-0 flex-1 bg-bg/60" />
+      <div className="border-t border-line p-3">
+        <Composer c={c} />
+      </div>
+    </div>
   );
 }
 
