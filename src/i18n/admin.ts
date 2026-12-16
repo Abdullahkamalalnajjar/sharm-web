@@ -2,6 +2,8 @@
 
 export const en: Record<string, string> = {
   "مكان المندوب": "Driver's location",
+  "عنوان الزبون": "Customer address",
+  "الخريطة مش راضية تحمّل": "The map didn't load",
   "يوصل خلال {n} دقيقة": "Arrives in {n} min",
   "{km} كم": "{km} km",
   "دلوقتي": "Now",
@@ -311,6 +313,8 @@ export const en: Record<string, string> = {
 
 export const ru: Record<string, string> = {
   "مكان المندوب": "Местоположение курьера",
+  "عنوان الزبون": "Адрес клиента",
+  "الخريطة مش راضية تحمّل": "Карта не загрузилась",
   "يوصل خلال {n} دقيقة": "Прибудет через {n} мин",
   "{km} كم": "{km} км",
   "دلوقتي": "Сейчас",

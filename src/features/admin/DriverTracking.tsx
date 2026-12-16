@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { api } from '@/api/client';
 import { SoftCard } from '@/components/ui';
+import { googleMapsKey, loadGoogleMaps } from '@/lib/googleMaps';
 import { t } from '@/lib/i18n';
 
 interface OrderDriverLocation {
@@ -20,33 +21,14 @@ interface OrderDriverLocation {
   routePolyline?: string | null;
 }
 
-/** Decodes a Google encoded polyline (precision 5). */
-function decodePolyline(encoded: string): [number, number][] {
-  const points: [number, number][] = [];
-  let index = 0;
-  let lat = 0;
-  let lng = 0;
-  const next = () => {
-    let result = 0;
-    let shift = 0;
-    let b: number;
-    do {
-      b = encoded.charCodeAt(index++) - 63;
-      result |= (b & 0x1f) << shift;
-      shift += 5;
-    } while (b >= 0x20 && index < encoded.length);
-    return result & 1 ? ~(result >> 1) : result >> 1;
-  };
-  while (index < encoded.length) {
-    lat += next();
-    if (index >= encoded.length) break;
-    lng += next();
-    points.push([lat / 1e5, lng / 1e5]);
-  }
-  return points;
-}
-
 const EVERY_MS = 15_000;
+const BRAND = '#9b1b30';
+
+const driverSvg =
+  'data:image/svg+xml;charset=UTF-8,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38"><circle cx="19" cy="19" r="16" fill="${BRAND}" stroke="#fff" stroke-width="3"/><text x="19" y="25" font-size="17" text-anchor="middle">🛵</text></svg>`,
+  );
 
 const driverIcon = L.divIcon({
   className: '',
@@ -97,8 +79,61 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
 
   const hasDriver = loc?.latitude != null && loc?.longitude != null;
 
+  // Google map (needed to show the Google route line); OpenStreetMap only when no browser key is set, and then
+  // without the route line (Google's terms allow Routes results on a Google map only).
+  const gmap = useRef<google.maps.Map | null>(null);
+  const gLayers = useRef<{ driver?: google.maps.Marker; destination?: google.maps.Marker; route?: google.maps.Polyline }>({});
+  const [mapFailed, setMapFailed] = useState(false);
+
   useEffect(() => {
-    if (!hasDriver || !el.current || !loc) return;
+    if (!hasDriver || !el.current || !loc || !googleMapsKey) return;
+    let cancelled = false;
+    loadGoogleMaps()
+      .then((maps) => {
+        if (cancelled || !el.current) return;
+        const driver = { lat: loc.latitude!, lng: loc.longitude! };
+        const destination = { lat: loc.destinationLatitude, lng: loc.destinationLongitude };
+        if (!gmap.current) {
+          gmap.current = new maps.Map(el.current, {
+            center: driver,
+            zoom: 14,
+            streetViewControl: false,
+            mapTypeControl: false,
+            fullscreenControl: true,
+            clickableIcons: false,
+          });
+        }
+        const layers = gLayers.current;
+        layers.destination ??= new maps.Marker({ map: gmap.current, title: t('عنوان الزبون') });
+        layers.destination.setPosition(destination);
+        layers.driver ??= new maps.Marker({
+          map: gmap.current,
+          zIndex: 2,
+          icon: { url: driverSvg, scaledSize: new maps.Size(38, 38), anchor: new maps.Point(19, 19) },
+        });
+        layers.driver.setPosition(driver);
+        const path = loc.routePolyline ? maps.geometry.encoding.decodePath(loc.routePolyline) : [];
+        layers.route ??= new maps.Polyline({ map: gmap.current, strokeColor: BRAND, strokeOpacity: 0.85, strokeWeight: 5 });
+        layers.route.setPath(path);
+        // Frame everything once; later refreshes keep the admin's own zoom.
+        if (!fitted.current) {
+          fitted.current = true;
+          const bounds = new maps.LatLngBounds();
+          [driver, destination, ...path].forEach((p) => bounds.extend(p));
+          gmap.current.fitBounds(bounds, 40);
+          maps.event.addListenerOnce(gmap.current, 'idle', () => {
+            if ((gmap.current?.getZoom() ?? 0) > 16) gmap.current?.setZoom(16);
+          });
+        }
+      })
+      .catch(() => !cancelled && setMapFailed(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [loc, hasDriver]);
+
+  useEffect(() => {
+    if (!hasDriver || !el.current || !loc || googleMapsKey) return;
     if (!map.current) {
       map.current = L.map(el.current, { zoomControl: true }).setView([loc.latitude!, loc.longitude!], 14);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -110,16 +145,12 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
     layer.current!.clearLayers();
     const driver = L.latLng(loc.latitude!, loc.longitude!);
     const destination = L.latLng(loc.destinationLatitude, loc.destinationLongitude);
-    const route = loc.routePolyline ? decodePolyline(loc.routePolyline) : [];
-    if (route.length > 1) {
-      L.polyline(route, { color: '#9b1b30', weight: 5, opacity: 0.8 }).addTo(layer.current!);
-    }
     L.marker(destination, { icon: destinationIcon }).addTo(layer.current!);
     L.marker(driver, { icon: driverIcon }).addTo(layer.current!);
     // Frame both once; later refreshes keep the admin's own zoom.
     if (!fitted.current) {
       fitted.current = true;
-      map.current.fitBounds(L.latLngBounds([driver, destination, ...route]), { padding: [40, 40], maxZoom: 16 });
+      map.current.fitBounds(L.latLngBounds([driver, destination]), { padding: [40, 40], maxZoom: 16 });
     }
   }, [loc, hasDriver]);
 
@@ -143,7 +174,9 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
           )}
         </div>
       )}
-      {hasDriver ? (
+      {hasDriver && mapFailed ? (
+        <p className="px-4 pb-5 pt-1 text-center text-sm text-ink-3">{t('الخريطة مش راضية تحمّل')}</p>
+      ) : hasDriver ? (
         <div ref={el} className="h-64 w-full" />
       ) : (
         <p className="px-4 pb-5 pt-1 text-center text-sm text-ink-3">

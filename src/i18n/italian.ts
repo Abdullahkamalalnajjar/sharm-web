@@ -2,6 +2,8 @@
 
 export const it: Record<string, string> = {
   "مكان المندوب": "Posizione del corriere",
+  "عنوان الزبون": "Indirizzo del cliente",
+  "الخريطة مش راضية تحمّل": "La mappa non si è caricata",
   "يوصل خلال {n} دقيقة": "Arriva tra {n} min",
   "{km} كم": "{km} km",
   "من {n} ساعة": "{n} h fa",
