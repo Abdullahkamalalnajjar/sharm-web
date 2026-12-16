@@ -5,10 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import { api } from '@/api/client';
 import { SoftCard } from '@/components/ui';
+import { onDriverLocation } from '@/lib/driverLocationLive';
 import { googleMapsKey, loadGoogleMaps } from '@/lib/googleMaps';
 import { t } from '@/lib/i18n';
 
 interface OrderDriverLocation {
+  driverId: number | null;
   latitude: number | null;
   longitude: number | null;
   updatedUtc: string | null;
@@ -22,6 +24,10 @@ interface OrderDriverLocation {
 }
 
 const EVERY_MS = 15_000;
+/** The driver's phone reports every ~4 s: each move is spread over this long, so the marker glides. */
+const GLIDE_MS = 3_800;
+/** Farther than this (meters) is a jump, not a drive: no glide. */
+const GLIDE_MAX_M = 2_000;
 const BRAND = '#9b1b30';
 
 const driverSvg =
@@ -42,6 +48,29 @@ const destinationIcon = L.divIcon({
   iconSize: [30, 30],
   iconAnchor: [15, 30],
 });
+
+/** Moves the marker smoothly from where it is to [to] over GLIDE_MS (a far jump is instant). */
+function glideTo(
+  maps: typeof google.maps,
+  marker: google.maps.Marker,
+  to: google.maps.LatLngLiteral,
+  frame: { current: number },
+) {
+  cancelAnimationFrame(frame.current);
+  const from = marker.getPosition();
+  const target = new maps.LatLng(to);
+  if (!from || maps.geometry.spherical.computeDistanceBetween(from, target) > GLIDE_MAX_M) {
+    marker.setPosition(target);
+    return;
+  }
+  const start = performance.now();
+  const step = (now: number) => {
+    const k = Math.min(1, (now - start) / GLIDE_MS);
+    marker.setPosition(maps.geometry.spherical.interpolate(from, target, k));
+    if (k < 1) frame.current = requestAnimationFrame(step);
+  };
+  frame.current = requestAnimationFrame(step);
+}
 
 function ago(utc: string): string {
   const minutes = Math.floor((Date.now() - new Date(utc.endsWith('Z') ? utc : `${utc}Z`).getTime()) / 60_000);
@@ -77,6 +106,16 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
     };
   }, [orderId]);
 
+  // Live positions between the polls: only this order's driver.
+  const driverId = loc?.driverId ?? null;
+  useEffect(() => {
+    if (driverId == null) return;
+    return onDriverLocation((e) => {
+      if (e.driverId !== driverId) return;
+      setLoc((prev) => (prev ? { ...prev, latitude: e.latitude, longitude: e.longitude, updatedUtc: e.updatedUtc } : prev));
+    });
+  }, [driverId]);
+
   const hasDriver = loc?.latitude != null && loc?.longitude != null;
 
   // Google map (needed to show the Google route line); OpenStreetMap only when no browser key is set, and then
@@ -84,6 +123,7 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
   const gmap = useRef<google.maps.Map | null>(null);
   const gLayers = useRef<{ driver?: google.maps.Marker; destination?: google.maps.Marker; route?: google.maps.Polyline }>({});
   const [mapFailed, setMapFailed] = useState(false);
+  const glide = useRef(0);
 
   useEffect(() => {
     if (!hasDriver || !el.current || !loc || !googleMapsKey) return;
@@ -111,7 +151,7 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
           zIndex: 2,
           icon: { url: driverSvg, scaledSize: new maps.Size(38, 38), anchor: new maps.Point(19, 19) },
         });
-        layers.driver.setPosition(driver);
+        glideTo(maps, layers.driver, driver, glide);
         const path = loc.routePolyline ? maps.geometry.encoding.decodePath(loc.routePolyline) : [];
         layers.route ??= new maps.Polyline({ map: gmap.current, strokeColor: BRAND, strokeOpacity: 0.85, strokeWeight: 5 });
         layers.route.setPath(path);
@@ -154,7 +194,13 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
     }
   }, [loc, hasDriver]);
 
-  useEffect(() => () => void map.current?.remove(), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(glide.current);
+      map.current?.remove();
+    },
+    [],
+  );
 
   const stale = loc?.updatedUtc && Date.now() - new Date(loc.updatedUtc.endsWith('Z') ? loc.updatedUtc : `${loc.updatedUtc}Z`).getTime() > 5 * 60_000;
 

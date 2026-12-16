@@ -10,6 +10,7 @@ import { apiBaseUrl, freshAccessToken } from '@/api/client';
 import { useUnreadNotifications } from '@/api/queries';
 import { alertSound, chatChime, notificationLook, notificationTarget } from '@/lib/notifications';
 import { isChatOpen, type ChatMessage } from '@/features/chat/chat';
+import { publishDriverLocation, type DriverLocationEvent } from '@/lib/driverLocationLive';
 import { useAuth } from '@/store/auth';
 import type { LiveNotification } from '@/types';
 import { currentLanguage, t } from '@/lib/i18n';
@@ -151,6 +152,9 @@ export function useLiveNotifications() {
         };
       }
     });
+
+    // Admins: drivers' positions while delivering (the tracking map moves the driver live).
+    hub.on('driverLocation', (e: DriverLocationEvent) => publishDriverLocation(e));
 
     // Automatic reconnect gave up (e.g. long offline): keep trying slowly.
     const connect = async () => {
