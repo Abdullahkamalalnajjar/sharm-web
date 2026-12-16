@@ -30,18 +30,10 @@ const GLIDE_MS = 3_800;
 const GLIDE_MAX_M = 2_000;
 const BRAND = '#9b1b30';
 
-const driverSvg =
-  'data:image/svg+xml;charset=UTF-8,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38"><circle cx="19" cy="19" r="16" fill="${BRAND}" stroke="#fff" stroke-width="3"/><text x="19" y="25" font-size="17" text-anchor="middle">🛵</text></svg>`,
-  );
+/** The driver on the map: the MARID genie in a white circle (public/driver-genie.png, 192 px). */
+const DRIVER_ICON_URL = '/driver-genie.png';
 
-const driverIcon = L.divIcon({
-  className: '',
-  html: '<div style="width:34px;height:34px;border-radius:50%;background:#9b1b30;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-size:17px">🛵</div>',
-  iconSize: [34, 34],
-  iconAnchor: [17, 17],
-});
+const driverIcon = L.icon({ iconUrl: '/driver-genie.png', iconSize: [48, 48], iconAnchor: [24, 24] });
 const destinationIcon = L.divIcon({
   className: '',
   html: '<div style="font-size:30px;line-height:30px">📍</div>',
@@ -149,7 +141,7 @@ export function DriverTrackingCard({ orderId }: { orderId: number }) {
         layers.driver ??= new maps.Marker({
           map: gmap.current,
           zIndex: 2,
-          icon: { url: driverSvg, scaledSize: new maps.Size(38, 38), anchor: new maps.Point(19, 19) },
+          icon: { url: DRIVER_ICON_URL, scaledSize: new maps.Size(48, 48), anchor: new maps.Point(24, 24) },
         });
         glideTo(maps, layers.driver, driver, glide);
         const path = loc.routePolyline ? maps.geometry.encoding.decodePath(loc.routePolyline) : [];
