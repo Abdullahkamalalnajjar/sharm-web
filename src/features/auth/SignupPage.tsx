@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import { authApi } from '@/api';
 import { errorMessage } from '@/api/client';
 import { PageHeader } from '@/components/layout/AppShell';
-import { Button, Chip, InlineError, Segmented, SoftCard, TextField } from '@/components/ui';
+import { Button, Chip, InlineError, Segmented, TextField } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { VEHICLE_TYPES } from '@/lib/meta';
 import { homeFor, sessionFromToken } from '@/lib/session';
@@ -85,53 +85,58 @@ export function SignupPage() {
             { value: 'Driver', label: t('مندوب'), icon: <Bike className="size-4" /> },
           ]}
         />
-        <SoftCard className="p-5 flex flex-col gap-3 mt-2">
-          {isDriver && (
-            <TextField name="fullName" label={t('الاسم الثلاثي')} value={fullName} onChange={(e) => setFullName(e.target.value)} className="[&_input]:bg-bg" />
-          )}
-          <TextField name="email" type="email" label={t('الإيميل')} ltr autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="[&_input]:bg-bg" />
-          <TextField name="password" type="password" label={t('الباسورد')} ltr autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="[&_input]:bg-bg" />
-          <TextField
-            name="phone"
-            type="tel"
-            label={isCustomer || isDriver ? t('رقم الموبايل') : t('رقم الموبايل (اختياري)')}
-            ltr
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="[&_input]:bg-bg"
-          />
-          {isCustomer && <TextField name="city" label={t('المدينة')} value={city} onChange={(e) => setCity(e.target.value)} className="[&_input]:bg-bg" />}
-          {isDriver && (
-            <>
-              <p className="mt-1 font-extrabold text-ink">{t('بتوصّل بإيه؟')}</p>
-              <div className="flex flex-wrap gap-2">
-                {VEHICLE_TYPES.map((v) => (
-                  <Chip key={v.value} selected={vehicle === v.value} onClick={() => setVehicle(v.value)} icon={<v.Icon className="size-4" />}>
-                    {t(v.label)}
-                  </Chip>
-                ))}
-              </div>
-              <p className="mt-1 font-extrabold text-ink">{t('صورة البطاقة الشخصية')}</p>
-              <label className="grid aspect-[1.6] cursor-pointer place-items-center overflow-hidden rounded-card border border-dashed border-line bg-bg text-ink-2 hover:bg-surface-alt">
-                {idPreview ? (
-                  <img src={idPreview} alt="" className="size-full object-cover" />
-                ) : (
-                  <span className="flex flex-col items-center gap-1.5 text-sm font-semibold">
-                    <IdCard className="size-8 text-ink-3" />
-                    {t('دوس عشان تضيف صورة البطاقة')}
-                    <span className="text-xs text-ink-3">{t('JPG أو PNG • لحد 5 ميجا')}</span>
-                  </span>
-                )}
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setIdImage(e.target.files?.[0] ?? null)} />
-              </label>
-              <p className="text-xs text-ink-3">{t('الإدارة هتراجع البطاقة وتفعّل حسابك، وبعدها تقدر تستقبل أوردرات.')}</p>
-            </>
-          )}
-          {error && <InlineError message={error} />}
-          <Button type="submit" block loading={loading} className="mt-2">
-            {t('إنشاء الحساب')}
-          </Button>
-        </SoftCard>
+        <div className="relative isolate mt-2">
+          {/* Two soft lights behind the card, for the glass to show (same as the sign-in page). */}
+          <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-12 -z-10 size-56 rounded-full bg-brand-light/55 blur-3xl" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -end-14 -z-10 size-52 rounded-full bg-accent/30 blur-3xl" />
+          <div className="glass-clear flex flex-col gap-3.5 rounded-[32px] p-6 sm:p-7">
+              {isDriver && (
+                <TextField name="fullName" label={t('الاسم الثلاثي')} value={fullName} onChange={(e) => setFullName(e.target.value)} className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]" />
+              )}
+              <TextField name="email" type="email" label={t('الإيميل')} ltr autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]" />
+              <TextField name="password" type="password" label={t('الباسورد')} ltr autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]" />
+              <TextField
+                name="phone"
+                type="tel"
+                label={isCustomer || isDriver ? t('رقم الموبايل') : t('رقم الموبايل (اختياري)')}
+                ltr
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
+              />
+              {isCustomer && <TextField name="city" label={t('المدينة')} value={city} onChange={(e) => setCity(e.target.value)} className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]" />}
+              {isDriver && (
+                <>
+                  <p className="mt-1 font-extrabold text-ink">{t('بتوصّل بإيه؟')}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {VEHICLE_TYPES.map((v) => (
+                      <Chip key={v.value} selected={vehicle === v.value} onClick={() => setVehicle(v.value)} icon={<v.Icon className="size-4" />}>
+                        {t(v.label)}
+                      </Chip>
+                    ))}
+                  </div>
+                  <p className="mt-1 font-extrabold text-ink">{t('صورة البطاقة الشخصية')}</p>
+                  <label className="grid aspect-[1.6] cursor-pointer place-items-center overflow-hidden rounded-card border border-dashed border-white/30 bg-white/45 text-ink-2 hover:bg-white/60 dark:bg-white/[0.07] dark:hover:bg-white/[0.12]">
+                    {idPreview ? (
+                      <img src={idPreview} alt="" className="size-full object-cover" />
+                    ) : (
+                      <span className="flex flex-col items-center gap-1.5 text-sm font-semibold">
+                        <IdCard className="size-8 text-ink-3" />
+                        {t('دوس عشان تضيف صورة البطاقة')}
+                        <span className="text-xs text-ink-3">{t('JPG أو PNG • لحد 5 ميجا')}</span>
+                      </span>
+                    )}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setIdImage(e.target.files?.[0] ?? null)} />
+                  </label>
+                  <p className="text-xs text-ink-3">{t('الإدارة هتراجع البطاقة وتفعّل حسابك، وبعدها تقدر تستقبل أوردرات.')}</p>
+                </>
+              )}
+              {error && <InlineError message={error} />}
+              <Button type="submit" block loading={loading} className="mt-2">
+                {t('إنشاء الحساب')}
+              </Button>
+          </div>
+        </div>
       </form>
     </div>
   );

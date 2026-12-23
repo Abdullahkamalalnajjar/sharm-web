@@ -71,7 +71,7 @@ export function LoginPage() {
             start={<Mail className="size-5" />}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="[&_input]:border-white/20 [&_input]:bg-white/45 dark:[&_input]:bg-white/[0.07]"
+            className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
           />
           <TextField
             name="password"
@@ -87,7 +87,7 @@ export function LoginPage() {
             }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="[&_input]:border-white/20 [&_input]:bg-white/45 dark:[&_input]:bg-white/[0.07]"
+            className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
           />
           {error && <InlineError message={error} />}
           <Button type="submit" block loading={loading} className="mt-2">

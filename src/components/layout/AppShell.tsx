@@ -232,7 +232,7 @@ export function AppShell() {
       {isAdmin ? (
         <div className="flex flex-1">
           <AdminSidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:rounded-[44px] lg:px-2 lg:pb-2">
             {header}
             <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
               <div className="mx-auto w-full max-w-[1440px] lg:px-4">
