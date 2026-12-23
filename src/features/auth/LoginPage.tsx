@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
 import { errorMessage } from '@/api/client';
-import { Button, InlineError, SoftCard, TextField } from '@/components/ui';
+import { Button, InlineError, TextField } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { homeFor } from '@/lib/session';
 import { useAuth } from '@/store/auth';
@@ -56,8 +56,12 @@ export function LoginPage() {
   return (
     <div className="mx-auto max-w-md px-6 py-10 md:py-16">
       <Logo />
-      <form onSubmit={submit} className="mt-7">
-        <SoftCard className="p-5 flex flex-col gap-3">
+      <form onSubmit={submit} className="relative isolate mt-8">
+        {/* Two soft lights behind the card, for the glass to show. */}
+        <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-12 -z-10 size-56 rounded-full bg-brand-light/55 blur-3xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -end-14 -z-10 size-52 rounded-full bg-accent/30 blur-3xl" />
+        <div className="glass-clear flex flex-col gap-3.5 rounded-[32px] p-6 sm:p-7">
+          <h2 className="mb-1 text-center text-lg font-extrabold text-ink">{t('تسجيل الدخول')}</h2>
           <TextField
             name="email"
             type="email"
@@ -67,7 +71,7 @@ export function LoginPage() {
             start={<Mail className="size-5" />}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="[&_input]:bg-bg"
+            className="[&_input]:border-white/20 [&_input]:bg-white/45 dark:[&_input]:bg-white/[0.07]"
           />
           <TextField
             name="password"
@@ -83,13 +87,13 @@ export function LoginPage() {
             }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="[&_input]:bg-bg"
+            className="[&_input]:border-white/20 [&_input]:bg-white/45 dark:[&_input]:bg-white/[0.07]"
           />
           {error && <InlineError message={error} />}
           <Button type="submit" block loading={loading} className="mt-2">
             {t('تسجيل الدخول')}
           </Button>
-        </SoftCard>
+        </div>
       </form>
 
       <div className="mt-3 flex flex-col items-center gap-1">
@@ -111,7 +115,7 @@ export function LoginPage() {
               setEmail(a.email);
               setPassword(a.password);
             }}
-            className="h-9 rounded-full border border-line bg-surface px-4 text-[13px] font-bold text-ink hover:bg-surface-alt"
+            className="glass-clear h-9 rounded-full px-4 text-[13px] font-bold text-ink shadow-none! transition-colors hover:bg-surface-alt"
           >
             {t(a.label)}
           </button>

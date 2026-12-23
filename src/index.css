@@ -62,6 +62,10 @@
   --glass-tint: rgb(38 9 14 / 0.74);
   --sidebar-wine: rgb(155 27 48 / 0.5);
   --scrollbar-thumb: #4a161d;
+  --clear-from: rgb(255 255 255 / 0.11);
+  --clear-to: rgb(255 255 255 / 0.03);
+  --clear-edge: rgb(255 255 255 / 0.18);
+  --clear-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 24px 60px rgb(0 0 0 / 0.45);
   --page-backdrop:
     radial-gradient(60% 55% at 8% 0%, rgb(175 32 58 / 0.62) 0%, transparent 70%),
     radial-gradient(50% 50% at 100% 12%, rgb(150 80 50 / 0.38) 0%, transparent 70%),
@@ -114,6 +118,10 @@
   --glass-tint: rgb(255 250 248 / 0.72);
   --sidebar-wine: rgb(155 27 48 / 0.3);
   --scrollbar-thumb: #dccbc6;
+  --clear-from: rgb(255 255 255 / 0.6);
+  --clear-to: rgb(255 255 255 / 0.22);
+  --clear-edge: rgb(255 255 255 / 0.8);
+  --clear-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 60px rgb(58 10 16 / 0.16);
   --page-backdrop:
     radial-gradient(55% 55% at 6% 0%, rgb(191 53 80 / 0.3) 0%, transparent 70%),
     radial-gradient(50% 50% at 100% 8%, rgb(214 190 160 / 0.6) 0%, transparent 70%),
@@ -145,6 +153,14 @@
   select,
   button {
     font: inherit;
+  }
+  /* The browser's autofill paints fields pale blue: keep ours see-through, with our ink. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink);
+    caret-color: var(--color-ink);
+    transition: background-color 99999s ease-out;
   }
   ::selection {
     background: color-mix(in srgb, var(--color-brand) 45%, transparent);
@@ -181,6 +197,15 @@
     linear-gradient(135deg, #b3283f 0%, #8a1a2e 48%, #5a0d1c 100%);
   border: 1px solid rgb(255 255 255 / 0.16);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 14px 34px rgb(100 13 28 / 0.4);
+}
+
+/* Clear glass: nearly see-through, lit along the top edge. For a pane over a glow (the sign-in card). */
+@utility glass-clear {
+  background: linear-gradient(145deg, var(--clear-from), var(--clear-to));
+  border: 1px solid var(--clear-edge);
+  box-shadow: var(--clear-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
 }
 
 /* The admin sidebar: frosted pane whose foot sinks into wine. */
