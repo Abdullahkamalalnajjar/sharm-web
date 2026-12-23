@@ -48,16 +48,27 @@ export function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-8 md:px-6 md:pt-6">
       {/* Greeting and the two main actions */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="hero-wine flex flex-col gap-4 rounded-card p-5 sm:flex-row sm:items-center md:p-6">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t('لوحة التحكم')}</h1>
-          <p className="text-[13px] text-ink-3">{formatFullDate(new Date())}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight md:text-[28px]">{t('لوحة التحكم')}</h1>
+          <p className="mt-0.5 text-[13px] text-white/75">{formatFullDate(new Date())}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Button size="md" variant="outline" icon={<ReceiptText className="size-4" />} onClick={() => openOrders('all')}>
+          <Button
+            size="md"
+            variant="outline"
+            className="border-white/40! bg-transparent! text-white! hover:bg-white/10!"
+            icon={<ReceiptText className="size-4" />}
+            onClick={() => openOrders('all')}
+          >
             {t('كل الأوردرات')}
           </Button>
-          <Button size="md" icon={<PlusSquare className="size-4" />} onClick={() => navigate('/admin/stores/new')}>
+          <Button
+            size="md"
+            className="bg-white! text-brand-dark! shadow-none! hover:bg-white/90!"
+            icon={<PlusSquare className="size-4" />}
+            onClick={() => navigate('/admin/stores/new')}
+          >
             {t('محل جديد')}
           </Button>
         </div>

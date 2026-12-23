@@ -92,7 +92,7 @@ export function AdminOrdersPage() {
         </div>
       )}
 
-      <div className="sticky top-0 z-20 bg-bg/95 px-4 py-3 backdrop-blur md:top-[60px]">
+      <div className="glass sticky top-0 z-20 px-4 py-3 md:top-[60px]">
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar">
           {FILTERS.map(([label, value]) => {
             const selected = raw === value;

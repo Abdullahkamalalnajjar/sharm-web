@@ -434,7 +434,7 @@ export function Sheet({
       <button type="button" aria-label={t('إغلاق')} onClick={onClose} className="absolute inset-0 bg-black/65" />
       <div
         className={clsx(
-          'relative w-full bg-surface flex flex-col max-h-[92dvh] animate-sheet',
+          'relative w-full glass flex flex-col max-h-[92dvh] animate-sheet shadow-card',
           'rounded-t-[28px] sm:rounded-[24px] sm:m-4 border border-line',
           wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
         )}

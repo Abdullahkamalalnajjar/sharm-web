@@ -90,7 +90,7 @@ export function useAdminBadges(): Record<NonNullable<AdminLink['badge']>, number
 export function AdminSidebar() {
   const badges = useAdminBadges();
   return (
-    <aside className="sticky top-[60px] hidden h-[calc(100dvh-60px)] w-60 shrink-0 overflow-y-auto border-e border-line bg-surface px-3 py-5 lg:block">
+    <aside className="card glass sticky top-[72px] my-3 ms-3 hidden h-[calc(100dvh-84px)] w-60 shrink-0 overflow-y-auto px-3 py-5 lg:block">
       <nav aria-label={t('لوحة التحكم')} className="flex flex-col gap-5">
         {ADMIN_GROUPS.map((group) => (
           <div key={group.title}>
@@ -106,14 +106,14 @@ export function AdminSidebar() {
                     className={({ isActive }) =>
                       clsx(
                         'flex h-10 items-center gap-2.5 rounded-xl px-3 text-[14px] font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/40',
-                        isActive ? 'bg-brand/12 text-brand-ink' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
+                        isActive ? 'bg-brand text-white shadow-brand' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
                       )
                     }
                   >
                     <link.icon className="size-[18px] shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{tIn('nav', link.label)}</span>
                     {count > 0 && (
-                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-extrabold text-white">{count}</span>
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1.5 text-[11px] font-extrabold text-brand-dark">{count}</span>
                     )}
                   </NavLink>
                 );

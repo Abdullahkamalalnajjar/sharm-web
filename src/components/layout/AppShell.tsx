@@ -137,7 +137,7 @@ export function AppShell() {
       {isCustomer && <AppBanner />}
 
       {/* Brand top bar */}
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 text-ink backdrop-blur-md supports-[backdrop-filter]:bg-surface/80">
+      <header className="glass sticky top-0 z-30 border-b border-line text-ink">
         <div className="container-site flex min-h-[60px] items-center gap-2">
           <NavLink to={isCustomer ? '/' : items[0].to} className="flex shrink-0 items-center gap-2 font-extrabold text-ink" aria-label={SITE.name}>
             <BrandMark />
@@ -245,7 +245,7 @@ export function AppShell() {
       {/* Phone bottom bar: floating card, the active tab's icon sits in a tinted pill. */}
       {showBar && (
         <nav
-          className="md:hidden fixed inset-x-2 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 flex h-[68px] items-center justify-around rounded-[18px] border border-line bg-surface px-1 shadow-[0_6px_24px_rgb(0_0_0/0.35)]"
+          className="md:hidden fixed inset-x-2 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 flex h-[68px] items-center justify-around rounded-[22px] border border-line glass px-1 shadow-[0_6px_24px_rgb(0_0_0/0.35)]"
           aria-label={t('الرئيسية')}
         >
           {items
@@ -299,7 +299,7 @@ export function AppShell() {
 export function PageHeader({ title, actions, subtitle }: { title: string; actions?: React.ReactNode; subtitle?: string }) {
   const navigate = useNavigate();
   return (
-    <div className="sticky top-[60px] md:static z-20 bg-bg/90 backdrop-blur px-4 pt-2.5 pb-2 md:pt-4">
+    <div className="glass sticky top-[60px] z-20 px-4 pt-2.5 pb-2 md:static md:bg-none md:backdrop-filter-none md:pt-4">
       <div className="relative flex items-center justify-center min-h-11">
         <button
           type="button"
