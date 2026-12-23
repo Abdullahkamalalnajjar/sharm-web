@@ -371,6 +371,7 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
   const [name, setName] = useState(driver?.fullName ?? '');
   const [phone, setPhone] = useState(driver?.phoneNumber ?? '');
   const [vehicle, setVehicle] = useState<VehicleType | null>(driver?.vehicleType ?? null);
+  const [cashLimit, setCashLimit] = useState(driver ? String(driver.cashLimit ?? '') : '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -393,11 +394,13 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
     if (isNew && !email.includes('@')) return setError(t('اكتب إيميل صحيح'));
     if (isNew && password.length < 6) return setError(t('الباسورد ٦ حروف على الأقل'));
     if (isNew && !idImage) return setError(t('ضيف صورة البطاقة'));
+    const limit = cashLimit.trim() ? Number(cashLimit) : null;
+    if (!isNew && limit !== null && !(limit > 0)) return setError(t('حد الكاش لازم يكون أكبر من صفر'));
     setError(null);
     setBusy(true);
     try {
       if (isNew) await driversApi.create({ fullName: name.trim(), phoneNumber: phone.trim(), email: email.trim(), password, vehicleType: vehicle, nationalIdImage: idImage! });
-      else await driversApi.update(driver.id, { fullName: name.trim(), phoneNumber: phone.trim(), vehicleType: vehicle });
+      else await driversApi.update(driver.id, { fullName: name.trim(), phoneNumber: phone.trim(), vehicleType: vehicle, cashLimit: limit });
       showMessage(isNew ? t('المندوب اتضاف') : t('البيانات اتحفظت'));
       onSaved();
       onClose();
@@ -418,6 +421,20 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
           </Chip>
         ))}
       </div>
+      {!isNew && (
+        <TextField
+          name="cashLimit"
+          type="number"
+          inputMode="decimal"
+          min={1}
+          ltr
+          label={t('حد الكاش (ج.م)')}
+          hint={t('لما يوصل للحد ده مش هتوصله أوردرات لحد ما يسلّم الكاش.')}
+          start={<Wallet className="size-5" />}
+          value={cashLimit}
+          onChange={(e) => setCashLimit(e.target.value)}
+        />
+      )}
       {isNew && (
         <>
           <p className="mt-1 text-[13px] font-bold text-ink-2">{t('بيانات الدخول لتطبيق المندوب')}</p>

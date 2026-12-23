@@ -549,6 +549,8 @@ export interface Driver {
   vehicleType: VehicleType | null;
   /** Signed up with an ID card photo the admin can view. */
   hasNationalIdImage: boolean;
+  /** The most cash the driver may hold before handing it in; at it they get no new orders. */
+  cashLimit: number;
 }
 
 export type VehicleType = 'Bicycle' | 'Motorcycle' | 'Car';
