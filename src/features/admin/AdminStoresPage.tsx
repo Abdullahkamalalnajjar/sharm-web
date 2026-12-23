@@ -230,7 +230,7 @@ export function AdminStoresPage() {
         </div>
       </header>
 
-      <div className="glass sticky top-0 z-20 mt-2 border-b border-line/60 px-4 pt-2.5 pb-3 md:top-[60px]">
+      <div className="glass sticky top-0 z-20 mt-2 border-b border-line/60 px-4 pt-2.5 pb-3 md:top-[60px] lg:top-0">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <label className="flex h-10.5 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 transition-colors focus-within:border-brand">
             <Search aria-hidden="true" className="size-4 shrink-0 text-ink-2" />

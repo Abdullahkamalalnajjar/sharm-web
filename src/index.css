@@ -60,6 +60,8 @@
 /* Not Tailwind colors: the page backdrop and the tint under floating glass (menus, sheets, bars). */
 :root {
   --glass-tint: rgb(38 9 14 / 0.74);
+  --sidebar-wine: rgb(155 27 48 / 0.5);
+  --scrollbar-thumb: #4a161d;
   --page-backdrop:
     radial-gradient(60% 55% at 8% 0%, rgb(175 32 58 / 0.62) 0%, transparent 70%),
     radial-gradient(50% 50% at 100% 12%, rgb(150 80 50 / 0.38) 0%, transparent 70%),
@@ -109,7 +111,9 @@
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 10px 30px rgb(58 10 16 / 0.1);
   --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 16px 36px rgb(58 10 16 / 0.18);
 
-  --glass-tint: rgb(255 250 248 / 0.78);
+  --glass-tint: rgb(255 250 248 / 0.72);
+  --sidebar-wine: rgb(155 27 48 / 0.3);
+  --scrollbar-thumb: #dccbc6;
   --page-backdrop:
     radial-gradient(55% 55% at 6% 0%, rgb(191 53 80 / 0.3) 0%, transparent 70%),
     radial-gradient(50% 50% at 100% 8%, rgb(214 190 160 / 0.6) 0%, transparent 70%),
@@ -151,7 +155,8 @@
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-surface-high) transparent;
+    /* A solid color: browsers drop the alpha of a see-through thumb, which turned it wine. */
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 }
 
@@ -176,6 +181,23 @@
     linear-gradient(135deg, #b3283f 0%, #8a1a2e 48%, #5a0d1c 100%);
   border: 1px solid rgb(255 255 255 / 0.16);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 14px 34px rgb(100 13 28 / 0.4);
+}
+
+/* The admin sidebar: frosted pane whose foot sinks into wine. */
+@utility sidebar-glass {
+  background-color: transparent;
+  background-image:
+    linear-gradient(to top, var(--sidebar-wine) 0%, transparent 46%),
+    linear-gradient(var(--glass-tint), var(--glass-tint));
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.5);
+}
+
+/* A small see-through tile on the wine hero. */
+@utility hero-tile {
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 
 /* Anything floating over the page that is painted with a (now see-through) surface color gets the frost too. */

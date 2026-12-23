@@ -215,6 +215,8 @@ export const it: Record<string, string> = {
   'مبيعات النهارده': 'Vendite di oggi',
   'محل مستني موافقتك': 'Negozi da approvare',
   'مفيش حاجة مستنياك دلوقتي': 'Al momento non c’è nulla da fare',
+  'محتاج منك': 'Da fare',
+  'عندك {n} أوردر مفتوح دلوقتي': '{n} ordini aperti in questo momento',
   'مفيش مقارنة بامبارح': 'Nessun dato di ieri',
   'نظرة عامة': 'Panoramica',
   "اختار قسم أو أكتر. أول قسم تختاره هو الأساسي.": "Scegli una o più categorie. La prima che scegli è quella principale.",

@@ -21,6 +21,9 @@ import { NavLink } from 'react-router';
 import { useAdminDashboard, useWalletsOverview } from '@/api/queries';
 import { useChatUnread } from '@/features/chat/chat';
 import { t, tIn } from '@/lib/i18n';
+import { SITE } from '@/lib/site';
+
+import { BrandMark } from './SiteChrome';
 
 export interface AdminLink {
   to: string;
@@ -90,7 +93,14 @@ export function useAdminBadges(): Record<NonNullable<AdminLink['badge']>, number
 export function AdminSidebar() {
   const badges = useAdminBadges();
   return (
-    <aside className="card glass sticky top-[72px] my-3 ms-3 hidden h-[calc(100dvh-84px)] w-60 shrink-0 overflow-y-auto px-3 py-5 lg:block">
+    <aside className="card sidebar-glass no-scrollbar sticky top-3 my-3 ms-3 hidden h-[calc(100dvh-24px)] w-64 shrink-0 overflow-y-auto rounded-[30px] px-3 py-4 lg:block">
+      <NavLink to="/admin" className="mb-5 flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-2.5 py-2.5" aria-label={SITE.name}>
+        <BrandMark size={38} red />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-extrabold leading-tight text-ink">{SITE.name}</span>
+          <span className="block truncate text-[11px] font-semibold text-ink-3">{t('لوحة التحكم')}</span>
+        </span>
+      </NavLink>
       <nav aria-label={t('لوحة التحكم')} className="flex flex-col gap-5">
         {ADMIN_GROUPS.map((group) => (
           <div key={group.title}>
@@ -105,15 +115,17 @@ export function AdminSidebar() {
                     end={link.end}
                     className={({ isActive }) =>
                       clsx(
-                        'flex h-10 items-center gap-2.5 rounded-xl px-3 text-[14px] font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/40',
-                        isActive ? 'bg-brand text-white shadow-brand' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
+                        'flex h-10 items-center gap-2.5 rounded-full px-3.5 text-[14px] font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/40',
+                        isActive
+                          ? 'bg-white text-[#2a0e12] shadow-[0_4px_14px_rgb(58_10_16/0.14)] dark:bg-white/16 dark:text-white dark:shadow-none'
+                          : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
                       )
                     }
                   >
                     <link.icon className="size-[18px] shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{tIn('nav', link.label)}</span>
                     {count > 0 && (
-                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1.5 text-[11px] font-extrabold text-brand-dark">{count}</span>
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-extrabold text-white">{count}</span>
                     )}
                   </NavLink>
                 );

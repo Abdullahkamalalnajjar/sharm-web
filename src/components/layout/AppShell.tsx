@@ -132,14 +132,13 @@ export function AppShell() {
   const showBar =
     items.some((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to))) || isHome;
 
-  return (
-    <div className="min-h-dvh flex flex-col">
-      {isCustomer && <AppBanner />}
-
-      {/* Brand top bar */}
-      <header className="glass sticky top-0 z-30 border-b border-line text-ink">
+  // On wide screens the admin's bar is just the actions, in the page's corner: the sidebar carries the brand.
+  const header = (
+    <header
+      className={clsx('glass sticky top-0 z-30 border-b border-line text-ink', isAdmin && 'lg:static lg:border-0 lg:bg-none lg:backdrop-filter-none')}
+    >
         <div className="container-site flex min-h-[60px] items-center gap-2">
-          <NavLink to={isCustomer ? '/' : items[0].to} className="flex shrink-0 items-center gap-2 font-extrabold text-ink" aria-label={SITE.name}>
+          <NavLink to={isCustomer ? '/' : items[0].to} className={clsx('flex shrink-0 items-center gap-2 font-extrabold text-ink', isAdmin && 'lg:hidden')} aria-label={SITE.name}>
             <BrandMark />
             <span className="hidden text-[1.1rem] lg:inline">{SITE.name}</span>
           </NavLink>
@@ -224,20 +223,31 @@ export function AppShell() {
           </div>
         </div>
       </header>
+  );
+
+  return (
+    <div className="min-h-dvh flex flex-col">
+      {isCustomer && <AppBanner />}
 
       {isAdmin ? (
         <div className="flex flex-1">
           <AdminSidebar />
-          <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
-            <div className="mx-auto w-full max-w-[1440px] lg:px-4">
-              <Outlet />
-            </div>
-          </main>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {header}
+            <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
+              <div className="mx-auto w-full max-w-[1440px] lg:px-4">
+                <Outlet />
+              </div>
+            </main>
+          </div>
         </div>
       ) : (
-        <main className={clsx('flex-1 w-full', !isHome && 'mx-auto max-w-6xl', showBar && 'pb-28 md:pb-10')}>
-          <Outlet />
-        </main>
+        <>
+          {header}
+          <main className={clsx('flex-1 w-full', !isHome && 'mx-auto max-w-6xl', showBar && 'pb-28 md:pb-10')}>
+            <Outlet />
+          </main>
+        </>
       )}
 
       {isCustomer && <SiteFooter />}

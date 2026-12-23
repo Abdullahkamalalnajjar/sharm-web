@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import {
   ArrowDownRight,
+  BarChart3,
   ArrowUpRight,
   Banknote,
   Bike,
@@ -48,24 +49,18 @@ export function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-8 md:px-6 md:pt-6">
       {/* Greeting and the two main actions */}
-      <div className="hero-wine flex flex-col gap-4 rounded-card p-5 sm:flex-row sm:items-center md:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold tracking-tight md:text-[28px]">{t('لوحة التحكم')}</h1>
-          <p className="mt-0.5 text-[13px] text-white/75">{formatFullDate(new Date())}</p>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('لوحة التحكم')}</h1>
+          <p className="mt-0.5 text-[13px] font-medium text-ink-3">{formatFullDate(new Date())}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Button
-            size="md"
-            variant="outline"
-            className="border-white/40! bg-transparent! text-white! hover:bg-white/10!"
-            icon={<ReceiptText className="size-4" />}
-            onClick={() => openOrders('all')}
-          >
-            {t('كل الأوردرات')}
+          <Button size="md" variant="outline" className="bg-surface" icon={<BarChart3 className="size-4" />} onClick={() => navigate('/admin/reports')}>
+            {t('كل الإحصائيات')}
           </Button>
           <Button
             size="md"
-            className="bg-white! text-brand-dark! shadow-none! hover:bg-white/90!"
+            className="bg-[#2a0e12]! shadow-none! hover:bg-[#43161d]! dark:bg-white! dark:text-[#2a0e12]! dark:hover:bg-white/90!"
             icon={<PlusSquare className="size-4" />}
             onClick={() => navigate('/admin/stores/new')}
           >
@@ -80,7 +75,10 @@ export function AdminDashboardPage() {
         <ErrorView message={(dashboard.error as Error)?.message ?? t('حصل خطأ')} onRetry={() => dashboard.refetch()} />
       ) : (
         <>
-          <AttentionRow dashboard={d} onOrders={openOrders} onStores={() => openStores('PendingApproval')} onFinance={() => navigate('/admin/finance')} />
+          <div className="grid items-stretch gap-4 lg:grid-cols-3">
+            <Hero dashboard={d} onOrders={openOrders} onDrivers={() => navigate('/admin/drivers')} onStores={() => openStores()} />
+            <AttentionCard dashboard={d} onOrders={openOrders} onStores={() => openStores('PendingApproval')} onFinance={() => navigate('/admin/finance')} />
+          </div>
           <TodayKpis onOpen={() => navigate('/admin/reports')} />
 
           <div className="grid items-start gap-4 lg:grid-cols-3">
@@ -89,7 +87,6 @@ export function AdminDashboardPage() {
               <RecentOrders onOpen={(id) => navigate(`/admin/orders/${id}`)} onAll={() => openOrders('all')} />
             </div>
             <div className="flex min-w-0 flex-col gap-4">
-              <OrdersPipeline dashboard={d} onOpen={openOrders} />
               <FinanceCard onOpen={() => navigate('/admin/finance')} />
               <PlatformCard dashboard={d} onStores={() => openStores()} onDrivers={() => navigate('/admin/drivers')} />
             </div>
@@ -145,8 +142,91 @@ function CardTitle({ title, action, onAction }: { title: string; action?: string
   );
 }
 
-/** Everything waiting for the admin, as small cards; one calm line when nothing is. */
-function AttentionRow({
+/** The wine card: the open orders by stage, and how many of the stores are open right now. */
+function Hero({
+  dashboard: d,
+  onOrders,
+  onDrivers,
+  onStores,
+}: {
+  dashboard: AdminDashboard;
+  onOrders: (s: OrderStatus | 'all') => void;
+  onDrivers: () => void;
+  onStores: () => void;
+}) {
+  const open = d.pendingOrders + d.ordersInProgress;
+  const share = d.activeStores > 0 ? Math.min(1, d.openStores / d.activeStores) : 0;
+  const tiles: { status: OrderStatus | 'all'; label: string; count: number; icon: LucideIcon }[] = [
+    { status: 'Pending', label: t('جديدة'), count: d.pendingOrders, icon: orderStatus('Pending').Icon },
+    { status: 'Confirmed', label: t('شغالة'), count: d.ordersInProgress, icon: orderStatus('Confirmed').Icon },
+    { status: 'all', label: t('محتاجة مندوب'), count: d.unassignedOrders, icon: UserRoundSearch },
+  ];
+  // The ring: a circle of radius 52, drawn from the top.
+  const around = 2 * Math.PI * 52;
+  return (
+    <section className="hero-wine flex flex-col gap-5 rounded-[30px] p-5 sm:flex-row sm:items-center md:p-7 lg:col-span-2">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+        <span className="hero-tile inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
+          <span className="size-1.5 rounded-full bg-highlight" />
+          {t('الأوردرات المفتوحة')}
+        </span>
+        <div>
+          <h2 className="text-[26px] font-extrabold leading-[1.2] tracking-tight md:text-[34px]">{t('عندك {n} أوردر مفتوح دلوقتي', { n: open })}</h2>
+          <button type="button" onClick={() => onOrders('Delivered')} className="mt-1.5 text-start text-[13px] font-medium text-white/75 hover:text-white">
+            {t('اتوصل {n} أوردر لحد دلوقتي', { n: d.deliveredOrders.toLocaleString('en-US') })}
+          </button>
+        </div>
+        <div className="grid w-full max-w-md grid-cols-3 gap-2">
+          {tiles.map((x) => (
+            <button
+              key={x.label}
+              type="button"
+              onClick={() => onOrders(x.status)}
+              className="hero-tile flex flex-col items-start gap-1 rounded-2xl p-3 text-start transition-colors hover:bg-white/20"
+            >
+              <x.icon className="size-4 text-white/80" />
+              <span className="text-[22px] font-extrabold leading-none tabular-nums">{x.count}</span>
+              <span className="w-full truncate text-[11px] font-semibold text-white/75">{x.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="md" className="bg-white! text-[#2a0e12]! shadow-none! hover:bg-white/90!" icon={<ReceiptText className="size-4" />} onClick={() => onOrders('all')}>
+            {t('كل الأوردرات')}
+          </Button>
+          <Button size="md" className="hero-tile text-white! shadow-none! hover:bg-white/20!" icon={<Bike className="size-4" />} onClick={onDrivers}>
+            {tIn('nav', 'المندوبين')}
+          </Button>
+        </div>
+      </div>
+
+      <button type="button" onClick={onStores} className="relative mx-auto grid size-[168px] shrink-0 place-items-center rounded-full sm:mx-4" aria-label={t('المحلات')}>
+        <svg viewBox="0 0 120 120" className="absolute inset-0 size-full -rotate-90">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="9" />
+          <circle
+            cx="60"
+            cy="60"
+            r="52"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeDasharray={`${around * share} ${around}`}
+          />
+        </svg>
+        <span className="text-center">
+          <span className="block text-[34px] font-extrabold leading-none tabular-nums" dir="ltr">
+            {Math.round(share * 100)}%
+          </span>
+          <span className="mt-1 block text-[11px] font-semibold text-white/75">{t('{n} مفتوح دلوقتي', { n: d.openStores })}</span>
+        </span>
+      </button>
+    </section>
+  );
+}
+
+/** Everything waiting for the admin, as a list beside the hero; one calm line when nothing is. */
+function AttentionCard({
   dashboard: d,
   onOrders,
   onStores,
@@ -164,36 +244,45 @@ function AttentionRow({
     { icon: Store, count: d.pendingStores, text: t('محل مستني موافقتك'), color: 'var(--color-series-3)', onClick: onStores },
     { icon: Banknote, count: withdrawals, text: t('طلب سحب فلوس'), color: 'var(--color-success)', onClick: onFinance },
   ].filter((i) => i.count > 0);
+  const total = items.reduce((sum, i) => sum + i.count, 0);
 
-  if (items.length === 0) {
-    return (
-      <p className="flex items-center gap-2 rounded-card bg-success/10 px-4 py-3 text-sm font-bold text-ink">
-        <CircleCheck className="size-5 text-success" />
-        {t('مفيش حاجة مستنياك دلوقتي')}
-      </p>
-    );
-  }
   return (
-    <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
-      {items.map((i) => (
-        <button
-          key={i.text}
-          type="button"
-          onClick={i.onClick}
-          className="flex items-center gap-3 rounded-card border p-3 text-start transition-colors hover:brightness-105"
-          style={{ background: `color-mix(in srgb, ${i.color} 10%, var(--color-surface))`, borderColor: `color-mix(in srgb, ${i.color} 35%, transparent)` }}
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: i.color }}>
-            <i.icon className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-xl font-extrabold leading-tight text-ink tabular-nums">{i.count}</span>
-            <span className="block text-xs font-semibold text-ink-2 sm:truncate">{i.text}</span>
-          </span>
-          <ChevronLeft className="hidden size-5 text-ink-3 sm:block ltr:rotate-180" />
-        </button>
-      ))}
-    </div>
+    <SoftCard className="flex flex-col rounded-[30px] p-5">
+      <div className="flex items-center gap-3">
+        <span className="text-[40px] font-extrabold leading-none text-ink tabular-nums">{String(total).padStart(2, '0')}</span>
+        <span className="min-w-0 flex-1 font-extrabold text-ink">{t('محتاج منك')}</span>
+        <span className="grid size-10 place-items-center rounded-2xl bg-brand text-white shadow-brand">
+          <Hourglass className="size-[18px]" />
+        </span>
+      </div>
+      {items.length === 0 ? (
+        <p className="mt-4 flex flex-1 items-center gap-2 rounded-2xl bg-success/10 px-4 py-3 text-sm font-bold text-ink">
+          <CircleCheck className="size-5 shrink-0 text-success" />
+          {t('مفيش حاجة مستنياك دلوقتي')}
+        </p>
+      ) : (
+        <div className="mt-4 flex flex-col gap-2">
+          {items.map((i) => (
+            <button
+              key={i.text}
+              type="button"
+              onClick={i.onClick}
+              className="flex items-center gap-3 rounded-2xl border border-line bg-surface py-2.5 pe-2.5 ps-3 text-start transition-colors hover:bg-surface-alt"
+            >
+              <span className="h-9 w-1 shrink-0 rounded-full" style={{ background: i.color }} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-bold text-ink sm:truncate">{i.text}</span>
+                <span className="flex items-center gap-1 text-[11px] font-semibold text-ink-3">
+                  <i.icon className="size-3" />
+                  <span className="tabular-nums">{i.count}</span>
+                </span>
+              </span>
+              <ChevronLeft className="size-4 shrink-0 text-ink-3 ltr:rotate-180" />
+            </button>
+          ))}
+        </div>
+      )}
+    </SoftCard>
   );
 }
 
@@ -218,32 +307,41 @@ function TodayKpis({ onOpen }: { onOpen: () => void }) {
   ];
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {tiles.map((k) => (
-        <SoftCard key={k.label} as="button" onClick={onOpen} className="p-4 text-start">
-          <div className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${k.color} 14%, transparent)`, color: k.color }}>
-              <k.icon className="size-[18px]" />
-            </span>
-            <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink-2">{k.label}</span>
-          </div>
-          <p className="mt-3 truncate text-[26px] font-extrabold leading-tight text-ink tabular-nums">
-            {k.data.value === null ? '—' : k.money ? formatPrice(Math.round(k.data.value)) : compactNumber(k.data.value)}
-          </p>
-          <p className="mt-1 flex items-center gap-1 text-xs font-bold">
-            {k.data.delta ? (
-              <>
-                <span className={clsx('inline-flex items-center', k.data.delta.up ? 'text-success' : 'text-danger')}>
-                  {k.data.delta.up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
+      {tiles.map((k, index) => {
+        // The first tile (the day's money) is the wine one.
+        const wine = index === 0;
+        return (
+          <SoftCard key={k.label} as="button" onClick={onOpen} className={clsx('rounded-[28px] p-4 text-start md:p-5', wine && 'hero-wine')}>
+            <div className="flex items-center gap-2">
+              <span
+                className={clsx('grid size-10 place-items-center rounded-2xl', wine && 'hero-tile')}
+                style={wine ? undefined : { background: `color-mix(in srgb, ${k.color} 14%, transparent)`, color: k.color }}
+              >
+                <k.icon className="size-[18px]" />
+              </span>
+              <span className="flex-1" />
+              {k.data.delta && (
+                <span
+                  className={clsx(
+                    'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-extrabold',
+                    wine ? 'hero-tile text-white' : k.data.delta.up ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger',
+                  )}
+                >
+                  {k.data.delta.up ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
                   <span dir="ltr">{k.data.delta.text}</span>
                 </span>
-                <span className="font-medium text-ink-3">{t('عن امبارح')}</span>
-              </>
-            ) : (
-              <span className="font-medium text-ink-3">{t('مفيش مقارنة بامبارح')}</span>
-            )}
-          </p>
-        </SoftCard>
-      ))}
+              )}
+            </div>
+            <p className={clsx('mt-5 truncate text-[30px] font-extrabold leading-none tabular-nums', !wine && 'text-ink')}>
+              {k.data.value === null ? '—' : k.money ? formatPrice(Math.round(k.data.value)) : compactNumber(k.data.value)}
+            </p>
+            <p className={clsx('mt-2 truncate text-[13px] font-bold', wine ? 'text-white/80' : 'text-ink-2')}>{k.label}</p>
+            <p className={clsx('truncate text-[11px] font-medium', wine ? 'text-white/60' : 'text-ink-3')}>
+              {k.data.delta ? t('عن امبارح') : t('مفيش مقارنة بامبارح')}
+            </p>
+          </SoftCard>
+        );
+      })}
     </div>
   );
 }
@@ -306,43 +404,6 @@ function RecentOrders({ onOpen, onAll }: { onOpen: (id: number) => void; onAll: 
           })}
         </div>
       )}
-    </SoftCard>
-  );
-}
-
-/** The orders still open, by stage (the delivered total would dwarf them, so it is one line under them). */
-function OrdersPipeline({ dashboard: d, onOpen }: { dashboard: AdminDashboard; onOpen: (s: OrderStatus | 'all') => void }) {
-  const tiles: { status: OrderStatus | 'all'; label: string; count: number; icon: LucideIcon; color: string }[] = [
-    { status: 'Pending', label: t('جديدة'), count: d.pendingOrders, icon: orderStatus('Pending').Icon, color: orderStatus('Pending').color },
-    { status: 'Confirmed', label: t('شغالة'), count: d.ordersInProgress, icon: orderStatus('Confirmed').Icon, color: orderStatus('Confirmed').color },
-    { status: 'all', label: t('محتاجة مندوب'), count: d.unassignedOrders, icon: UserRoundSearch, color: 'var(--color-series-1)' },
-  ];
-  return (
-    <SoftCard className="p-4">
-      <CardTitle title={t('الأوردرات المفتوحة')} action={t('عرض الكل')} onAction={() => onOpen('all')} />
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        {tiles.map((x) => (
-          <button
-            key={x.label}
-            type="button"
-            onClick={() => onOpen(x.status)}
-            className="flex flex-col items-start gap-1.5 rounded-xl border border-line bg-surface-alt/50 p-2.5 text-start transition-colors hover:bg-surface-alt"
-          >
-            <x.icon className="size-[18px]" style={{ color: x.color }} />
-            <span className="text-[22px] font-extrabold leading-none text-ink tabular-nums">{x.count}</span>
-            <span className="w-full truncate text-xs font-semibold text-ink-2">{x.label}</span>
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        onClick={() => onOpen('Delivered')}
-        className="mt-3 flex w-full items-center gap-2 rounded-xl px-1 py-1.5 text-start text-[13px] text-ink-2 hover:text-ink"
-      >
-        <CircleCheck className="size-4 text-success" />
-        <span className="flex-1">{t('اتوصل {n} أوردر لحد دلوقتي', { n: d.deliveredOrders.toLocaleString('en-US') })}</span>
-        <ChevronLeft className="size-4 text-ink-3 ltr:rotate-180" />
-      </button>
     </SoftCard>
   );
 }
