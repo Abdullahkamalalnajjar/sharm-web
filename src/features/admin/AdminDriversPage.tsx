@@ -372,6 +372,7 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
   const [phone, setPhone] = useState(driver?.phoneNumber ?? '');
   const [vehicle, setVehicle] = useState<VehicleType | null>(driver?.vehicleType ?? null);
   const [cashLimit, setCashLimit] = useState(driver ? String(driver.cashLimit ?? '') : '');
+  const [maxOrders, setMaxOrders] = useState(driver?.maxActiveOrders != null ? String(driver.maxActiveOrders) : '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -396,11 +397,13 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
     if (isNew && !idImage) return setError(t('ضيف صورة البطاقة'));
     const limit = cashLimit.trim() ? Number(cashLimit) : null;
     if (!isNew && limit !== null && !(limit > 0)) return setError(t('حد الكاش لازم يكون أكبر من صفر'));
+    const orders = maxOrders.trim() ? Number(maxOrders) : null;
+    if (!isNew && orders !== null && !(Number.isInteger(orders) && orders >= 1 && orders <= 20)) return setError(t('حد الأوردرات من ١ لـ ٢٠'));
     setError(null);
     setBusy(true);
     try {
       if (isNew) await driversApi.create({ fullName: name.trim(), phoneNumber: phone.trim(), email: email.trim(), password, vehicleType: vehicle, nationalIdImage: idImage! });
-      else await driversApi.update(driver.id, { fullName: name.trim(), phoneNumber: phone.trim(), vehicleType: vehicle, cashLimit: limit });
+      else await driversApi.update(driver.id, { fullName: name.trim(), phoneNumber: phone.trim(), vehicleType: vehicle, cashLimit: limit, maxActiveOrders: orders });
       showMessage(isNew ? t('المندوب اتضاف') : t('البيانات اتحفظت'));
       onSaved();
       onClose();
@@ -433,6 +436,22 @@ function DriverForm({ driver, onClose, onSaved }: { driver: Driver | null; onClo
           start={<Wallet className="size-5" />}
           value={cashLimit}
           onChange={(e) => setCashLimit(e.target.value)}
+        />
+      )}
+      {!isNew && (
+        <TextField
+          name="maxActiveOrders"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={20}
+          step={1}
+          ltr
+          label={t('أقصى عدد أوردرات في نفس الوقت')}
+          hint={t('لما يكون معاه العدد ده مش هتوصله أوردرات جديدة لحد ما يسلّم واحد.')}
+          start={<Package className="size-5" />}
+          value={maxOrders}
+          onChange={(e) => setMaxOrders(e.target.value)}
         />
       )}
       {isNew && (

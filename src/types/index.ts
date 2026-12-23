@@ -551,6 +551,8 @@ export interface Driver {
   hasNationalIdImage: boolean;
   /** The most cash the driver may hold before handing it in; at it they get no new orders. */
   cashLimit: number;
+  /** The most orders the driver may carry at once; at it they get no new offers. */
+  maxActiveOrders: number;
 }
 
 export type VehicleType = 'Bicycle' | 'Motorcycle' | 'Car';

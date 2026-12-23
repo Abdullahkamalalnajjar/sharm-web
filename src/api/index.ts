@@ -389,7 +389,7 @@ export const driversApi = {
       ...(input.vehicleType ? { vehicleType: input.vehicleType } : {}),
       nationalIdImage: input.nationalIdImage,
     }),
-  update: (id: number, input: { fullName: string; phoneNumber: string; vehicleType?: VehicleType | null; cashLimit?: number | null }) =>
+  update: (id: number, input: { fullName: string; phoneNumber: string; vehicleType?: VehicleType | null; cashLimit?: number | null; maxActiveOrders?: number | null }) =>
     api.put<Driver>(`${adminDrivers}/${id}`, input),
   /** Activating a driver who signed up also approves them. */
   setActive: (id: number, active: boolean) => api.post<Driver>(`${adminDrivers}/${id}/${active ? 'activate' : 'deactivate'}`),
