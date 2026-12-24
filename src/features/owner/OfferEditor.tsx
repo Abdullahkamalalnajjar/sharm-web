@@ -313,7 +313,7 @@ export function OfferFormSheet({
 }
 
 /** The picked products as removable chips. */
-function SelectedProducts({ products, showStore, onRemove }: { products: OfferProductSummary[]; showStore: boolean; onRemove: (p: OfferProductSummary) => void }) {
+export function SelectedProducts({ products, showStore, onRemove }: { products: OfferProductSummary[]; showStore: boolean; onRemove: (p: OfferProductSummary) => void }) {
   if (products.length === 0) return null;
   return (
     <div className="mb-2.5 flex flex-wrap gap-1.5">
@@ -415,7 +415,7 @@ function ProductsPicker({
 }
 
 /** Platform offer: pick a store, then its products; picks from other stores are kept. */
-function PlatformProductsPicker({ selected, onToggle }: { selected: Map<number, OfferProductSummary>; onToggle: (p: OfferProductSummary) => void }) {
+export function PlatformProductsPicker({ selected, onToggle }: { selected: Map<number, OfferProductSummary>; onToggle: (p: OfferProductSummary) => void }) {
   const stores = useAdminStores();
   const [storeId, setStoreId] = useState<number | null>(null);
   const list = stores.data ?? [];

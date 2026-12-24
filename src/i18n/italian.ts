@@ -1,6 +1,16 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "عنوان البانر": "Titolo del banner",
+  "بانرات الأقسام": "Banner delle categorie",
+  "صورة وتحتها منتجات من المحلات، بتظهر في أول صفحة القسم عند الزبون. لحد {n} بانرات في كل قسم.": "Un'immagine con i prodotti dei negozi sotto, in cima alla pagina della categoria. Fino a {n} banner per categoria.",
+  "مفيش بانرات في القسم ده لسه.\nضيف صورة وتحتها المنتجات اللي عايزها تظهر.": "Nessun banner in questa categoria.\nAggiungi un'immagine con i prodotti da mostrare sotto.",
+  "بانر قسم جديد": "Nuovo banner di categoria",
+  "القسم ده فيه {n} بانرات خلاص": "Questa categoria ha già {n} banner",
+  "اكتب عنوان للبانر": "Inserisci un titolo per il banner",
+  "مثلاً: أشهر البيتزا": "es. Le pizze più amate",
+  "عنوان البانر بالإنجليزي - اختياري": "Titolo in inglese - facoltativo",
+  "المنتجات اللي تحت الصورة": "Prodotti sotto l'immagine",
   "مكان المندوب": "Posizione del corriere",
   "عنوان الزبون": "Indirizzo del cliente",
   "الخريطة مش راضية تحمّل": "La mappa non si è caricata",

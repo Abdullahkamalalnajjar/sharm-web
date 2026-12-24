@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   MessageCircle,
   GalleryHorizontalEnd,
+  LayoutTemplate,
   Megaphone,
   ReceiptText,
   Store,
@@ -63,6 +64,7 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
     links: [
       { to: '/admin/offers', label: 'العروض', icon: Gift },
       { to: '/admin/banners', label: 'بانرات الإعلانات', icon: GalleryHorizontalEnd },
+      { to: '/admin/category-banners', label: 'بانرات الأقسام', icon: LayoutTemplate },
       { to: '/admin/coupons', label: 'الكوبونات', icon: Ticket },
       { to: '/admin/announcements', label: 'إرسال إشعار', icon: Megaphone },
     ],

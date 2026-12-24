@@ -1,6 +1,16 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "عنوان البانر": "Banner başlığı",
+  "بانرات الأقسام": "Kategori bannerları",
+  "صورة وتحتها منتجات من المحلات، بتظهر في أول صفحة القسم عند الزبون. لحد {n} بانرات في كل قسم.": "Altında mağaza ürünleri olan bir görsel, kategori sayfasının üstünde. Kategori başına en fazla {n} banner.",
+  "مفيش بانرات في القسم ده لسه.\nضيف صورة وتحتها المنتجات اللي عايزها تظهر.": "Bu kategoride henüz banner yok.\nAltında gösterilecek ürünlerle bir görsel ekleyin.",
+  "بانر قسم جديد": "Yeni kategori bannerı",
+  "القسم ده فيه {n} بانرات خلاص": "Bu kategoride zaten {n} banner var",
+  "اكتب عنوان للبانر": "Banner için bir başlık girin",
+  "مثلاً: أشهر البيتزا": "örn. En sevilen pizzalar",
+  "عنوان البانر بالإنجليزي - اختياري": "İngilizce başlık - isteğe bağlı",
+  "المنتجات اللي تحت الصورة": "Görselin altındaki ürünler",
   "مكان المندوب": "Kuryenin konumu",
   "عنوان الزبون": "Müşteri adresi",
   "الخريطة مش راضية تحمّل": "Harita yüklenmedi",
