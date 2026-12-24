@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { ImageIcon, LayoutGrid, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { EyeOff, ImageIcon, LayoutGrid, Package, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -25,6 +25,17 @@ interface CategoryBanner {
   isActive: boolean;
   products: OfferProductSummary[];
   createdUtc: string;
+  /** Its products customers don't see (store not active, or their menu section hidden). */
+  hiddenProductIds?: number[];
+}
+
+/** On, but every product is hidden from customers: the banner doesn't show at all. */
+const allHidden = (b: CategoryBanner) => b.products.length > 0 && (b.hiddenProductIds?.length ?? 0) >= b.products.length;
+
+function bannerState(b: CategoryBanner): { label: string; color: string } {
+  if (!b.isActive) return { label: t('موقوف'), color: 'var(--color-ink-3)' };
+  if (allHidden(b)) return { label: t('مخفي: المنتجات مش ظاهرة'), color: 'var(--color-warning)' };
+  return { label: t('ظاهر'), color: 'var(--color-success)' };
 }
 
 // The backend's limits.
@@ -135,12 +146,13 @@ export function AdminCategoryBannersPage() {
                       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
                         <div className="flex items-center gap-2">
                           <span className="min-w-0 flex-1 truncate font-extrabold text-ink">{b.title}</span>
-                          <StatusChip label={b.isActive ? t('ظاهر') : t('موقوف')} color={b.isActive ? 'var(--color-success)' : 'var(--color-ink-3)'} />
+                          <StatusChip {...bannerState(b)} />
                         </div>
                         <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">
                           <Package className="size-3.5 shrink-0" />
                           {t('{n} منتج', { n: b.products.length })}
                         </span>
+                        {(b.hiddenProductIds?.length ?? 0) > 0 && <HiddenProductsNote banner={b} />}
                         {b.products.length > 0 && (
                           <div className="flex -space-x-2 rtl:space-x-reverse">
                             {b.products.slice(0, 6).map((p) => (
@@ -307,6 +319,11 @@ function CategoryBannerSheet({
           <p className="mb-1.5 text-sm font-bold text-ink-2">
             {t('المنتجات اللي تحت الصورة')} <span className="font-bold text-ink-3">({products.size})</span>
           </p>
+          {banner && (banner.hiddenProductIds?.length ?? 0) > 0 && (
+            <div className="mb-2">
+              <HiddenProductsNote banner={banner} detailed />
+            </div>
+          )}
           <SelectedProducts products={[...products.values()]} showStore onRemove={toggleProduct} />
           <PlatformProductsPicker selected={products} onToggle={toggleProduct} />
         </div>
@@ -330,5 +347,29 @@ function CategoryBannerSheet({
         </div>
       </form>
     </Sheet>
+  );
+}
+
+/**
+ * Which of the banner's products customers don't see, and why it matters: they show in the store's menu only
+ * when the store is active and their menu section is shown. `detailed` names them (the edit form).
+ */
+function HiddenProductsNote({ banner: b, detailed = false }: { banner: CategoryBanner; detailed?: boolean }) {
+  const hidden = b.hiddenProductIds ?? [];
+  const names = b.products.filter((p) => hidden.includes(p.id));
+  const every = allHidden(b);
+  return (
+    <div className="flex items-start gap-2 rounded-xl bg-warning/12 px-3 py-2 text-[13px] font-semibold text-ink-2">
+      <EyeOff className="mt-0.5 size-4 shrink-0 text-warning" />
+      <div className="min-w-0">
+        <p className="text-ink">
+          {every ? t('البانر مش ظاهر للزبون: كل منتجاته مخفية') : t('{n} منتج مش ظاهر للزبون', { n: hidden.length })}
+        </p>
+        <p className="text-xs text-ink-3">{t('المحل موقوف أو قسم المنتج مخفي في منيو المحل. ظهّر القسم أو اختار منتجات تانية.')}</p>
+        {detailed && names.length > 0 && (
+          <p className="mt-1 text-xs text-ink-2">{names.map((p) => `${p.name} • ${p.storeName}`).join('، ')}</p>
+        )}
+      </div>
+    </div>
   );
 }

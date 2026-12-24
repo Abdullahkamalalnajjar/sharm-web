@@ -1,6 +1,10 @@
 // Translations for the admin pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "مخفي: المنتجات مش ظاهرة": "Hidden: products not shown",
+  "البانر مش ظاهر للزبون: كل منتجاته مخفية": "Customers don't see this banner: all its products are hidden",
+  "{n} منتج مش ظاهر للزبون": "{n} products hidden from customers",
+  "المحل موقوف أو قسم المنتج مخفي في منيو المحل. ظهّر القسم أو اختار منتجات تانية.": "The store is suspended or the product's menu section is hidden. Show the section or pick other products.",
   "عنوان البانر": "Banner title",
   "بانرات الأقسام": "Category banners",
   "صورة وتحتها منتجات من المحلات، بتظهر في أول صفحة القسم عند الزبون. لحد {n} بانرات في كل قسم.": "A picture with products from the stores under it, shown at the top of the category page. Up to {n} banners per category.",
@@ -332,6 +336,10 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "مخفي: المنتجات مش ظاهرة": "Скрыт: товары не видны",
+  "البانر مش ظاهر للزبون: كل منتجاته مخفية": "Покупатели не видят баннер: все его товары скрыты",
+  "{n} منتج مش ظاهر للزبون": "{n} товаров скрыто от покупателей",
+  "المحل موقوف أو قسم المنتج مخفي في منيو المحل. ظهّر القسم أو اختار منتجات تانية.": "Магазин приостановлен или раздел меню скрыт. Покажите раздел или выберите другие товары.",
   "عنوان البانر": "Заголовок баннера",
   "بانرات الأقسام": "Баннеры разделов",
   "صورة وتحتها منتجات من المحلات، بتظهر في أول صفحة القسم عند الزبون. لحد {n} بانرات في كل قسم.": "Картинка с товарами магазинов под ней вверху страницы раздела. До {n} баннеров в разделе.",

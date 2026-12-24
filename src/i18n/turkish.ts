@@ -1,6 +1,10 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "مخفي: المنتجات مش ظاهرة": "Gizli: ürünler görünmüyor",
+  "البانر مش ظاهر للزبون: كل منتجاته مخفية": "Müşteriler bu bannerı görmüyor: tüm ürünleri gizli",
+  "{n} منتج مش ظاهر للزبون": "{n} ürün müşterilerden gizli",
+  "المحل موقوف أو قسم المنتج مخفي في منيو المحل. ظهّر القسم أو اختار منتجات تانية.": "Mağaza askıda veya ürünün menü bölümü gizli. Bölümü gösterin ya da başka ürünler seçin.",
   "عنوان البانر": "Banner başlığı",
   "بانرات الأقسام": "Kategori bannerları",
   "صورة وتحتها منتجات من المحلات، بتظهر في أول صفحة القسم عند الزبون. لحد {n} بانرات في كل قسم.": "Altında mağaza ürünleri olan bir görsel, kategori sayfasının üstünde. Kategori başına en fazla {n} banner.",

@@ -1,6 +1,10 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "مخفي: المنتجات مش ظاهرة": "Nascosto: prodotti non visibili",
+  "البانر مش ظاهر للزبون: كل منتجاته مخفية": "I clienti non vedono il banner: tutti i suoi prodotti sono nascosti",
+  "{n} منتج مش ظاهر للزبون": "{n} prodotti nascosti ai clienti",
+  "المحل موقوف أو قسم المنتج مخفي في منيو المحل. ظهّر القسم أو اختار منتجات تانية.": "Il negozio è sospeso o la sezione del menu è nascosta. Mostra la sezione o scegli altri prodotti.",
   "عنوان البانر": "Titolo del banner",
   "بانرات الأقسام": "Banner delle categorie",
   "صورة وتحتها منتجات من المحلات، بتظهر في أول صفحة القسم عند الزبون. لحد {n} بانرات في كل قسم.": "Un'immagine con i prodotti dei negozi sotto, in cima alla pagina della categoria. Fino a {n} banner per categoria.",
