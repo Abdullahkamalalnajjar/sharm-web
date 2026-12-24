@@ -11,6 +11,7 @@ import { localized } from '@/lib/localized';
 import { useBrowse } from '@/store/ui';
 import { ScreenshotGuard } from '@/components/ScreenshotGuard';
 
+import { CategoryBanners } from './CategoryBanners';
 import { AdBanners, AreaGrid, CategoryArc, DailyOffersRow, SubCategoryChips, HomeHeader, NearestPanel, OffersCarousel, OpenNowCarousel, SectionHead } from './HomeSections';
 import { SHOWCASE_GRID } from './Showcase';
 import { StoreCard } from './StoreBits';
@@ -70,6 +71,8 @@ export function HomePage() {
       <AdBanners />
       <CategoryArc categories={categories} />
       <SubCategoryChips categories={categories} />
+      {/* The picked category's banners (the admin's pictures with products under them). */}
+      {browsing && <CategoryBanners categoryId={categoryId} />}
 
       {browsing && <OffersCarousel offers={HOME_OFFERS} categories={categories} />}
       {browsing && <DailyOffersRow />}

@@ -4,7 +4,7 @@ import { profileApi, addressesApi, adminApi, customerWalletApi, cartApi, catalog
 import { SHARM_AREAS } from '@/lib/meta';
 import { useAuth } from '@/store/auth';
 import { useBrowse } from '@/store/ui';
-import type { Address, Cart, OfferProduct, OfferTile, OrderStatus, Report, StoreOrdersFilter, WithdrawalStatus } from '@/types';
+import type { Address, Cart, CategoryBanner, OfferProduct, OfferTile, OrderStatus, Report, StoreOrdersFilter, WithdrawalStatus } from '@/types';
 import { EMPTY_CART } from '@/types';
 import { t } from '@/lib/i18n';
 
@@ -414,6 +414,15 @@ export const useDailyOfferProducts = () =>
       const price = (p: OfferProduct) => p.product.finalPrice ?? p.product.price;
       return list.sort((a, b) => rank(a) - rank(b) || price(b) - price(a));
     },
+  });
+
+/** A store category's banners (the top of its page); empty when it has none or they failed to load. */
+export const useCategoryBanners = (categoryId: number | null) =>
+  useQuery({
+    queryKey: ['category-banners', categoryId],
+    queryFn: () => offersApi.categoryBanners(categoryId!).catch(() => [] as CategoryBanner[]),
+    enabled: categoryId !== null,
+    staleTime: 60_000,
   });
 
 export const useOffer = (id: number) => useQuery({ queryKey: keys.offer(id), queryFn: () => offersApi.byId(id), retry: false });

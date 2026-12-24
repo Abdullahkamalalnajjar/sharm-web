@@ -54,6 +54,7 @@ import type {
   OfferAdmin,
   OfferDetails,
   OfferProduct,
+  CategoryBanner,
   OfferSaveInput,
   OfferTile,
 } from '@/types';
@@ -583,6 +584,8 @@ export const offersApi = {
   byId: (id: number) => api.get<OfferDetails>(`/api/offers/${id}`),
   /** Every product on discount in any active store, biggest discount first (guests too). */
   discountedProducts: () => api.get<OfferProduct[]>('/api/offers/discounted-products'),
+  /** A store category's banners, each with its products, in the admin's order (guests too). */
+  categoryBanners: (categoryId: number) => api.get<CategoryBanner[]>(`/api/store-categories/${categoryId}/banners`),
 
   // Store owner (same permission as the store's menu)
   ofStore: (storeId: number) => api.get<OfferAdmin[]>(storeOffers(storeId)),

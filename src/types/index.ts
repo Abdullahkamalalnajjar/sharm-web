@@ -1021,6 +1021,15 @@ export interface OfferTile extends OfferTitles {
 }
 
 /** A product of an offer, with its store (the product is the same DTO as in the store menu). */
+/** A picture at the top of a store category with products the admin picked under it (not an offer). */
+export interface CategoryBanner {
+  id: number;
+  title: string;
+  titleEn: string | null;
+  imageUrl: string;
+  products: OfferProduct[];
+}
+
 export interface OfferProduct {
   product: Product;
   storeId: number;

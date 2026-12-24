@@ -111,7 +111,7 @@ function storeName(item: OfferProduct) {
 }
 
 /** A product card of the home strip; opens the product in its store's menu. */
-function DailyProductCard({ item }: { item: OfferProduct }) {
+export function DailyProductCard({ item }: { item: OfferProduct }) {
   const { product } = item;
   const hasOptions = product.optionGroups.length > 0;
   const { price, full } = productPrices(product);
