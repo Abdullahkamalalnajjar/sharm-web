@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router';
 
 import { storeOrdersApi } from '@/api';
 import { keys, useStoreOrder, useStoreOrders } from '@/api/queries';
-import { PageHeader, TabHeader } from '@/components/layout/AppShell';
+import { AdminTitle, PageHeader } from '@/components/layout/AppShell';
 import { Button, EmptyView, ErrorView, IconWell, Loading, Price, Segmented, SoftCard, StatusChip } from '@/components/ui';
 import { formatOrderDate, formatPrice } from '@/lib/format';
 import { localized } from '@/lib/localized';
@@ -58,14 +58,17 @@ export function StoreOrdersPage() {
   const basePath = isCashier ? '/cashier' : '/owner';
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-8">
-      <TabHeader title={cashierStore ? `طلبات ${cashierStore.storeName}` : 'الطلبات'} />
+    <div className="pb-8">
+      <AdminTitle title={cashierStore ? `طلبات ${cashierStore.storeName}` : 'الطلبات'} />
+      <div className="px-4">
+      <div className="lg:max-w-xl">
       <Segmented
         value={filter}
         onChange={setFilter}
         options={FILTERS.map((f) => ({ value: f.value, label: f.value === 'New' && newCount > 0 ? `${f.label} (${newCount})` : f.label }))}
       />
-      <div className="mt-4 flex flex-col gap-2.5">
+      </div>
+      <div className="mt-4 grid gap-2.5 lg:grid-cols-2 2xl:grid-cols-3 [&>:not(button)]:col-span-full">
         {orders.isLoading ? (
           <Loading />
         ) : orders.isError ? (
@@ -99,6 +102,7 @@ export function StoreOrdersPage() {
             );
           })
         )}
+      </div>
       </div>
     </div>
   );

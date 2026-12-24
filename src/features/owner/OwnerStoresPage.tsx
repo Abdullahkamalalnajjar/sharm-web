@@ -1,11 +1,13 @@
 import { BellRing, BookOpen, IdCard, CalendarDays, ChevronLeft, CircleCheck, Clock, Gift, Pencil, Percent, Receipt, Store, Wallet, type LucideIcon } from 'lucide-react';
+import clsx from 'clsx';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 
 import { storesApi } from '@/api';
 import { keys, useMyStores, useStoreOrders } from '@/api/queries';
-import { EmptyView, ErrorView, IconWell, Loading, Price, SectionHeader, SoftCard, StatusChip, Switch } from '@/components/ui';
+import { EmptyView, ErrorView, IconWell, Loading, SectionHeader, SoftCard, StatusChip, Switch } from '@/components/ui';
+import { Roll, useEntered } from '@/components/ui/Roll';
 import { StoreAvatar } from '@/features/customer/StoreBits';
 import { t } from '@/lib/i18n';
 import { localized } from '@/lib/localized';
@@ -23,11 +25,19 @@ export function OwnerStoresPage() {
   const newCount = useStoreOrders('New').data?.length ?? 0;
 
   return (
-    <div className="mx-auto max-w-3xl pb-28">
-      <Header stores={stores.data ?? []} />
-      <div className="px-4">
-        {newCount > 0 && <NewOrdersAlert count={newCount} />}
+    <div className="intro flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-28 md:px-6 md:pt-6 md:pb-8">
+      <div>
+        {/* The site has no profile name, so a plain greeting. */}
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">أهلاً 👋</h1>
+        <p className="mt-0.5 text-[13px] font-medium text-ink-3">لوحة المحل</p>
+      </div>
+      <div className="grid items-stretch gap-4 lg:grid-cols-3">
+        <Hero stores={stores.data ?? []} />
         <TodayCard />
+      </div>
+      {newCount > 0 && <NewOrdersAlert count={newCount} />}
+      <TotalsRow />
+      <section>
         <SectionHeader title="محلاتي" pill={stores.data?.length ? String(stores.data.length) : undefined} />
         {stores.isLoading ? (
           <Loading />
@@ -36,45 +46,92 @@ export function OwnerStoresPage() {
         ) : stores.data!.length === 0 ? (
           <EmptyView icon={Store} message={'لسه مفيش محل على حسابك.\nالإدارة هي اللي بتضيف المحلات، كلّمهم.'} />
         ) : (
-          <div className="grid gap-3.5 md:grid-cols-2">
+          <div className="grid gap-3.5 md:grid-cols-2 2xl:grid-cols-3">
             {stores.data!.map((s) => (
               <OwnerStoreCard key={s.id} store={s} />
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
 
-/** Brand header like the driver's: greeting, and the orders waiting now in big numbers. */
-function Header({ stores }: { stores: StoreModel[] }) {
+/** The wine card: the orders waiting now in big numbers, and a ring of how many stores are open. */
+function Hero({ stores }: { stores: StoreModel[] }) {
   const navigate = useNavigate();
+  const entered = useEntered();
   const newCount = useStoreOrders('New').data?.length ?? 0;
   const activeCount = useStoreOrders('Active').data?.length ?? 0;
   const openCount = stores.filter((s) => s.isOpen).length;
+  const share = stores.length > 0 ? openCount / stores.length : 0;
+  // The ring: a circle of radius 52, drawn from the top.
+  const around = 2 * Math.PI * 52;
 
   return (
-    <div className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-brand-light via-brand to-brand-dark px-5 pt-[max(env(safe-area-inset-top),12px)] pb-6 md:mx-4 md:mt-4 md:rounded-card md:px-8 md:pt-7">
-      <span className="absolute -end-10 -top-8 size-48 rounded-full bg-white/10" />
-      <div className="relative">
-        {/* The site has no profile name, so a plain greeting. */}
-        <h1 className="text-xl font-extrabold text-white">أهلاً 👋</h1>
-        <p className="text-[13px] text-white/85">{stores.length === 0 ? 'لوحة المحل' : `لوحة المحل • ${openCount} من ${stores.length} مفتوح`}</p>
+    <section className="hero-wine flex flex-col gap-5 rounded-[30px] p-5 sm:flex-row sm:items-center md:p-7 lg:col-span-2">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+        <span className="hero-tile inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
+          <span className="size-1.5 rounded-full bg-highlight" />
+          الطلبات دلوقتي
+        </span>
+        <h2 className="text-[26px] font-extrabold leading-[1.2] tracking-tight md:text-[34px]">
+          {newCount === 0 ? 'مفيش طلبات جديدة دلوقتي' : newCount === 1 ? 'عندك طلب جديد' : `عندك ${newCount} طلبات جديدة`}
+        </h2>
+        <div className="flex w-full flex-wrap gap-y-3">
+          <HeaderStat value={newCount} label="طلبات جديدة" icon={BellRing} onClick={() => navigate('/owner/orders')} />
+          <HeaderStat value={activeCount} label="بتتجهز" icon={Clock} onClick={() => navigate('/owner/orders')} />
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/owner/orders')}
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#2a0e12] transition-colors hover:bg-white/90"
+        >
+          <Receipt className="size-4" />
+          كل الطلبات
+        </button>
       </div>
-      <div className="relative mt-4 grid grid-cols-2 gap-2.5">
-        <HeaderStat value={newCount} label="طلبات جديدة" onClick={() => navigate('/owner/orders')} />
-        <HeaderStat value={activeCount} label="بتتجهز" onClick={() => navigate('/owner/orders')} />
-      </div>
-    </div>
+
+      {stores.length > 0 && (
+        <div className="relative mx-auto grid size-[168px] shrink-0 place-items-center rounded-full sm:mx-4">
+          <svg viewBox="0 0 120 120" className="absolute inset-0 size-full -rotate-90">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="9" />
+            <circle
+              cx="60"
+              cy="60"
+              r="52"
+              fill="none"
+              stroke="#fff"
+              strokeWidth="9"
+              strokeLinecap="round"
+              className="ring-draw"
+              strokeDasharray={`${entered ? around * share : 0} ${around}`}
+            />
+          </svg>
+          <span className="text-center">
+            <span dir="ltr" className="block">
+              <Roll value={`${openCount}/${stores.length}`} className="block text-[34px] font-extrabold leading-none tabular-nums" />
+            </span>
+            <span className="mt-1 block text-[11px] font-semibold text-white/75">محل مفتوح</span>
+          </span>
+        </div>
+      )}
+    </section>
   );
 }
 
-function HeaderStat({ value, label, onClick }: { value: number; label: string; onClick: () => void }) {
+function HeaderStat({ value, label, icon: Icon, onClick }: { value: number; label: string; icon: LucideIcon; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-center gap-2.5 rounded-[18px] bg-black/20 px-3.5 py-2.5 text-start transition-colors hover:bg-black/30">
-      <span className="text-[26px] font-extrabold leading-none text-highlight">{value}</span>
-      <span className="font-semibold text-white">{label}</span>
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-w-[104px] flex-col items-start gap-1.5 border-s-2 border-white/30 py-1 pe-6 ps-4 text-start transition-colors hover:border-white"
+    >
+      <Roll value={String(value)} className="text-[28px] font-extrabold leading-none tabular-nums" />
+      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white/75">
+        <Icon className="size-3.5" />
+        {label}
+      </span>
     </button>
   );
 }
@@ -86,7 +143,7 @@ function NewOrdersAlert({ count }: { count: number }) {
     <button
       type="button"
       onClick={() => navigate('/owner/orders')}
-      className="mt-4 flex w-full items-center gap-3 rounded-card border p-3.5 text-start"
+      className="flex w-full items-center gap-3 rounded-card border p-3.5 text-start"
       style={{
         background: 'color-mix(in srgb, var(--color-warning) 16%, transparent)',
         borderColor: 'color-mix(in srgb, var(--color-warning) 60%, transparent)',
@@ -105,38 +162,56 @@ function NewOrdersAlert({ count }: { count: number }) {
 /** 12500 → "12.5k", so four tiles fit across. */
 const short = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : v.toFixed(v % 1 === 0 ? 0 : 1));
 
-/** Today's money in big numbers, then the totals as tiles. */
+/** Today's money in big numbers, beside the wine card. */
 function TodayCard() {
   const summary = useStoreSalesSummary().data;
   if (!summary) return null;
 
   return (
-    <div className="mt-4">
-      <SoftCard className="p-4">
-        <div className="flex items-center gap-2.5">
-          <IconWell icon={CalendarDays} size={40} />
-          <span className="flex-1 font-extrabold text-ink">صافي النهارده</span>
-          <StatusChip label={`${summary.todayOrders} طلب`} color="var(--color-brand)" />
-        </div>
-        <Price value={summary.todayNet} className="mt-2.5 block text-[30px]" />
-        <p className="text-[12.5px] text-ink-2">مبيعات النهارده {formatPrice(summary.todaySales)}</p>
-      </SoftCard>
-      <div className="mt-3 grid grid-cols-4 gap-2">
-        <StatTile icon={CircleCheck} color="var(--color-success)" label="اتسلّمت" value={String(summary.deliveredOrders)} />
-        <StatTile icon={Receipt} color="var(--color-series-3)" label="المبيعات" value={short(summary.sales)} />
-        <StatTile icon={Percent} color="var(--color-warning)" label="العمولة" value={short(summary.commission)} />
-        <StatTile icon={Wallet} color="var(--color-brand)" label="الصافي" value={short(summary.net)} />
+    <SoftCard className="flex flex-col rounded-[30px] p-5">
+      <div className="flex items-center gap-2.5">
+        <IconWell icon={CalendarDays} size={40} />
+        <span className="flex-1 font-extrabold text-ink">صافي النهارده</span>
+        <StatusChip label={`${summary.todayOrders} طلب`} color="var(--color-brand)" />
       </div>
+      <p className="mt-5 truncate text-[34px] font-extrabold leading-none text-ink tabular-nums">
+        <Roll value={formatPrice(summary.todayNet)} />
+      </p>
+      <p className="mt-2 text-[13px] font-medium text-ink-2">مبيعات النهارده {formatPrice(summary.todaySales)}</p>
+    </SoftCard>
+  );
+}
+
+/** The totals since the start, as four tiles. */
+function TotalsRow() {
+  const summary = useStoreSalesSummary().data;
+  if (!summary) return null;
+  return (
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <StatTile icon={CircleCheck} color="var(--color-success)" label="اتسلّمت" value={String(summary.deliveredOrders)} />
+      <StatTile icon={Receipt} color="var(--color-series-3)" label="المبيعات" value={short(summary.sales)} />
+      <StatTile icon={Percent} color="var(--color-warning)" label="العمولة" value={short(summary.commission)} />
+      <StatTile icon={Wallet} color="var(--color-brand)" label="الصافي" value={short(summary.net)} wine />
     </div>
   );
 }
 
-function StatTile({ icon: Icon, color, label, value }: { icon: LucideIcon; color: string; label: string; value: string }) {
+function StatTile({ icon: Icon, color, label, value, wine }: { icon: LucideIcon; color: string; label: string; value: string; wine?: boolean }) {
   return (
-    <SoftCard className="flex flex-col items-center px-2 py-3">
-      <Icon className="size-5" style={{ color }} />
-      <span className="mt-1.5 max-w-full truncate text-[17px] font-extrabold text-ink">{value}</span>
-      <span className="max-w-full truncate text-[11.5px] text-ink-3">{label}</span>
+    <SoftCard className={clsx('rounded-[28px] p-4 md:p-5', wine && 'hero-wine')}>
+      <span
+        className={clsx('grid size-10 place-items-center rounded-full', wine && 'hero-tile')}
+        style={wine ? undefined : { background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+      >
+        <Icon className="size-[18px]" />
+      </span>
+      <p className={clsx('mt-5 truncate text-[30px] font-extrabold leading-none tabular-nums', !wine && 'text-ink')}>
+        {/* Left to right as one piece, or "78k" reads "k78" in Arabic. */}
+        <span dir="ltr" className="inline-block">
+          <Roll value={value} />
+        </span>
+      </p>
+      <p className={clsx('mt-2 truncate text-[13px] font-bold', wine ? 'text-white/80' : 'text-ink-2')}>{label}</p>
     </SoftCard>
   );
 }

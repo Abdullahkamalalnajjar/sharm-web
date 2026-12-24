@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router';
 import { driversApi } from '@/api';
 import { keys, useDriverOffers, useDriverOrders, useDriverProfile, useMyDriverWallet, useRefreshDriver } from '@/api/queries';
 import { Button, EmptyView, ErrorView, IconWell, Loading, Price, SoftCard, StatusChip, Switch } from '@/components/ui';
+import { Roll } from '@/components/ui/Roll';
 import { OrderStatusBadge, ScheduledChip } from '@/features/orders/OrderWidgets';
 import { formatOrderDate, formatPrice } from '@/lib/format';
 import { orderStatus, vehicleLabel } from '@/lib/meta';
@@ -34,52 +35,56 @@ export function DriverHomePage() {
   const p = profile.data;
 
   return (
-    <div className="pb-8">
-      <div className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-brand-light via-brand to-brand-dark px-5 pt-[max(env(safe-area-inset-top),12px)] pb-6 md:mx-4 md:mt-4 md:rounded-card md:px-8 md:pt-7">
-        <span className="absolute -end-10 -top-8 size-48 rounded-full bg-white/10" />
-        <div className="relative flex items-center gap-3">
-          <div className="flex-1">
-            <h1 className="text-xl font-extrabold text-white">{p ? `أهلاً يا ${p.fullName} 👋` : 'أهلاً 👋'}</h1>
-            <p className="text-[13px] text-white/85">
-              تطبيق المندوب{p && vehicleLabel(p.vehicleType) ? ` • ${vehicleLabel(p.vehicleType)}` : ''}
-            </p>
-          </div>
-          <button
-            type="button"
-            title="حسابي"
-            onClick={() => navigate('/driver/wallet')}
-            className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
-          >
-            <Wallet className="size-5" />
-          </button>
-          <button
-            type="button"
-            title="تسجيل الخروج"
-            onClick={() => {
-              logout();
-              navigate('/');
-            }}
-            className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 md:hidden"
-          >
-            <LogOut className="size-5" />
-          </button>
+    <div className="intro flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-8 md:px-6 md:pt-6">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{p ? `أهلاً يا ${p.fullName} 👋` : 'أهلاً 👋'}</h1>
+          <p className="mt-0.5 text-[13px] font-medium text-ink-3">
+            تطبيق المندوب{p && vehicleLabel(p.vehicleType) ? ` • ${vehicleLabel(p.vehicleType)}` : ''}
+          </p>
         </div>
-        {p && (
-          <>
-            <div className="relative mt-4 grid grid-cols-2 gap-2.5">
-              <HeaderStat value={p.activeOrders} label="معايا دلوقتي" />
-              <HeaderStat value={p.deliveredOrders} label="وصّلتهم" />
-            </div>
-            <div className="relative mt-3">
-              <AvailabilityRow driver={p} />
-            </div>
-          </>
-        )}
+        <button type="button" title="حسابي" onClick={() => navigate('/driver/wallet')} className="hdr-btn size-11">
+          <Wallet className="size-5" />
+        </button>
+        <button
+          type="button"
+          title="تسجيل الخروج"
+          onClick={() => {
+            logout();
+            navigate('/');
+          }}
+          className="hdr-btn size-11 md:hidden"
+        >
+          <LogOut className="size-5" />
+        </button>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4">
+      <div className="grid items-stretch gap-4 lg:grid-cols-3">
+        <section className="hero-wine flex flex-col items-start gap-4 rounded-[30px] p-5 md:p-7 lg:col-span-2">
+          <span className="hero-tile inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
+            <span className="size-1.5 rounded-full bg-highlight" />
+            أوردراتي
+          </span>
+          <h2 className="text-[26px] font-extrabold leading-[1.2] tracking-tight md:text-[34px]">
+            {!p ? 'أوردراتي' : p.activeOrders === 0 ? 'مفيش أوردرات معاك دلوقتي' : p.activeOrders === 1 ? 'معاك أوردر واحد دلوقتي' : `معاك ${p.activeOrders} أوردرات دلوقتي`}
+          </h2>
+          {p && (
+            <>
+              <div className="flex w-full flex-wrap gap-y-3">
+                <HeaderStat value={p.activeOrders} label="معايا دلوقتي" icon={Bike} />
+                <HeaderStat value={p.deliveredOrders} label="وصّلتهم" icon={Check} />
+              </div>
+              <div className="w-full max-w-xl">
+                <AvailabilityRow driver={p} />
+              </div>
+            </>
+          )}
+        </section>
         <TipsCard />
-        <div className="mt-4 grid grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1">
+      </div>
+
+      <div>
+        <div className="grid grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1 lg:max-w-md">
           {TABS.map((t) => (
             <button
               key={t.value}
@@ -113,7 +118,7 @@ function AvailabilityRow({ driver: p }: { driver: Driver }) {
       ? [Hourglass, 'حسابك تحت المراجعة من الإدارة.']
       : [PauseCircle, 'حسابك متوقف، مش هتاخد أوردرات جديدة.'];
     return (
-      <p className="flex items-center gap-2 rounded-[14px] bg-black/25 px-3 py-2 text-[13px] text-white">
+      <p className="hero-tile flex items-center gap-2 rounded-[14px] px-3 py-2 text-[13px] text-white">
         <Icon className="size-[18px]" />
         {text}
       </p>
@@ -130,7 +135,7 @@ function AvailabilityRow({ driver: p }: { driver: Driver }) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-[18px] bg-black/20 px-3.5 py-2.5">
+    <div className="hero-tile flex items-center gap-3 rounded-[18px] px-3.5 py-2.5">
       <span className="min-w-0 flex-1">
         <span className="block font-bold text-white">{p.isAvailable ? 'متاح لأوردرات جديدة' : 'مش متاح'}</span>
         <span className="block text-xs text-white/80">{p.isAvailable ? 'هتوصلك الأوردرات المتاحة' : 'مش هتوصلك أوردرات جديدة'}</span>
@@ -162,7 +167,7 @@ function OffersList({ driver: p, onTaken }: { driver: Driver | undefined; onTake
   if (!offers.data?.length) return <EmptyView icon={Inbox} message={'مفيش أوردرات متاحة دلوقتي.\nهيوصلك إشعار أول ما يبقى في أوردر.'} />;
 
   return (
-    <div className="mt-4 grid gap-3 md:grid-cols-2">
+    <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
       {offers.data.map((o) => (
         <OfferCard key={o.orderId} offer={o} onTaken={onTaken} />
       ))}
@@ -246,7 +251,7 @@ function OrdersList({ history, onOpen }: { history: boolean; onOpen: (orderId: n
     );
   }
   return (
-    <div className="mt-4 grid gap-3 md:grid-cols-2">
+    <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
       {orders.data!.map((o) => (
         <DeliveryCard key={o.id} order={o} onClick={() => onOpen(o.id)} />
       ))}
@@ -254,11 +259,14 @@ function OrdersList({ history, onOpen }: { history: boolean; onOpen: (orderId: n
   );
 }
 
-function HeaderStat({ value, label }: { value: number; label: string }) {
+function HeaderStat({ value, label, icon: Icon }: { value: number; label: string; icon: LucideIcon }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-[18px] bg-black/20 px-3.5 py-2.5">
-      <span className="text-[26px] font-extrabold text-highlight leading-none">{value}</span>
-      <span className="font-semibold text-white">{label}</span>
+    <div className="flex min-w-[104px] flex-col items-start gap-1.5 border-s-2 border-white/30 py-1 pe-6 ps-4">
+      <Roll value={String(value)} className="text-[28px] font-extrabold leading-none tabular-nums" />
+      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white/75">
+        <Icon className="size-3.5" />
+        {label}
+      </span>
     </div>
   );
 }
@@ -315,18 +323,18 @@ function TipsCard() {
   const w = useMyDriverWallet().data;
   if (!w) return null;
   return (
-    <SoftCard className="mt-4 flex items-center gap-3 p-4">
-      <IconWell icon={HeartHandshake} size={46} color="var(--color-success)" />
-      <div className="min-w-0 flex-1">
-        <p className="font-extrabold text-ink">بقشيش الزباين</p>
-        <p className="text-xs text-ink-3">
-          {(w.tippedOrders ?? 0) === 0 ? 'لسه مفيش بقشيش. كله ليك من غير خصم' : `من ${w.tippedOrders} أوردر • كله ليك من غير خصم`}
-        </p>
+    <SoftCard className="flex flex-col rounded-[30px] p-5">
+      <div className="flex items-center gap-2.5">
+        <IconWell icon={HeartHandshake} size={40} color="var(--color-success)" />
+        <span className="min-w-0 flex-1 font-extrabold text-ink">بقشيش الزباين</span>
       </div>
-      <div className="text-end">
-        <p className="text-lg font-black text-success">{formatPrice(w.totalTips ?? 0)}</p>
-        <p className="text-xs text-ink-2">النهارده {formatPrice(w.todayTips ?? 0)}</p>
-      </div>
+      <p className="mt-5 truncate text-[34px] font-extrabold leading-none text-success tabular-nums">
+        <Roll value={formatPrice(w.totalTips ?? 0)} />
+      </p>
+      <p className="mt-2 text-[13px] font-medium text-ink-2">النهارده {formatPrice(w.todayTips ?? 0)}</p>
+      <p className="mt-1 text-xs text-ink-3">
+        {(w.tippedOrders ?? 0) === 0 ? 'لسه مفيش بقشيش. كله ليك من غير خصم' : `من ${w.tippedOrders} أوردر • كله ليك من غير خصم`}
+      </p>
     </SoftCard>
   );
 }

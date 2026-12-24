@@ -97,19 +97,29 @@ export function useAdminBadges(): Record<NonNullable<AdminLink['badge']>, number
 }
 
 /** The links, group after group. `open` shows the names and counts all the time; without it they show when the rail is hovered or focused. */
-function AdminNav({ open }: { open?: boolean }) {
-  const badges = useAdminBadges();
+type DockGroup = { title: string; links: AdminLink[] };
+type DockBadges = Partial<Record<NonNullable<AdminLink['badge']>, number>>;
+
+/** What a dock shows: the admin's grouped pages, or a staff role's few tabs as one untitled group. */
+interface DockProps {
+  groups: DockGroup[];
+  badges: DockBadges;
+  /** Where the brand mark leads. */
+  home: string;
+}
+
+function DockNav({ open, groups, badges }: { open?: boolean; groups: DockGroup[]; badges: DockBadges }) {
   return (
     <nav aria-label={t('لوحة التحكم')} className="flex flex-col">
-      {ADMIN_GROUPS.map((group, index) => (
+      {groups.map((group, index) => (
         <div key={group.title} className={clsx('flex flex-col gap-1', index > 0 && !open && 'mt-2 border-t border-line pt-2')}>
-          {open && (
+          {open && group.title && (
             <p className={clsx('truncate px-3 pb-0.5 text-[11px] font-bold tracking-wider text-ink-3 ltr:uppercase', index > 0 ? 'pt-2' : 'pt-1')}>
               {tIn('nav', group.title)}
             </p>
           )}
           {group.links.map((link) => {
-            const count = link.badge ? badges[link.badge] : 0;
+            const count = (link.badge && badges[link.badge]) || 0;
             const label = tIn('nav', link.label);
             return (
               <NavLink
@@ -165,13 +175,37 @@ function AdminNav({ open }: { open?: boolean }) {
 
 const PIN_KEY = 'sharm-admin-sidebar';
 
-/** The admin's navigation on wide screens: a dock beside the page that folds to a rail of icons. */
+/** The admin's navigation on wide screens. */
 export function AdminSidebar() {
+  return <Dock groups={ADMIN_GROUPS} badges={useAdminBadges()} home="/admin" />;
+}
+
+/** The same dock for the store owner, the cashier and the driver, holding their few tabs. */
+export function StaffSidebar({ links }: { links: AdminLink[] }) {
+  return <Dock groups={[{ title: '', links }]} badges={{}} home={links[0].to} />;
+}
+
+/** The admin's navigation on phones and tablets. */
+export function AdminMenuButton() {
+  return <DockMenu groups={ADMIN_GROUPS} badges={useAdminBadges()} home="/admin" />;
+}
+
+export function StaffMenuButton({ links }: { links: AdminLink[] }) {
+  return <DockMenu groups={[{ title: '', links }]} badges={{}} home={links[0].to} />;
+}
+
+/** A dock beside the page that folds to a rail of icons. */
+function Dock({ groups, badges, home }: DockProps) {
   const [pinned, setPinned] = useState(() => localStorage.getItem(PIN_KEY) !== 'rail');
+  // Just folded by the button: the pointer is still on the dock, so hovering must not open it again until it leaves.
+  const [held, setHeld] = useState(false);
   const toggle = () => {
     localStorage.setItem(PIN_KEY, pinned ? 'rail' : 'open');
+    setHeld(pinned);
     setPinned(!pinned);
   };
+  // The names show when the dock is pinned open, or (folded) while it is hovered.
+  const peek = !pinned && !held;
   return (
     // The aside keeps the dock's place in the page. Folded, the dock still widens over the page on hover or keyboard focus.
     <aside
@@ -181,13 +215,15 @@ export function AdminSidebar() {
       )}
     >
       <div
+        onMouseLeave={() => setHeld(false)}
         className={clsx(
-          'group absolute inset-y-0 start-0 transition-[width] duration-200 ease-out',
-          pinned ? 'w-64' : 'w-[68px] hover:w-64 focus-within:w-64',
+          'absolute inset-y-0 start-0 transition-[width] duration-200 ease-out',
+          peek && 'group',
+          pinned ? 'w-64' : peek ? 'w-[68px] hover:w-64 focus-within:w-64' : 'w-[68px]',
         )}
       >
         <div className="sidebar-glass no-scrollbar absolute inset-0 overflow-x-hidden overflow-y-auto rounded-[34px] px-3 py-3">
-          <NavLink to="/admin" className="mb-3 flex h-11 items-center gap-3" aria-label={SITE.name}>
+          <NavLink to={home} end className="mb-3 flex h-11 items-center gap-3" aria-label={SITE.name}>
             <BrandMark size={44} red className="rounded-full!" />
             <span
               className={clsx(
@@ -198,7 +234,7 @@ export function AdminSidebar() {
               {SITE.name}
             </span>
           </NavLink>
-          <AdminNav open={pinned} />
+          <DockNav open={pinned} groups={groups} badges={badges} />
         </div>
         <button
           type="button"
@@ -218,8 +254,8 @@ export function AdminSidebar() {
   );
 }
 
-/** The admin's navigation on phones and tablets: a menu button that slides the same sidebar in over the page. */
-export function AdminMenuButton() {
+/** A menu button that slides the same dock in over the page (phones and tablets). */
+function DockMenu({ groups, badges }: DockProps) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -265,7 +301,7 @@ export function AdminMenuButton() {
                 <X className="size-5" />
               </button>
             </div>
-            <AdminNav open />
+            <DockNav open groups={groups} badges={badges} />
           </div>
         </div>,
         document.body,
