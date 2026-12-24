@@ -7,8 +7,9 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { ordersApi } from '@/api';
 import { errorMessage } from '@/api/client';
 import { keys, useAddresses, useAvailableCoupons, useCart, useDeliveryQuote, useMyWallet, useScheduleSlots, useScheduledCart } from '@/api/queries';
-import { PageHeader } from '@/components/layout/AppShell';
+import { AdminTitle } from '@/components/layout/AppShell';
 import { Button, Chip, EmptyView, ErrorView, IconWell, Loading, Sheet, SoftCard, Switch, TextArea, TextField } from '@/components/ui';
+import { Roll } from '@/components/ui/Roll';
 import { AddressFormSheet } from '@/features/addresses/AddressForm';
 import { addressIcon } from '@/features/customer/DeliveryPicker';
 import { addressDetails, dateLocale, formatPercent, formatPrice, isAddressComplete } from '@/lib/format';
@@ -123,8 +124,8 @@ export function CheckoutPage() {
   );
 
   const summary = (
-    <SoftCard className="overflow-hidden">
-      <h2 className="border-b border-line px-5 py-3.5 text-[16px] font-extrabold text-ink">{t('ملخص الطلب')}</h2>
+    <SoftCard className="hero-wine overflow-hidden rounded-[30px]">
+      <h2 className="border-b border-line px-5 py-4 text-[17px] font-extrabold text-ink">{t('ملخص الطلب')}</h2>
       <div className="px-5 py-4">
         {cart.stores.map((s) => (
           <div key={s.storeId} className="flex items-center gap-2 py-1">
@@ -178,21 +179,24 @@ export function CheckoutPage() {
         <div className="mt-2 flex items-center border-t border-dashed border-line pt-3">
           <span className="font-extrabold text-ink">{t('المطلوب')}</span>
           <span className="flex-1" />
-          <span className="text-xl font-extrabold text-accent">{formatPrice(toPay)}</span>
+          <span className="text-[26px] font-extrabold leading-none text-ink tabular-nums">
+            <Roll value={formatPrice(toPay)} />
+          </span>
         </div>
         <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-2">
           <Banknote className="size-4" />
           {t('الدفع')}: {t('كاش عند الاستلام')}
         </p>
-        <div className="mt-4 hidden lg:block">{placeButton}</div>
+        {/* On the wine card the button is white, like the heroes'. */}
+        <div className="mt-4 hidden lg:block [&>button]:bg-white! [&>button]:text-[#2a0e12]! [&>button]:shadow-none! [&>button:hover]:bg-white/90!">{placeButton}</div>
       </div>
     </SoftCard>
   );
 
   return (
-    <div className="mx-auto max-w-5xl pb-28 lg:pb-10">
-      <PageHeader title={t('تأكيد الطلب')} />
-      <div className="grid gap-5 px-4 lg:grid-cols-[1fr_380px] lg:items-start">
+    <div className="pb-28 lg:pb-10">
+      <AdminTitle back title={t('تأكيد الطلب')} />
+      <div className="grid gap-5 px-4 lg:grid-cols-[1fr_400px] lg:items-start">
         <div className="flex flex-col gap-4">
           <Step n={1} title={t('التوصيل لـ')} action={list.length > 0 ? { label: t('إضافة عنوان'), onClick: () => setFormOpen(true) } : undefined}>
             {addresses.isLoading ? (
@@ -332,7 +336,7 @@ export function CheckoutPage() {
           </Step>
         </div>
 
-        <div className="lg:sticky lg:top-24">{summary}</div>
+        <div className="lg:sticky lg:top-4">{summary}</div>
       </div>
 
       {/* Phones and tablets: the button stays at the bottom. */}
@@ -359,7 +363,7 @@ export function CheckoutPage() {
 /** A numbered part of the checkout. */
 function Step({ n, title, hint, action, children }: { n: number; title: string; hint?: string; action?: { label: string; onClick: () => void }; children: React.ReactNode }) {
   return (
-    <SoftCard className="p-4 md:p-5">
+    <SoftCard className="rounded-[28px] p-4 md:p-5">
       <div className="mb-3 flex items-center gap-2.5">
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-[13px] font-extrabold text-white tabular-nums">{n}</span>
         <span className="min-w-0 flex-1">

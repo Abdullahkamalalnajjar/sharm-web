@@ -199,8 +199,21 @@
   backdrop-filter: blur(26px) saturate(1.5);
 }
 
-/* The wine hero card: the one loud surface on a page. Its text is white in both palettes. */
+/* The wine hero card: the one loud surface on a page. Its text is white in both palettes, so the ink,
+   hairline and status colors are set again inside it and ordinary content (rows, pills, prices) reads on wine. */
 @utility hero-wine {
+  --color-ink: #fff;
+  --color-ink-2: rgb(255 255 255 / 0.84);
+  --color-ink-3: rgb(255 255 255 / 0.64);
+  --color-line: rgb(255 255 255 / 0.2);
+  --color-surface: rgb(255 255 255 / 0.1);
+  --color-surface-alt: rgb(255 255 255 / 0.14);
+  --color-surface-high: rgb(255 255 255 / 0.24);
+  --color-accent: #ffdf94;
+  --color-brand-ink: #ffd9df;
+  --color-success: #7ee2a8;
+  --color-warning: #ffd27a;
+  --color-danger: #ffb3b5;
   color: #fff;
   background:
     radial-gradient(80% 120% at 100% 0%, rgb(255 190 170 / 0.28) 0%, transparent 60%),

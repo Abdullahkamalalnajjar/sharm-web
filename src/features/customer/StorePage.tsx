@@ -44,7 +44,7 @@ export function StorePage() {
 
   return (
     <div className="pb-24">
-      <div className="mx-auto max-w-5xl px-4">
+      <div className="px-4 md:px-6">
         {store.isLoading ? (
           <Loading />
         ) : store.isError || !store.data ? (
@@ -159,34 +159,46 @@ function TopBar({ store }: { store: Store }) {
   const navigate = useNavigate();
   const meta = categoryOf(store);
   const name = localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt);
+  const hours = formatStoreHours(store.opensAt, store.closesAt, store.secondOpensAt, store.secondClosesAt);
   return (
     <div className="pt-3 md:pt-5">
-      <div className="relative h-36 overflow-hidden rounded-[22px] border border-line sm:h-48 md:h-56">
-        <Cover category={store} logoUrl={store.coverUrl} iconSize={44} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/25" />
+      {/* The hero: the cover under a dark veil, with the logo, the name and the store's facts written on it. */}
+      <div className="hero-wine relative flex min-h-[230px] flex-col justify-end overflow-hidden rounded-[30px] bg-black! bg-none! p-4 md:min-h-[300px] md:p-7">
+        <div className="absolute inset-0">
+          <Cover category={store} logoUrl={store.coverUrl} iconSize={44} />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/30" />
         <button
           type="button"
           aria-label={t('رجوع')}
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-          className="absolute top-3 start-3 grid size-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+          className="absolute top-3 start-3 grid size-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/60 md:top-5 md:start-5"
         >
           <svg viewBox="0 0 24 24" className="size-6 rtl:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
-      </div>
-      <div className="flex items-end gap-3 px-2 sm:px-4">
-        <span className="-mt-9 shrink-0 overflow-hidden rounded-[22px] bg-surface p-1 shadow-card ring-1 ring-line sm:-mt-11">
-          <span className="block overflow-hidden rounded-[18px]">
-            <StoreAvatar category={store} logoUrl={store.logoUrl} size={72} />
+        <div className="relative flex items-center gap-3 md:gap-4">
+          <span className="shrink-0 overflow-hidden rounded-[22px] bg-white/15 p-1 ring-1 ring-white/30 backdrop-blur-sm">
+            <span className="block overflow-hidden rounded-[18px]">
+              <StoreAvatar category={store} logoUrl={store.logoUrl} size={72} />
+            </span>
           </span>
-        </span>
-        <div className="min-w-0 flex-1 pb-0.5 pt-2">
-          <h1 className="truncate text-xl font-black tracking-tight text-ink md:text-2xl">{name}</h1>
-          <p className="flex items-center gap-1.5 truncate text-[13px] text-ink-3">
-            <meta.Icon className="size-3.5 shrink-0" style={{ color: meta.color }} />
-            {meta.label}
-          </p>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[26px] font-extrabold leading-tight tracking-tight md:text-[36px]">{name}</h1>
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] font-medium text-white/80">
+              <meta.Icon className="size-3.5 shrink-0" />
+              {meta.label}
+            </p>
+          </div>
+        </div>
+        <div className="relative mt-3.5 flex flex-wrap items-center gap-2">
+          <StoreStatusChip store={store} onDark className="py-1" />
+          {hours && <InfoPill icon={Clock}>{hours}</InfoPill>}
+          {store.minOrderAmount > 0 && <InfoPill icon={ShoppingBag}>{t('أقل طلب {p}', { p: formatPrice(store.minOrderAmount) })}</InfoPill>}
+          <InfoPill icon={Star} iconClassName="text-warning fill-warning" to={`/store/${store.id}/ratings`}>
+            {store.ratingsCount > 0 ? `${store.ratingAverage.toFixed(1)} (${store.ratingsCount})` : t('لسه مفيش تقييمات')}
+          </InfoPill>
         </div>
       </div>
     </div>
@@ -198,7 +210,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (v: string)
     <form
       role="search"
       onSubmit={(e) => e.preventDefault()}
-      className="mt-4 flex h-[52px] items-center gap-2 rounded-[28px] border border-line bg-surface ps-4 pe-2 focus-within:border-brand"
+      className="mt-4 flex h-[52px] items-center gap-2 rounded-[28px] border border-line bg-surface ps-4 pe-2 focus-within:border-brand lg:max-w-2xl"
     >
       <Search className="size-5 shrink-0 text-ink-2" />
       <input
@@ -244,26 +256,16 @@ function StoreBanner({ url }: { url: string }) {
 }
 
 function StoreInfo({ store }: { store: Store }) {
-  const hours = formatStoreHours(store.opensAt, store.closesAt, store.secondOpensAt, store.secondClosesAt);
+  if (!store.description) return null;
   return (
-    <div className="pt-3.5">
-      {store.description && (
-        <p className="mb-2.5 line-clamp-2 text-[13px] text-ink-2">{localized(store.description, store.descriptionEn, store.descriptionRu, store.descriptionTr, store.descriptionIt)}</p>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <StoreStatusChip store={store} className="py-1" />
-        {hours && <InfoPill icon={Clock}>{hours}</InfoPill>}
-        {store.minOrderAmount > 0 && <InfoPill icon={ShoppingBag}>{t('أقل طلب {p}', { p: formatPrice(store.minOrderAmount) })}</InfoPill>}
-        <InfoPill icon={Star} iconClassName="text-warning fill-warning" to={`/store/${store.id}/ratings`}>
-          {store.ratingsCount > 0 ? `${store.ratingAverage.toFixed(1)} (${store.ratingsCount})` : t('لسه مفيش تقييمات')}
-        </InfoPill>
-      </div>
-    </div>
+    <p className="mt-3.5 line-clamp-2 max-w-3xl text-[13px] text-ink-2">
+      {localized(store.description, store.descriptionEn, store.descriptionRu, store.descriptionTr, store.descriptionIt)}
+    </p>
   );
 }
 
 function InfoPill({ icon: Icon, iconClassName = 'text-ink-3', to, children }: { icon: LucideIcon; iconClassName?: string; to?: string; children: ReactNode }) {
-  const className = 'inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink-2';
+  const className = 'inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink-2 backdrop-blur-sm';
   const body = (
     <>
       <Icon className={clsx('size-3.5 shrink-0', iconClassName)} />
@@ -330,7 +332,7 @@ function FeaturedCard({ product, onOpen }: { product: Product; onOpen: () => voi
     <button
       type="button"
       onClick={onOpen}
-      className="flex h-[200px] w-full overflow-hidden rounded-[26px] bg-gradient-to-l ltr:bg-gradient-to-r from-brand-light via-brand to-brand-dark text-start text-white md:h-[230px]"
+      className="hero-wine flex h-[200px] w-full overflow-hidden rounded-[30px] text-start md:h-[230px]"
     >
       <span className="flex min-w-0 flex-1 flex-col justify-center ps-[18px] pe-2 py-4 md:ps-8">
         <span className="text-xs font-bold text-white/75">{t('مميز عندنا')}</span>
@@ -392,7 +394,7 @@ function ViewCartBar() {
   if (!value || value.stores.length === 0) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(env(safe-area-inset-bottom),12px)]">
-      <Link to="/cart" className="mx-auto flex max-w-3xl items-center gap-3 rounded-card bg-brand px-4 py-3.5 text-white shadow-brand hover:bg-brand-light">
+      <Link to="/cart" className="hero-wine mx-auto flex max-w-3xl items-center gap-3 rounded-full px-5 py-3.5 backdrop-blur-xl transition-transform hover:scale-[1.01]">
         <span className="rounded-xl bg-white/20 px-2.5 py-1 font-extrabold">{value.itemsCount}</span>
         <span className="flex-1 font-extrabold">{t('عرض السلة')}</span>
         <span className="font-extrabold">{formatPrice(value.subtotal)}</span>

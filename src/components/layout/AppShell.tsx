@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bike,
   ChevronDown,
+  ChevronLeft,
   Gift,
   Ticket,
   Home,
@@ -344,9 +345,15 @@ function HeaderName({ email }: { email: string }) {
 }
 
 /** An admin page's heading: the big title, a line under it, the page's actions at the end. Same as the dashboard's. */
-export function AdminTitle({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+export function AdminTitle({ title, subtitle, actions, back }: { title: string; subtitle?: string; actions?: React.ReactNode; /** A round "back" button before the title, for a page reached from another. */ back?: boolean }) {
+  const navigate = useNavigate();
   return (
     <div className="flex flex-wrap items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),10px)] pb-3 md:pt-6">
+      {back && (
+        <button type="button" aria-label={t('رجوع')} onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} className="hdr-btn size-11">
+          <ChevronLeft className="size-5 ltr:rotate-180" />
+        </button>
+      )}
       <div className="min-w-0 flex-1">
         <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{title}</h1>
         {subtitle && <p className="mt-0.5 text-[13px] font-medium text-ink-3">{subtitle}</p>}

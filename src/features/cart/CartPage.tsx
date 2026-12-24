@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { useCart, useCartMutations } from '@/api/queries';
 import { TabHeader } from '@/components/layout/AppShell';
 import { AppImage, Button, EmptyView, ErrorView, Loading, Price, SoftCard, StatusChip } from '@/components/ui';
+import { Roll } from '@/components/ui/Roll';
 import { LoginRequired } from '@/features/auth/LoginRequired';
 import { StoreAvatar } from '@/features/customer/StoreBits';
 import { formatPrice } from '@/lib/format';
@@ -29,7 +30,7 @@ export function CartPage() {
   const value = cart.data;
 
   return (
-    <div className="mx-auto max-w-5xl pb-10">
+    <div className="pb-10">
       <TabHeader
         title={t('السلة')}
         actions={
@@ -65,8 +66,8 @@ export function CartPage() {
           }
         />
       ) : (
-        <div className="grid gap-5 px-4 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="flex flex-col gap-3.5">
+        <div className="grid gap-5 px-4 lg:grid-cols-[1fr_380px] lg:items-start">
+          <div className="flex flex-col gap-3.5 [&>p]:col-span-full 2xl:grid 2xl:grid-cols-2 2xl:items-start">
             {value.stores.length > 1 && (
               <p className="flex items-center gap-1.5 text-[13px] text-ink-2">
                 <Info className="size-4 text-ink-3" />
@@ -214,8 +215,9 @@ function CheckoutBar({ cart }: { cart: Cart }) {
   const canGo = cart.canCheckout || schedulableOnly;
 
   return (
-    <SoftCard className="overflow-hidden lg:sticky lg:top-24">
-      <h2 className="border-b border-line px-5 py-3.5 text-[16px] font-extrabold text-ink">{t('ملخص الطلب')}</h2>
+    <SoftCard className="hero-wine overflow-hidden rounded-[30px] lg:sticky lg:top-4">
+      {/* The wine card: the one loud thing on the page, like the dashboards' hero. */}
+      <h2 className="border-b border-line px-5 py-4 text-[17px] font-extrabold text-ink">{t('ملخص الطلب')}</h2>
       <div className="flex flex-col gap-2.5 px-5 py-4 text-[14px]">
         <div className="flex items-center text-ink-2">
           <span>{t('المجموع ({n} منتج)', { n: cart.itemsCount })}</span>
@@ -238,7 +240,9 @@ function CheckoutBar({ cart }: { cart: Cart }) {
         <div className="mt-1 flex items-center border-t border-dashed border-line pt-3">
           <span className="font-extrabold text-ink">{t('الإجمالي')}</span>
           <span className="flex-1" />
-          <Price value={cart.subtotal + (cart.taxAmount ?? 0)} className="text-xl" />
+          <span className="text-[26px] font-extrabold leading-none text-ink tabular-nums">
+            <Roll value={formatPrice(cart.subtotal + (cart.taxAmount ?? 0))} />
+          </span>
         </div>
         <p className="text-[11.5px] leading-relaxed text-ink-3">{t('سعر التوصيل هتشوفه قبل ما تأكد الطلب.')}</p>
         {blocker && (
@@ -248,7 +252,7 @@ function CheckoutBar({ cart }: { cart: Cart }) {
           </p>
         )}
         <Link to={schedulableOnly ? '/checkout?schedule=1' : '/checkout'} className={clsx('mt-1', !canGo && 'pointer-events-none')}>
-          <Button block size="lg" disabled={!canGo} className="justify-between">
+          <Button block size="lg" disabled={!canGo} className="justify-between bg-white! text-[#2a0e12]! shadow-none! hover:bg-white/90!">
             <span>{schedulableOnly ? t('اطلب لميعاد') : t('كمّل الطلب')}</span>
             <ArrowLeft className="size-5 ltr:-scale-x-100" />
           </Button>

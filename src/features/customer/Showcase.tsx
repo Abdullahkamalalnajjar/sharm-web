@@ -62,7 +62,7 @@ export function useOpenCustomOrder() {
 // ---------- Grid card ----------
 
 /** Phones two across, more on wider screens. */
-export const SHOWCASE_GRID = 'grid grid-cols-2 gap-x-3 gap-y-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5';
+export const SHOWCASE_GRID = 'grid grid-cols-2 gap-x-3 gap-y-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
 
 /**
  * Grid card: a big rounded photo, a small badge on its bottom edge, the title and subtitle centered,
