@@ -24,8 +24,10 @@ export function MyOrdersPage() {
   const past = list.filter((o) => !orderStatus(o.status).isActive);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-8">
-      <TabHeader title={t('طلباتي')} />
+    <div className="px-4 pb-8">
+      <div className="-mx-4">
+        <TabHeader title={t('طلباتي')} />
+      </div>
       {orders.isLoading ? (
         <Loading />
       ) : orders.isError ? (
@@ -45,7 +47,7 @@ export function MyOrdersPage() {
           {active.length > 0 && (
             <>
               <SectionHeader title={t('شغالة دلوقتي')} pill={`${active.length}`} className="pt-2" />
-              <div className="flex flex-col gap-2.5">
+              <div className="grid gap-2.5 lg:grid-cols-2 2xl:grid-cols-3">
                 {active.map((o) => (
                   <OrderSummaryCard key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
                 ))}
@@ -55,7 +57,7 @@ export function MyOrdersPage() {
           {past.length > 0 && (
             <>
               <SectionHeader title={t('طلبات سابقة')} />
-              <div className="flex flex-col gap-2.5">
+              <div className="grid gap-2.5 lg:grid-cols-2 2xl:grid-cols-3">
                 {past.map((o) => (
                   <OrderSummaryCard key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
                 ))}

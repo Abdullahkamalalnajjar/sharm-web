@@ -126,8 +126,9 @@ export function AppShell() {
   const isCustomer = role === 'customer';
   // On wide screens the admin's pages are in a sidebar, not the top bar.
   const isAdmin = !!session && role === 'admin';
-  // Everyone who works in the app (admin, store owner, cashier, driver) gets the dock and the big pane; customers get the site.
-  const docked = !!session && role !== 'customer';
+  // The dock's links: the role's tabs, the cart with its count.
+  const dockLinks = items.map((i) => ({ to: i.to, label: i.label, icon: i.icon, end: i.end, badge: i.badgeKey }));
+  const dockBadges = { cart: cartCount };
   const isHome = location.pathname === '/';
   useLiveNotifications();
 
@@ -138,18 +139,25 @@ export function AppShell() {
   // On wide screens the admin's bar is just the actions, in the page's corner: the sidebar carries the brand.
   const header = (
     <header
-      className={clsx('glass sticky top-0 z-30 border-b border-line text-ink', docked && 'lg:static lg:border-0 lg:bg-none lg:backdrop-filter-none')}
+      className={clsx('glass sticky top-0 z-30 border-b border-line text-ink', 'lg:static lg:border-0 lg:bg-none lg:backdrop-filter-none')}
     >
-        <div className={clsx('container-site flex min-h-[60px] items-center gap-2', docked && 'lg:max-w-none')}>
-          {isAdmin ? <AdminMenuButton /> : docked && <StaffMenuButton links={items} />}
-          <NavLink to={isCustomer ? '/' : items[0].to} className={clsx('flex shrink-0 items-center gap-2 font-extrabold text-ink', docked && 'lg:hidden')} aria-label={SITE.name}>
+        <div className={clsx('container-site flex min-h-[60px] items-center gap-2', 'lg:max-w-none')}>
+          {/* Phones have the bottom bar; a customer's phone header is full enough without the menu button. */}
+          {isAdmin ? (
+            <AdminMenuButton />
+          ) : (
+            <div className={clsx(isCustomer && 'max-md:hidden')}>
+              <StaffMenuButton links={dockLinks} badges={dockBadges} />
+            </div>
+          )}
+          <NavLink to={isCustomer ? '/' : items[0].to} className={clsx('flex shrink-0 items-center gap-2 font-extrabold text-ink lg:hidden')} aria-label={SITE.name}>
             <BrandMark />
             <span className="hidden text-[1.1rem] lg:inline">{SITE.name}</span>
           </NavLink>
 
           {isCustomer && !isHome && <AreaButton />}
 
-          <nav className={clsx('hidden items-center gap-0.5 ms-1', !docked && 'lg:flex')} aria-label={t('الرئيسية')}>
+          <nav className="hidden" aria-label={t('الرئيسية')}>
             {items.filter((i) => !i.phoneOnly).map((item) => (
               <NavLink
                 key={item.to}
@@ -233,28 +241,19 @@ export function AppShell() {
     <div className="min-h-dvh flex flex-col">
       {isCustomer && <AppBanner />}
 
-      {docked ? (
-        <div className="flex flex-1">
-          {isAdmin ? <AdminSidebar /> : <StaffSidebar links={items} />}
-          <div className="lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:rounded-[44px] lg:px-2 lg:pb-2">
-            {header}
-            <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
-              <AdminIntro key={location.pathname}>
-                <Outlet />
-              </AdminIntro>
-            </main>
-          </div>
-        </div>
-      ) : (
-        <>
+      <div className="flex flex-1">
+        {isAdmin ? <AdminSidebar /> : <StaffSidebar links={dockLinks} badges={dockBadges} />}
+        <div className="docked-pane lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:overflow-clip lg:rounded-[44px] lg:px-2 lg:pb-2">
           {header}
-          <main className={clsx('flex-1 w-full', !isHome && 'mx-auto max-w-6xl', showBar && 'pb-28 md:pb-10')}>
-            <Outlet />
+          <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
+            <AdminIntro key={location.pathname}>
+              <Outlet />
+            </AdminIntro>
           </main>
-        </>
-      )}
+          {isCustomer && <SiteFooter />}
+        </div>
+      </div>
 
-      {isCustomer && <SiteFooter />}
 
       {/* Phone bottom bar: floating card, the active tab's icon sits in a tinted pill. */}
       {showBar && (
@@ -369,8 +368,8 @@ function AdminIntro({ children }: { children: React.ReactNode }) {
 
 export function TabHeader({ title, actions }: { title: string; actions?: React.ReactNode }) {
   return (
-    <div className="px-4 pt-3.5 pb-2 md:pt-6 flex items-center min-h-12">
-      <h1 className="text-xl font-extrabold text-ink flex-1 text-center md:text-start">{title}</h1>
+    <div className="flex min-h-12 items-center gap-3 px-4 pt-3.5 pb-3 md:pt-6">
+      <h1 className="min-w-0 flex-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{title}</h1>
       {actions}
     </div>
   );

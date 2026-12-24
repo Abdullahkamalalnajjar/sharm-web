@@ -31,12 +31,15 @@ import { SITE } from '@/lib/site';
 
 import { BrandMark } from './SiteChrome';
 
+type AdminBadge = 'orders' | 'stores' | 'withdrawals' | 'support';
+
 export interface AdminLink {
   to: string;
   label: string;
   icon: LucideIcon;
   end?: boolean;
-  badge?: 'orders' | 'stores' | 'withdrawals' | 'support';
+  /** What to count beside the link: the admin's waiting work, or the customer's cart. */
+  badge?: AdminBadge | 'cart';
 }
 
 /** Every admin page, grouped. The sidebar (desktop) and the dashboard's shortcuts (phone) both use it. */
@@ -84,7 +87,7 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
 ];
 
 /** What waits for the admin: new orders, stores to approve, withdrawals to pay. */
-export function useAdminBadges(): Record<NonNullable<AdminLink['badge']>, number> {
+export function useAdminBadges(): Record<AdminBadge, number> {
   const d = useAdminDashboard().data;
   const w = useWalletsOverview().data;
   const chat = useChatUnread('admin').data;
@@ -180,9 +183,9 @@ export function AdminSidebar() {
   return <Dock groups={ADMIN_GROUPS} badges={useAdminBadges()} home="/admin" />;
 }
 
-/** The same dock for the store owner, the cashier and the driver, holding their few tabs. */
-export function StaffSidebar({ links }: { links: AdminLink[] }) {
-  return <Dock groups={[{ title: '', links }]} badges={{}} home={links[0].to} />;
+/** The same dock for everyone else (customer, store owner, cashier, driver), holding their few tabs. */
+export function StaffSidebar({ links, badges = {} }: { links: AdminLink[]; badges?: DockBadges }) {
+  return <Dock groups={[{ title: '', links }]} badges={badges} home={links[0].to} />;
 }
 
 /** The admin's navigation on phones and tablets. */
@@ -190,8 +193,8 @@ export function AdminMenuButton() {
   return <DockMenu groups={ADMIN_GROUPS} badges={useAdminBadges()} home="/admin" />;
 }
 
-export function StaffMenuButton({ links }: { links: AdminLink[] }) {
-  return <DockMenu groups={[{ title: '', links }]} badges={{}} home={links[0].to} />;
+export function StaffMenuButton({ links, badges = {} }: { links: AdminLink[]; badges?: DockBadges }) {
+  return <DockMenu groups={[{ title: '', links }]} badges={badges} home={links[0].to} />;
 }
 
 /** A dock beside the page that folds to a rail of icons. */

@@ -82,46 +82,47 @@ export function HomeHeader({ categories }: { categories: StoreCategory[] }) {
 
   return (
     <section className="container-site pt-3">
+      {/* The wine card, like the dashboards': where we deliver, the headline, the search. */}
+      <div className="hero-wine rounded-[30px] p-5 md:p-7">
       <button
         type="button"
         onClick={() => setPickerOpen(true)}
         aria-label={t('تغيير مكان التوصيل')}
-        className="flex max-w-full flex-col items-start rounded-xl px-0.5 py-1 text-start hover:bg-surface/60"
+        className="hero-tile flex max-w-full items-center gap-1.5 rounded-full py-1.5 ps-3 pe-2 text-start transition-colors hover:bg-white/20"
       >
-        <span className="text-[12.5px] text-ink-3">{t('التوصيل لـ')}</span>
-        <span className="mt-0.5 flex min-w-0 max-w-full items-center gap-1">
-          <MapPin className="size-[18px] shrink-0 text-brand-ink" />
-          <span className="truncate text-base font-extrabold text-ink">{place}</span>
-          <ChevronDown className="size-5 shrink-0 text-ink-2" />
-        </span>
+        <MapPin className="size-4 shrink-0" />
+        <span className="shrink-0 text-xs font-semibold text-white/75">{t('التوصيل لـ')}</span>
+        <span className="truncate text-sm font-extrabold">{place}</span>
+        <ChevronDown className="size-4 shrink-0 text-white/80" />
       </button>
 
-      <h2 className="mt-4 text-[30px] leading-[1.2] md:text-[36px]">
-        <span className="font-medium text-ink-3">{t('اطلب')} </span>
-        <span className="font-black text-ink">{t('اللي نفسك فيه')}</span>
+      <h2 className="mt-4 text-[30px] leading-[1.2] tracking-tight md:text-[40px]">
+        <span className="font-medium text-white/75">{t('اطلب')} </span>
+        <span className="font-black">{t('اللي نفسك فيه')}</span>
       </h2>
 
-      <div className="mt-4 flex items-center gap-2.5">
+      <div className="mt-5 flex max-w-3xl items-center gap-2.5">
         {/* Opens the search page: products and stores from every store, like the apps. */}
         <button
           type="button"
           role="search"
           onClick={() => navigate('/search')}
-          className="flex h-[52px] min-w-0 flex-1 items-center gap-2 rounded-[26px] border border-line bg-surface ps-4 pe-2 text-start hover:border-brand"
+          className="flex h-[52px] min-w-0 flex-1 items-center gap-2 rounded-[26px] bg-white ps-4 pe-2 text-start shadow-[0_6px_18px_rgb(40_8_16/0.25)] transition-transform hover:scale-[1.01]"
         >
-          <Search className="size-5 shrink-0 text-ink-2" />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink-3">{t('دوّر على أكلة أو صنف أو مطعم')}</span>
+          <Search className="size-5 shrink-0 text-[#6b5257]" />
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#6b5257]">{t('دوّر على أكلة أو صنف أو مطعم')}</span>
         </button>
         <button
           type="button"
           title={t('فلترة')}
           aria-label={t('فلترة')}
           onClick={() => setFilterOpen(true)}
-          className="relative grid size-[52px] shrink-0 place-items-center rounded-full bg-brand text-white shadow-brand transition-colors hover:bg-brand-light active:scale-95"
+          className="hero-tile relative grid size-[52px] shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/25 active:scale-95"
         >
           <SlidersHorizontal className="size-6" />
           {filtered && <span className="absolute top-0.5 end-0.5 size-2.5 rounded-full bg-accent ring-2 ring-bg" />}
         </button>
+      </div>
       </div>
 
       <FilterSheet open={filterOpen} onClose={() => setFilterOpen(false)} categories={categories} />

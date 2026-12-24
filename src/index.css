@@ -383,6 +383,13 @@
   @apply mx-auto w-full max-w-[1320px] px-3 sm:px-4;
 }
 
+/* Inside the big pane the content column takes the pane's width: no second, narrower column in the middle. */
+@media (min-width: 1024px) {
+  .docked-pane .container-site {
+    max-width: none;
+  }
+}
+
 /* Section heading: icon on a tinted square + title. */
 @utility section-title {
   @apply flex items-center gap-2.5 text-[1.15rem] font-extrabold tracking-tight text-ink sm:text-[1.3rem];
