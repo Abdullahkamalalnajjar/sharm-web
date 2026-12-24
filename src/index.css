@@ -13,8 +13,8 @@
 @theme {
   --font-sans: 'Cairo', ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: #332e2c;
-  /* Smoked glass: see-through panes over the page backdrop (body::before). They stack: a tile inside a card is lighter. */
+  --color-bg: #3a1a22;
+  /* Burgundy glass: see-through panes over the page backdrop (body::before). They stack: a tile inside a card is lighter. */
   --color-surface: rgb(255 255 255 / 0.07);
   --color-surface-alt: rgb(255 255 255 / 0.08);
   --color-surface-high: rgb(255 255 255 / 0.17);
@@ -31,11 +31,11 @@
   /* Brand-colored text and links on surfaces: a lighter burgundy so it passes AA on maroon. */
   --color-brand-ink: #ff9db0;
   /* Toast background (app: inverseSurface = surfaceAlt on dark). Toast text is white. */
-  --color-toast: #3d3735;
+  --color-toast: #4a222b;
 
   --color-ink: #ffffff;
-  --color-ink-2: #d6d0cc;
-  --color-ink-3: #b8b0ab;
+  --color-ink-2: #e6d6d8;
+  --color-ink-3: #c9b1b5;
 
   --color-success: #2fbf71;
   --color-warning: #f2b23a;
@@ -59,33 +59,34 @@
 
 /* Not Tailwind colors: the page backdrop and the tint under floating glass (menus, sheets, bars). */
 :root {
-  --glass-tint: rgb(54 48 46 / 0.78);
-  --sidebar-wine: transparent;
-  --scrollbar-thumb: #6a625e;
+  --glass-tint: rgb(66 28 37 / 0.8);
+  /* The admin sidebar: wine glass, white text in both palettes. */
+  --sidebar-fill: linear-gradient(180deg, rgb(168 92 104 / 0.5) 0%, rgb(122 42 58 / 0.55) 55%, rgb(84 18 32 / 0.62) 100%);
+  --scrollbar-thumb: #7d4b55;
   /* The big pane around the admin's pages. */
-  --panel-fill: rgb(28 24 23 / 0.44);
-  --panel-edge: rgb(255 255 255 / 0.14);
-  --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 30px 80px rgb(0 0 0 / 0.35);
-  --hero-fill: linear-gradient(135deg, rgb(214 70 100 / 0.5) 0%, rgb(155 27 48 / 0.42) 50%, rgb(90 13 28 / 0.4) 100%);
-  --clear-from: rgb(255 255 255 / 0.11);
-  --clear-to: rgb(255 255 255 / 0.03);
-  --clear-edge: rgb(255 255 255 / 0.18);
-  --clear-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 24px 60px rgb(0 0 0 / 0.45);
+  --panel-fill: rgb(44 16 22 / 0.36);
+  --panel-edge: rgb(255 255 255 / 0.16);
+  --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 30px 80px rgb(20 4 8 / 0.4);
+  --hero-fill: linear-gradient(135deg, rgb(196 66 92 / 0.78) 0%, rgb(142 30 50 / 0.76) 50%, rgb(94 14 30 / 0.8) 100%);
+  --clear-from: rgb(255 255 255 / 0.13);
+  --clear-to: rgb(255 255 255 / 0.04);
+  --clear-edge: rgb(255 255 255 / 0.2);
+  --clear-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 24px 60px rgb(20 4 8 / 0.45);
   --page-backdrop:
-    radial-gradient(38% 55% at 0% 58%, rgb(104 150 62 / 0.6) 0%, transparent 72%),
-    radial-gradient(55% 45% at 100% 0%, rgb(190 184 178 / 0.4) 0%, transparent 70%),
-    radial-gradient(60% 40% at 55% 100%, rgb(176 126 78 / 0.5) 0%, transparent 72%),
-    radial-gradient(40% 40% at 30% 0%, rgb(150 145 140 / 0.35) 0%, transparent 70%),
-    linear-gradient(180deg, #6e6965 0%, #4e4845 55%, #3a3432 100%);
+    radial-gradient(45% 50% at 0% 0%, rgb(226 150 150 / 0.5) 0%, transparent 72%),
+    radial-gradient(50% 45% at 100% 0%, rgb(222 190 160 / 0.45) 0%, transparent 70%),
+    radial-gradient(60% 45% at 60% 100%, rgb(168 104 70 / 0.5) 0%, transparent 72%),
+    radial-gradient(40% 50% at 0% 100%, rgb(60 14 26 / 0.6) 0%, transparent 70%),
+    linear-gradient(160deg, #86525a 0%, #5e2d38 50%, #371720 100%);
 }
 
 /* Light: warm off-white canvas, white cards, burgundy brand (white text 8.5:1), maroon ink. */
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --color-bg: #f1e6e1;
+  --color-bg: #ecdad5;
   /* Milky glass; the nested tones are a wine tint so tiles and hovers show on the white panes. */
-  --color-surface: rgb(255 255 255 / 0.58);
+  --color-surface: rgb(255 255 255 / 0.62);
   --color-surface-alt: rgb(122 30 46 / 0.07);
   --color-surface-high: rgb(122 30 46 / 0.14);
 
@@ -121,7 +122,7 @@
   --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 16px 36px rgb(58 10 16 / 0.18);
 
   --glass-tint: rgb(255 250 248 / 0.72);
-  --sidebar-wine: rgb(155 27 48 / 0.3);
+  --sidebar-fill: linear-gradient(180deg, rgb(158 74 90 / 0.86) 0%, rgb(128 40 58 / 0.88) 55%, rgb(96 18 34 / 0.92) 100%);
   --scrollbar-thumb: #dccbc6;
   --panel-fill: rgb(255 255 255 / 0.3);
   --panel-edge: rgb(255 255 255 / 0.7);
@@ -132,11 +133,11 @@
   --clear-edge: rgb(255 255 255 / 0.8);
   --clear-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 60px rgb(58 10 16 / 0.16);
   --page-backdrop:
-    radial-gradient(55% 55% at 6% 0%, rgb(191 53 80 / 0.3) 0%, transparent 70%),
-    radial-gradient(50% 50% at 100% 8%, rgb(214 190 160 / 0.6) 0%, transparent 70%),
-    radial-gradient(55% 60% at 90% 100%, rgb(155 27 48 / 0.26) 0%, transparent 70%),
-    radial-gradient(50% 50% at 0% 100%, rgb(170 180 190 / 0.4) 0%, transparent 70%),
-    #f1e6e1;
+    radial-gradient(55% 55% at 6% 0%, rgb(176 60 84 / 0.4) 0%, transparent 70%),
+    radial-gradient(50% 50% at 100% 8%, rgb(214 186 156 / 0.65) 0%, transparent 70%),
+    radial-gradient(55% 60% at 90% 100%, rgb(150 40 60 / 0.34) 0%, transparent 70%),
+    radial-gradient(50% 50% at 0% 100%, rgb(176 140 120 / 0.45) 0%, transparent 70%),
+    #ecdad5;
 }
 
 @layer base {
@@ -224,12 +225,19 @@
   box-shadow: var(--panel-shadow);
 }
 
-/* The admin sidebar: frosted pane whose foot sinks into wine. */
+/* The admin sidebar: a pane of wine glass. Its text is white in both palettes, so the ink and hairline colors are set again inside it. */
 @utility sidebar-glass {
-  background-color: transparent;
-  background-image:
-    linear-gradient(to top, var(--sidebar-wine) 0%, transparent 46%),
-    linear-gradient(var(--glass-tint), var(--glass-tint));
+  --color-ink: #fff;
+  --color-ink-2: rgb(255 255 255 / 0.86);
+  --color-ink-3: rgb(255 255 255 / 0.62);
+  --color-line: rgb(255 255 255 / 0.16);
+  --color-surface: rgb(255 255 255 / 0.1);
+  --color-surface-alt: rgb(255 255 255 / 0.13);
+  --color-surface-high: rgb(255 255 255 / 0.22);
+  color: #fff;
+  background: var(--sidebar-fill);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 18px 44px rgb(40 8 16 / 0.3);
   -webkit-backdrop-filter: blur(26px) saturate(1.5);
   backdrop-filter: blur(26px) saturate(1.5);
 }
@@ -306,6 +314,65 @@
 
 .animate-fade {
   animation: fade-in 180ms ease-out;
+}
+
+/* The page's opening: each block rises out of a blur, one after the other. `backwards` only, so nothing is left on the blocks afterwards. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+    filter: blur(10px);
+  }
+}
+
+.intro > * {
+  animation: rise-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.intro > :nth-child(2) {
+  animation-delay: 90ms;
+}
+.intro > :nth-child(3) {
+  animation-delay: 180ms;
+}
+.intro > :nth-child(4) {
+  animation-delay: 270ms;
+}
+.intro > :nth-child(n + 5) {
+  animation-delay: 360ms;
+}
+
+/* Rolling digits (components/ui/Roll.tsx): each column is one line tall and holds 0-9 stacked. */
+.roll {
+  display: inline-flex;
+  vertical-align: bottom;
+}
+.roll-col {
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+}
+.roll-col > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1100ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.roll-col > span > span {
+  height: 1lh;
+}
+
+/* The ring on the hero draws itself. */
+.ring-draw {
+  transition: stroke-dasharray 1200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro > * {
+    animation: none;
+  }
+  .roll-col > span,
+  .ring-draw {
+    transition: none;
+  }
 }
 
 /* ---------- Home page, city-app style ---------- */

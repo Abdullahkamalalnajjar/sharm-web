@@ -17,7 +17,7 @@ export interface PalettePreview {
 }
 
 export const PALETTES: Record<Palette, PalettePreview> = {
-  dark: { bg: '#403a38', surface: '#57504d', brand: '#9b1b30', accent: '#e6b450', border: 'rgb(255 255 255 / 0.25)' },
+  dark: { bg: '#5e2d38', surface: '#86525a', brand: '#9b1b30', accent: '#e6b450', border: 'rgb(255 255 255 / 0.25)' },
   light: { bg: '#f8f3f1', surface: '#ffffff', brand: '#9b1b30', accent: '#9a6510', border: 'rgb(100 13 28 / 0.2)' },
 };
 
@@ -48,7 +48,7 @@ export function resolvePalette(theme: ThemeName): Palette {
 function apply(theme: ThemeName) {
   const palette = resolvePalette(theme);
   document.documentElement.dataset.theme = palette;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette === 'dark' ? '#332e2c' : '#9b1b30');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette === 'dark' ? '#3a1a22' : '#9b1b30');
 }
 
 interface ThemeState {

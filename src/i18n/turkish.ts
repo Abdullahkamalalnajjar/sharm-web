@@ -231,6 +231,7 @@ export const tr: Record<string, string> = {
   'محل مستني موافقتك': 'Onay bekleyen mağaza',
   'مفيش حاجة مستنياك دلوقتي': 'Şu an seni bekleyen bir şey yok',
   'محتاج منك': 'Seni bekleyenler',
+  'القائمة': 'Menü',
   'عندك {n} أوردر مفتوح دلوقتي': 'Şu an {n} açık sipariş var',
   'مفيش مقارنة بامبارح': 'Dünden veri yok',
   'نظرة عامة': 'Genel bakış',

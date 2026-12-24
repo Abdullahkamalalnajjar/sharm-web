@@ -31,7 +31,7 @@ import { useAuth } from '@/store/auth';
 import { useBrowse } from '@/store/ui';
 import type { AppRole } from '@/types';
 
-import { AdminSidebar } from './AdminSidebar';
+import { AdminMenuButton, AdminSidebar } from './AdminSidebar';
 import { LiveBanner, NotificationBell, useLiveNotifications } from './LiveNotifications';
 import { ConfirmDialog, LoginPromptSheet, Toaster } from './Overlays';
 import { AppBanner, BrandMark, SiteFooter } from './SiteChrome';
@@ -138,6 +138,7 @@ export function AppShell() {
       className={clsx('glass sticky top-0 z-30 border-b border-line text-ink', isAdmin && 'lg:static lg:border-0 lg:bg-none lg:backdrop-filter-none')}
     >
         <div className={clsx('container-site flex min-h-[60px] items-center gap-2', isAdmin && 'lg:max-w-none')}>
+          {isAdmin && <AdminMenuButton />}
           <NavLink to={isCustomer ? '/' : items[0].to} className={clsx('flex shrink-0 items-center gap-2 font-extrabold text-ink', isAdmin && 'lg:hidden')} aria-label={SITE.name}>
             <BrandMark />
             <span className="hidden text-[1.1rem] lg:inline">{SITE.name}</span>

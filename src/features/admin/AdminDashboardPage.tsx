@@ -26,12 +26,13 @@ import { useNavigate } from 'react-router';
 
 import { useAdminDashboard, useAdminOrders, useReport, useTodayReport, useWalletsOverview } from '@/api/queries';
 import { Button, ErrorView, IconWell, Loading, SoftCard, StatusChip } from '@/components/ui';
+import { Roll, Spark, useEntered } from '@/components/ui/Roll';
 import { ADMIN_GROUPS, useAdminBadges } from '@/components/layout/AdminSidebar';
 import { LoyaltySettingsCard } from '@/features/loyalty/LoyaltyAdmin';
 import { compactNumber, formatFullDate, formatOrderDate, formatPrice } from '@/lib/format';
 import { categoryLook, orderStatus, storeStatus } from '@/lib/meta';
 import { t, tIn } from '@/lib/i18n';
-import type { AdminDashboard, OrderStatus, ReportTotals, StoreStatus } from '@/types';
+import type { AdminDashboard, OrderStatus, ReportPoint, ReportTotals, StoreStatus } from '@/types';
 
 import { AdminStoreCard } from './AdminStoreCard';
 import { ChartCard } from './AdminReportsPage';
@@ -47,7 +48,7 @@ export function AdminDashboardPage() {
   const openOrders = (status: OrderStatus | 'all' = 'Pending') => navigate(`/admin/orders?status=${status}`);
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-8 md:px-6 md:pt-6">
+    <div className="intro flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-8 md:px-6 md:pt-6">
       {/* Greeting and the two main actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
@@ -163,6 +164,7 @@ function Hero({
   ];
   // The ring: a circle of radius 52, drawn from the top.
   const around = 2 * Math.PI * 52;
+  const entered = useEntered();
   return (
     <section className="hero-wine flex flex-col gap-5 rounded-[30px] p-5 sm:flex-row sm:items-center md:p-7 lg:col-span-2">
       <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
@@ -176,17 +178,19 @@ function Hero({
             {t('اتوصل {n} أوردر لحد دلوقتي', { n: d.deliveredOrders.toLocaleString('en-US') })}
           </button>
         </div>
-        <div className="grid w-full max-w-2xl grid-cols-3 gap-2">
+        <div className="flex w-full flex-wrap gap-y-3">
           {tiles.map((x) => (
             <button
               key={x.label}
               type="button"
               onClick={() => onOrders(x.status)}
-              className="hero-tile flex flex-col items-start gap-1 rounded-2xl p-3 text-start transition-colors hover:bg-white/20"
+              className="flex min-w-[104px] flex-col items-start gap-1.5 border-s-2 border-white/30 py-1 pe-6 ps-4 text-start transition-colors hover:border-white"
             >
-              <x.icon className="size-4 text-white/80" />
-              <span className="text-[22px] font-extrabold leading-none tabular-nums">{x.count}</span>
-              <span className="w-full truncate text-[11px] font-semibold text-white/75">{x.label}</span>
+              <Roll value={String(x.count)} className="text-[28px] font-extrabold leading-none tabular-nums" />
+              <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white/75">
+                <x.icon className="size-3.5" />
+                {x.label}
+              </span>
             </button>
           ))}
         </div>
@@ -211,12 +215,13 @@ function Hero({
             stroke="#fff"
             strokeWidth="9"
             strokeLinecap="round"
-            strokeDasharray={`${around * share} ${around}`}
+            className="ring-draw"
+            strokeDasharray={`${entered ? around * share : 0} ${around}`}
           />
         </svg>
         <span className="text-center">
-          <span className="block text-[34px] font-extrabold leading-none tabular-nums" dir="ltr">
-            {Math.round(share * 100)}%
+          <span dir="ltr" className="block">
+            <Roll value={`${Math.round(share * 100)}%`} className="block text-[34px] font-extrabold leading-none tabular-nums" />
           </span>
           <span className="mt-1 block text-[11px] font-semibold text-white/75">{t('{n} مفتوح دلوقتي', { n: d.openStores })}</span>
         </span>
@@ -249,7 +254,7 @@ function AttentionCard({
   return (
     <SoftCard className="flex flex-col rounded-[30px] p-5">
       <div className="flex items-center gap-3">
-        <span className="text-[40px] font-extrabold leading-none text-ink tabular-nums">{String(total).padStart(2, '0')}</span>
+        <Roll value={String(total).padStart(2, '0')} className="text-[40px] font-extrabold leading-none text-ink tabular-nums" />
         <span className="min-w-0 flex-1 font-extrabold text-ink">{t('محتاج منك')}</span>
         <span className="grid size-10 place-items-center rounded-2xl bg-brand text-white shadow-brand">
           <Hourglass className="size-[18px]" />
@@ -301,11 +306,16 @@ function TodayKpis({ onOpen }: { onOpen: () => void }) {
   const now = report?.totals;
   const before = report?.previous;
   const kpi = (pick: (r: ReportTotals) => number) => ({ value: now ? pick(now) : null, delta: now && before ? change(pick(now), pick(before)) : null });
-  const tiles: { icon: LucideIcon; label: string; color: string; money: boolean; data: ReturnType<typeof kpi> }[] = [
-    { icon: Banknote, label: t('مبيعات النهارده'), color: 'var(--color-brand)', money: true, data: kpi((r) => r.sales) },
-    { icon: ShoppingBag, label: t('أوردرات النهارده'), color: 'var(--color-series-3)', money: false, data: kpi((r) => r.ordersPlaced) },
-    { icon: Truck, label: t('ربح التوصيل'), color: 'var(--color-success)', money: true, data: kpi((r) => r.deliveryFees) },
-    { icon: ReceiptText, label: t('متوسط الأوردر'), color: 'var(--color-accent)', money: true, data: kpi((r) => r.averageOrder) },
+  // The little line on each tile: the last two weeks, from the month's report (the same one the chart below loads).
+  const [monthKey] = useState(() => ({ period: 'month' as const, date: new Date() }));
+  const today = new Date();
+  const days = (useReport(monthKey).data?.points ?? []).filter((p) => new Date(p.start) <= today).slice(-14);
+  const trend = (pick: (p: ReportPoint) => number) => days.map(pick);
+  const tiles: { icon: LucideIcon; label: string; color: string; money: boolean; data: ReturnType<typeof kpi>; trend: number[] }[] = [
+    { icon: Banknote, label: t('مبيعات النهارده'), color: 'var(--color-brand)', money: true, data: kpi((r) => r.sales), trend: trend((p) => p.sales) },
+    { icon: ShoppingBag, label: t('أوردرات النهارده'), color: 'var(--color-series-3)', money: false, data: kpi((r) => r.ordersPlaced), trend: trend((p) => p.ordersPlaced) },
+    { icon: Truck, label: t('ربح التوصيل'), color: 'var(--color-success)', money: true, data: kpi((r) => r.deliveryFees), trend: trend((p) => p.deliveryFees) },
+    { icon: ReceiptText, label: t('متوسط الأوردر'), color: 'var(--color-accent)', money: true, data: kpi((r) => r.averageOrder), trend: trend((p) => (p.ordersPlaced > 0 ? p.sales / p.ordersPlaced : 0)) },
   ];
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -316,7 +326,7 @@ function TodayKpis({ onOpen }: { onOpen: () => void }) {
           <SoftCard key={k.label} as="button" onClick={onOpen} className={clsx('rounded-[28px] p-4 text-start md:p-5', wine && 'hero-wine')}>
             <div className="flex items-center gap-2">
               <span
-                className={clsx('grid size-10 place-items-center rounded-2xl', wine && 'hero-tile')}
+                className={clsx('grid size-10 place-items-center rounded-full', wine && 'hero-tile')}
                 style={wine ? undefined : { background: `color-mix(in srgb, ${k.color} 14%, transparent)`, color: k.color }}
               >
                 <k.icon className="size-[18px]" />
@@ -335,12 +345,17 @@ function TodayKpis({ onOpen }: { onOpen: () => void }) {
               )}
             </div>
             <p className={clsx('mt-5 truncate text-[30px] font-extrabold leading-none tabular-nums', !wine && 'text-ink')}>
-              {k.data.value === null ? '—' : k.money ? formatPrice(Math.round(k.data.value)) : compactNumber(k.data.value)}
+              {k.data.value === null ? '—' : <Roll value={k.money ? formatPrice(Math.round(k.data.value)) : compactNumber(k.data.value)} />}
             </p>
-            <p className={clsx('mt-2 truncate text-[13px] font-bold', wine ? 'text-white/80' : 'text-ink-2')}>{k.label}</p>
-            <p className={clsx('truncate text-[11px] font-medium', wine ? 'text-white/60' : 'text-ink-3')}>
-              {k.data.delta ? t('عن امبارح') : t('مفيش مقارنة بامبارح')}
-            </p>
+            <div className="mt-2 flex items-end gap-2">
+              <div className="min-w-0 flex-1">
+                <p className={clsx('truncate text-[13px] font-bold', wine ? 'text-white/80' : 'text-ink-2')}>{k.label}</p>
+                <p className={clsx('truncate text-[11px] font-medium', wine ? 'text-white/60' : 'text-ink-3')}>
+                  {k.data.delta ? t('عن امبارح') : t('مفيش مقارنة بامبارح')}
+                </p>
+              </div>
+              <Spark values={k.trend} className={clsx('max-sm:hidden', wine ? 'text-white' : 'text-brand-ink')} />
+            </div>
           </SoftCard>
         );
       })}

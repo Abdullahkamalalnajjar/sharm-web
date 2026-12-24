@@ -231,6 +231,7 @@ export const it: Record<string, string> = {
   'محل مستني موافقتك': 'Negozi da approvare',
   'مفيش حاجة مستنياك دلوقتي': 'Al momento non c’è nulla da fare',
   'محتاج منك': 'Da fare',
+  'القائمة': 'Menu',
   'عندك {n} أوردر مفتوح دلوقتي': '{n} ordini aperti in questo momento',
   'مفيش مقارنة بامبارح': 'Nessun dato di ieri',
   'نظرة عامة': 'Panoramica',
