@@ -93,7 +93,7 @@ export function AdminCategoryBannersPage() {
     <div className="pb-28 md:pb-8">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),10px)] md:pt-6">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-extrabold text-ink md:text-2xl">{t('بانرات الأقسام')}</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('بانرات الأقسام')}</h1>
           <p className="text-[13px] font-medium text-ink-3">
             {t('صورة وتحتها منتجات من المحلات، بتظهر في أول صفحة القسم عند الزبون. لحد {n} بانرات في كل قسم.', { n: MAX_PER_CATEGORY })}
           </p>

@@ -3,8 +3,9 @@ import { Bike, CheckCheck, ChevronLeft, ChevronRight, ReceiptText, ShoppingBag, 
 import { useState } from 'react';
 
 import { isCurrentPeriod, shiftReportKey, useReport, type ReportKey, type ReportPeriod } from '@/api/queries';
-import { TabHeader } from '@/components/layout/AppShell';
+import { AdminTitle } from '@/components/layout/AppShell';
 import { ErrorView, IconWell, Loading, Price, Segmented, SoftCard } from '@/components/ui';
+import { Roll } from '@/components/ui/Roll';
 import { dateLocale, formatFullDate, formatPrice } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
 import type { Report, ReportTotals } from '@/types';
@@ -23,8 +24,10 @@ export function AdminReportsPage() {
   const report = useReport(key);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-8">
-      <TabHeader title={t('الإحصائيات')} />
+    <div className="pb-8">
+      <AdminTitle title={t('الإحصائيات')} />
+      <div className="px-4">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-center">
       <Segmented<ReportPeriod>
         value={key.period}
         onChange={(p) => setKey({ period: p, date: key.date })}
@@ -35,6 +38,7 @@ export function AdminReportsPage() {
         ]}
       />
       <PeriodBar reportKey={key} onChange={setKey} />
+      </div>
       {report.isLoading ? (
         <Loading />
       ) : report.isError ? (
@@ -42,6 +46,7 @@ export function AdminReportsPage() {
       ) : (
         <ReportBody report={report.data!} reportKey={key} />
       )}
+      </div>
     </div>
   );
 }
@@ -55,7 +60,7 @@ function PeriodBar({ reportKey, onChange }: { reportKey: ReportKey; onChange: (k
   const maxValue = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   return (
-    <SoftCard className="mt-3 flex items-center p-1">
+    <SoftCard className="flex items-center p-1">
       <button type="button" title={t('اللي قبله')} onClick={() => onChange(shiftReportKey(reportKey, -1))} className="grid size-11 place-items-center rounded-full text-ink hover:bg-surface-alt">
         <ChevronRight className="size-6" />
       </button>
@@ -150,9 +155,11 @@ function ReportBody({ report, reportKey }: { report: Report; reportKey: ReportKe
 function MoneyHero({ totals: tot, previous, previousName }: { totals: ReportTotals; previous: ReportTotals; previousName: string }) {
   const d = delta(tot.sales, previous.sales);
   return (
-    <div className="rounded-card bg-gradient-to-br from-brand-light via-brand to-brand-dark p-[18px]">
+    <div className="hero-wine rounded-card p-5 md:p-7">
       <p className="text-white/85">{t('الفلوس اللي اتحصّلت')}</p>
-      <p className="text-[40px] font-extrabold leading-tight text-highlight">{formatPrice(tot.sales)}</p>
+      <p className="text-[40px] font-extrabold leading-tight tabular-nums md:text-[48px]">
+        <Roll value={formatPrice(tot.sales)} />
+      </p>
       {d && (
         <p className="text-[13px] font-semibold text-white">
           {t('{change} عن {prev}', { change: d.text, prev: previousName })}
@@ -168,7 +175,7 @@ function MoneyHero({ totals: tot, previous, previousName }: { totals: ReportTota
 
 function Share({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
   return (
-    <div className="flex items-center gap-2 rounded-2xl bg-black/20 px-3 py-2.5">
+    <div className="hero-tile flex items-center gap-2 rounded-2xl px-3 py-2.5">
       <Icon className="size-5 shrink-0 text-white" />
       <div className="min-w-0">
         <p className="text-xs text-white/85">{label}</p>
@@ -180,12 +187,14 @@ function Share({ icon: Icon, label, value }: { icon: LucideIcon; label: string; 
 
 function MiniStat({ icon: Icon, color, label, value, delta: d, caption }: { icon: LucideIcon; color: string; label: string; value: string; delta?: { text: string; up: boolean } | null; caption?: string }) {
   return (
-    <SoftCard className="p-3.5">
+    <SoftCard className="rounded-[28px] p-4 md:p-5">
       <p className="flex items-center gap-1.5 text-xs text-ink-2 truncate">
         <Icon className="size-[18px] shrink-0" style={{ color }} />
         {label}
       </p>
-      <p className="mt-1.5 truncate text-[22px] font-extrabold text-ink">{value}</p>
+      <p className="mt-2 truncate text-[26px] font-extrabold leading-tight text-ink tabular-nums">
+        <Roll value={value} />
+      </p>
       {d ? <p className={clsx('text-xs font-bold', d.up ? 'text-success' : 'text-danger')}>{d.text}</p> : <p className="text-xs text-ink-3">{caption ?? ' '}</p>}
     </SoftCard>
   );

@@ -46,7 +46,7 @@ export function AdminCouponsPage() {
     <div className="pb-28 md:pb-8">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),10px)] md:pt-6">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-extrabold text-ink md:text-2xl">{t('الكوبونات')}</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('الكوبونات')}</h1>
           {coupons.data && <p className="text-[13px] font-medium text-ink-3">{t('{n} كوبون شغال دلوقتي', { n: countOf('live') })}</p>}
         </div>
         <Button size="md" icon={<Plus className="size-4" />} title={t('كوبون جديد')} onClick={() => setEditing(null)}>

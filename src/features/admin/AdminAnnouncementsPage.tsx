@@ -131,7 +131,7 @@ export function AdminAnnouncementsPage() {
   return (
     <div className="pb-28 md:pb-8">
       <div className="px-4 pt-[max(env(safe-area-inset-top),10px)] md:pt-6">
-        <h1 className="text-xl font-extrabold text-ink md:text-2xl">{t('إرسال إشعار')}</h1>
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('إرسال إشعار')}</h1>
         <p className="text-[13px] font-medium text-ink-3">{t('بيرن على الموبايل وبيفضل في صفحة الإشعارات جوه الأبلكيشن')}</p>
       </div>
 

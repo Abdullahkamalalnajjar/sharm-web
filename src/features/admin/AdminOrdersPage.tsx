@@ -62,7 +62,7 @@ export function AdminOrdersPage() {
     <div className="pb-8">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),10px)] md:pt-6">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-extrabold text-ink md:text-2xl">{tIn('nav', 'الأوردرات')}</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{tIn('nav', 'الأوردرات')}</h1>
           {orders.data && <p className="text-[13px] font-medium text-ink-3">{t('{n} أوردر', { n: all.length })}</p>}
         </div>
         <label className="flex h-11 w-full items-center gap-2 rounded-full border border-line bg-surface px-4 focus-within:border-brand sm:w-[340px]">

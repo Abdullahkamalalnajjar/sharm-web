@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { useEffect, useState } from 'react';
 import {
   BarChart3,
   Bike,
@@ -236,9 +237,9 @@ export function AppShell() {
           <div className="lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:rounded-[44px] lg:px-2 lg:pb-2">
             {header}
             <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
-              <div className="w-full">
+              <AdminIntro key={location.pathname}>
                 <Outlet />
-              </div>
+              </AdminIntro>
             </main>
           </div>
         </div>
@@ -339,6 +340,29 @@ function HeaderName({ email }: { email: string }) {
   const name = displayName(profile.data?.fullName, email);
   if (!name) return null;
   return <span className="hidden max-w-48 truncate text-sm text-ink-2 lg:inline">{name}</span>;
+}
+
+/** An admin page's heading: the big title, a line under it, the page's actions at the end. Same as the dashboard's. */
+export function AdminTitle({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),10px)] pb-3 md:pt-6">
+      <div className="min-w-0 flex-1">
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-[13px] font-medium text-ink-3">{subtitle}</p>}
+      </div>
+      {actions}
+    </div>
+  );
+}
+
+/** Plays the opening (blocks rising out of a blur) once when an admin page is opened, then gets out of the way. */
+function AdminIntro({ children }: { children: React.ReactNode }) {
+  const [playing, setPlaying] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setPlaying(false), 1300);
+    return () => clearTimeout(timer);
+  }, []);
+  return <div className={clsx('w-full', playing && 'intro-page')}>{children}</div>;
 }
 
 export function TabHeader({ title, actions }: { title: string; actions?: React.ReactNode }) {

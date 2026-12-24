@@ -2,7 +2,7 @@ import { Flag } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ratingModerationApi } from '@/api';
-import { PageHeader } from '@/components/layout/AppShell';
+import { AdminTitle } from '@/components/layout/AppShell';
 import { Button, EmptyView, ErrorView, Loading, SoftCard } from '@/components/ui';
 import { Stars } from '@/features/ratings/Ratings';
 import { dateLocale } from '@/lib/format';
@@ -32,8 +32,8 @@ export function ReportedRatingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl pb-8">
-      <PageHeader title={t('تقييمات مبلّغ عنها')} />
+    <div className="pb-8">
+      <AdminTitle title={t('تقييمات مبلّغ عنها')} />
       <div className="flex flex-col gap-2.5 px-4">
         {list.isLoading ? (
           <Loading />

@@ -30,6 +30,7 @@ import { useNavigate } from 'react-router';
 import { api } from '@/api/client';
 import { CreateAccountSheet, ROLES, type AccountRole } from '@/features/admin/CreateAccountSheet';
 import { Button, EmptyView, ErrorView, InlineError, Loading, Sheet, StatusChip, TextField } from '@/components/ui';
+import { Roll } from '@/components/ui/Roll';
 import { telHref } from '@/features/orders/OrderWidgets';
 import { dateLocale, parseUtc } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
@@ -158,14 +159,14 @@ export function AdminUsersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-3 pt-4 sm:px-5 md:pt-7">
+    <div className="px-3 pt-4 pb-8 sm:px-4 md:pt-6">
       <header className="overflow-hidden rounded-card border border-line bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-4 bg-linear-to-br from-brand/10 to-surface px-4 py-5 sm:px-6 sm:py-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand/15 text-brand-ink sm:size-12">
               <Users aria-hidden="true" className="size-5 sm:size-6" />
             </span>
-            <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">{t('المستخدمين')}</h1>
+            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('المستخدمين')}</h1>
           </div>
           <Button type="button" size="md" className="shrink-0 rounded-xl" onClick={() => setCreating(true)}>
             <UserRoundPlus aria-hidden="true" className="size-4" />
@@ -326,7 +327,9 @@ function AccountStat({ icon: Icon, label, count, color }: { icon: LucideIcon; la
         <Icon aria-hidden="true" className={clsx('hidden size-4 shrink-0 sm:block', color)} />
         {label}
       </dt>
-      <dd className="mt-1 text-xl font-extrabold leading-none tabular-nums text-ink sm:text-2xl">{count}</dd>
+      <dd className="mt-1 text-xl font-extrabold leading-none tabular-nums text-ink sm:text-2xl">
+        <Roll value={count} />
+      </dd>
     </div>
   );
 }

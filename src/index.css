@@ -325,19 +325,20 @@
   }
 }
 
-.intro > * {
+/* `.intro` is a page's own list of blocks (the dashboard); `.intro-page` is put around any admin page while it opens. */
+:is(.intro, .intro-page > :not(.intro)) > * {
   animation: rise-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-.intro > :nth-child(2) {
+:is(.intro, .intro-page > :not(.intro)) > :nth-child(2) {
   animation-delay: 90ms;
 }
-.intro > :nth-child(3) {
+:is(.intro, .intro-page > :not(.intro)) > :nth-child(3) {
   animation-delay: 180ms;
 }
-.intro > :nth-child(4) {
+:is(.intro, .intro-page > :not(.intro)) > :nth-child(4) {
   animation-delay: 270ms;
 }
-.intro > :nth-child(n + 5) {
+:is(.intro, .intro-page > :not(.intro)) > :nth-child(n + 5) {
   animation-delay: 360ms;
 }
 
@@ -366,7 +367,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro > * {
+  :is(.intro, .intro-page > :not(.intro)) > * {
     animation: none;
   }
   .roll-col > span,

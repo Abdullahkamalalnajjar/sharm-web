@@ -26,6 +26,7 @@ import {
 } from "@/components/ui";
 import { errorMessage } from "@/api/client";
 import { formatOrderDate, formatPrice } from "@/lib/format";
+import { Roll } from "@/components/ui/Roll";
 import { t } from "@/lib/i18n";
 import { WALLET_ENTRY_LABEL, WITHDRAWAL_STATUS, payoutLabel } from "@/lib/meta";
 import type { WalletEntry, WalletEntryKind, Withdrawal } from "@/types";
@@ -57,13 +58,13 @@ export function MoneyTile({
   onClick?: () => void;
 }) {
   return (
-    <SoftCard className="flex-1 p-3" onClick={onClick}>
+    <SoftCard className="flex-1 p-3 lg:rounded-[28px] lg:p-5" onClick={onClick}>
       <p className="text-xs text-ink-2">{label}</p>
       <p
-        className="mt-1 text-lg font-extrabold"
+        className="mt-1 text-lg font-extrabold tabular-nums lg:text-[26px] lg:leading-tight"
         style={{ color: color ?? "var(--color-ink)" }}
       >
-        {formatPrice(value)}
+        <Roll value={formatPrice(value)} />
       </p>
       {hint && <p className="text-[11px] text-ink-3">{hint}</p>}
     </SoftCard>

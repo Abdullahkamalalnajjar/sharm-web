@@ -48,7 +48,7 @@ export function AdminSupportPage() {
   const unreadTotal = threads.data?.reduce((n, th) => n + th.unread, 0) ?? 0;
 
   return (
-    <div className="mx-auto h-[calc(100dvh-60px)] max-w-6xl p-0 md:p-4">
+    <div className="h-[calc(100dvh-60px)] p-0 md:p-4 lg:h-[calc(100dvh-110px)]">
       <div className="flex h-full overflow-hidden border-line bg-surface md:rounded-3xl md:border md:shadow-sm">
         {/* Conversations */}
         <aside className={clsx('flex w-full flex-col border-line md:w-80 md:border-e lg:w-96', open && 'hidden md:flex')}>

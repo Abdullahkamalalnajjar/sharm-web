@@ -8,7 +8,7 @@ import {
   useRefreshWallets,
   useWalletsOverview,
 } from "@/api/queries";
-import { PageHeader } from "@/components/layout/AppShell";
+import { AdminTitle } from "@/components/layout/AppShell";
 import {
   Button,
   Chip,
@@ -44,8 +44,8 @@ export function AdminFinancePage() {
   const pending = o?.pendingWithdrawalsCount ?? 0;
 
   return (
-    <div className="mx-auto max-w-3xl pb-8">
-      <PageHeader title={t("المالية")} />
+    <div className="pb-8">
+      <AdminTitle title={t("المالية")} />
       <div className="flex flex-col gap-3 px-4">
         {o && (
           <div className="flex gap-2">
