@@ -137,7 +137,7 @@ export function AppShell() {
     <header
       className={clsx('glass sticky top-0 z-30 border-b border-line text-ink', isAdmin && 'lg:static lg:border-0 lg:bg-none lg:backdrop-filter-none')}
     >
-        <div className="container-site flex min-h-[60px] items-center gap-2">
+        <div className={clsx('container-site flex min-h-[60px] items-center gap-2', isAdmin && 'lg:max-w-none')}>
           <NavLink to={isCustomer ? '/' : items[0].to} className={clsx('flex shrink-0 items-center gap-2 font-extrabold text-ink', isAdmin && 'lg:hidden')} aria-label={SITE.name}>
             <BrandMark />
             <span className="hidden text-[1.1rem] lg:inline">{SITE.name}</span>
@@ -235,7 +235,7 @@ export function AppShell() {
           <div className="lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:rounded-[44px] lg:px-2 lg:pb-2">
             {header}
             <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
-              <div className="mx-auto w-full max-w-[1440px] lg:px-4">
+              <div className="w-full">
                 <Outlet />
               </div>
             </main>

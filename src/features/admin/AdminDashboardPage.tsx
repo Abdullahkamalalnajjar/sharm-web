@@ -176,7 +176,7 @@ function Hero({
             {t('اتوصل {n} أوردر لحد دلوقتي', { n: d.deliveredOrders.toLocaleString('en-US') })}
           </button>
         </div>
-        <div className="grid w-full max-w-md grid-cols-3 gap-2">
+        <div className="grid w-full max-w-2xl grid-cols-3 gap-2">
           {tiles.map((x) => (
             <button
               key={x.label}
@@ -256,8 +256,10 @@ function AttentionCard({
         </span>
       </div>
       {items.length === 0 ? (
-        <p className="mt-4 flex flex-1 items-center gap-2 rounded-2xl bg-success/10 px-4 py-3 text-sm font-bold text-ink">
-          <CircleCheck className="size-5 shrink-0 text-success" />
+        <p className="mt-4 flex flex-1 flex-col items-center justify-center gap-3 text-center text-sm font-bold text-ink-2">
+          <span className="grid size-14 place-items-center rounded-full bg-success/15">
+            <CircleCheck className="size-7 text-success" />
+          </span>
           {t('مفيش حاجة مستنياك دلوقتي')}
         </p>
       ) : (
