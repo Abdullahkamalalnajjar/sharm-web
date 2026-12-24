@@ -1,6 +1,7 @@
 // Italian translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const it: Record<string, string> = {
+  "تمسح البانر \"{title}\"؟": "Eliminare il banner \"{title}\"?",
   "مخفي: المنتجات مش ظاهرة": "Nascosto: prodotti non visibili",
   "البانر مش ظاهر للزبون: كل منتجاته مخفية": "I clienti non vedono il banner: tutti i suoi prodotti sono nascosti",
   "{n} منتج مش ظاهر للزبون": "{n} prodotti nascosti ai clienti",

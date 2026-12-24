@@ -76,6 +76,11 @@ export function AdminCategoryBannersPage() {
     .filter((g) => g.banners.length > 0);
   const full = filter !== null && countIn(filter) >= MAX_PER_CATEGORY;
 
+  async function remove(b: CategoryBanner) {
+    if (!(await confirm(t('تمسح البانر "{title}"؟', { title: b.title }), t('مسح')))) return;
+    if (await runAction(() => api.delete(`/api/admin/category-banners/${b.id}`), t('البانر اتمسح'))) refresh();
+  }
+
   async function toggle(b: CategoryBanner) {
     const ok = await runAction(
       () => api.put(`/api/admin/category-banners/${b.id}/active`, { isActive: !b.isActive }),
@@ -174,6 +179,16 @@ export function AdminCategoryBannersPage() {
                         >
                           <Pencil className="size-4" />
                           {t('تعديل')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => remove(b)}
+                          aria-label={t('مسح')}
+                          title={t('مسح')}
+                          className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-bold text-danger hover:bg-danger/10"
+                        >
+                          <Trash2 className="size-4" />
+                          {t('مسح')}
                         </button>
                       </div>
                     </SoftCard>

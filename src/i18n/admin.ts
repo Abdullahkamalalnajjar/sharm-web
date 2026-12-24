@@ -1,6 +1,7 @@
 // Translations for the admin pages (see src/lib/i18n.ts). Keys are the exact Arabic text in the code.
 
 export const en: Record<string, string> = {
+  "تمسح البانر \"{title}\"؟": "Delete the banner \"{title}\"?",
   "مخفي: المنتجات مش ظاهرة": "Hidden: products not shown",
   "البانر مش ظاهر للزبون: كل منتجاته مخفية": "Customers don't see this banner: all its products are hidden",
   "{n} منتج مش ظاهر للزبون": "{n} products hidden from customers",
@@ -336,6 +337,7 @@ export const en: Record<string, string> = {
 };
 
 export const ru: Record<string, string> = {
+  "تمسح البانر \"{title}\"؟": "Удалить баннер «{title}»?",
   "مخفي: المنتجات مش ظاهرة": "Скрыт: товары не видны",
   "البانر مش ظاهر للزبون: كل منتجاته مخفية": "Покупатели не видят баннер: все его товары скрыты",
   "{n} منتج مش ظاهر للزبون": "{n} товаров скрыто от покупателей",

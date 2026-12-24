@@ -1,6 +1,7 @@
 // Turkish translations for every page group (same Arabic keys as the en/ru maps; missing ones fall back to English).
 
 export const tr: Record<string, string> = {
+  "تمسح البانر \"{title}\"؟": "\"{title}\" bannerı silinsin mi?",
   "مخفي: المنتجات مش ظاهرة": "Gizli: ürünler görünmüyor",
   "البانر مش ظاهر للزبون: كل منتجاته مخفية": "Müşteriler bu bannerı görmüyor: tüm ürünleri gizli",
   "{n} منتج مش ظاهر للزبون": "{n} ürün müşterilerden gizli",
