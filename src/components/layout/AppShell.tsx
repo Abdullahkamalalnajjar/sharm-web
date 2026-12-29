@@ -134,8 +134,9 @@ export function AppShell() {
   useLiveNotifications();
 
   // Nested pages (store, order, checkout) keep the bar but never own an active tab.
+  // The admin has no bar: every admin page is in the menu (the header's button on phones, the sidebar on wide screens).
   const showBar =
-    items.some((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to))) || isHome;
+    !isAdmin && (items.some((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to))) || isHome);
 
   // On wide screens the admin's bar is just the actions, in the page's corner: the sidebar carries the brand.
   const header = (
@@ -143,7 +144,7 @@ export function AppShell() {
       className={clsx('glass sticky top-0 z-30 border-b border-line text-ink', 'lg:static lg:border-0 lg:bg-none lg:backdrop-filter-none')}
     >
         <div className={clsx('container-site flex min-h-[60px] items-center gap-2', 'lg:max-w-none')}>
-          {/* Phones have the bottom bar; a customer's phone header is full enough without the menu button. */}
+          {/* A customer's phone has the bottom bar, and a header full enough without the menu button. */}
           {isAdmin ? (
             <AdminMenuButton />
           ) : (

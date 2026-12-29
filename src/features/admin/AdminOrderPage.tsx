@@ -118,7 +118,7 @@ export function AdminOrderPage() {
   const storeNames = o?.stores.map((g) => localized(g.storeName, g.storeNameEn, g.storeNameRu, g.storeNameTr, g.storeNameIt)).join(' • ');
 
   return (
-    <div className="pb-20 md:pb-28 lg:pb-8">
+    <div className="pb-28 lg:pb-8">
       <AdminTitle
         back
         title={o ? t('أوردر #{n}', { n: o.number }) : t('الأوردر')}
@@ -268,8 +268,7 @@ export function AdminOrderPage() {
       )}
 
       {o && next && (
-        // Phones have the tab bar at the bottom: the button floats just above it.
-        <div className="fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-0 md:bg-gradient-to-t md:from-bg md:via-bg/95 md:to-transparent md:pt-4 md:pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg/95 to-transparent px-4 pt-4 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden">
           <div className="mx-auto max-w-3xl">
             <Button block variant={next.success ? 'success' : 'primary'} loading={busy} icon={<next.icon className="size-5" />} onClick={next.run}>
               {next.label}
