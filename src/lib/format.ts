@@ -47,6 +47,24 @@ export function formatDay(value: string | Date): string {
   return dateFormat('day', DAY).format(date);
 }
 
+/** "النهارده" / "امبارح" / the day, for the heading over a day's rows. */
+export function dayLabel(value: string | Date): string {
+  const date = typeof value === 'string' ? parseUtc(value) : value;
+  const now = new Date();
+  const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((midnight(now) - midnight(date)) / 86_400_000);
+  return days === 0 ? t('النهارده') : days === 1 ? t('امبارح') : formatDay(date);
+}
+
+/** "من ١٢ دقيقة": how long ago, for something that happened today. */
+export function timeAgo(value: string | Date): string {
+  const date = typeof value === 'string' ? parseUtc(value) : value;
+  const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
+  if (minutes < 1) return t('دلوقتي');
+  if (minutes < 60) return t('من {n} دقيقة', { n: minutes });
+  return t('من {n} ساعة', { n: Math.floor(minutes / 60) });
+}
+
 /** "١٠:٤٥ م": the time alone, for a place that already shows the day. */
 export function formatTime(value: string | Date): string {
   const date = typeof value === 'string' ? parseUtc(value) : value;

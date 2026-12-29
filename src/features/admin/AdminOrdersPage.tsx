@@ -8,7 +8,7 @@ import { AdminTitle } from '@/components/layout/AppShell';
 import { EmptyView, ErrorView, IconWell, Loading, SoftCard, StatusChip } from '@/components/ui';
 import { Roll } from '@/components/ui/Roll';
 import { OrderStatusBadge, OrderSummaryCard, ScheduledChip, needsDriver } from '@/features/orders/OrderWidgets';
-import { formatDay, formatPrice, formatTime, parseUtc } from '@/lib/format';
+import { dayLabel, formatPrice, formatTime, parseUtc, timeAgo } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
 import { orderStatus } from '@/lib/meta';
 import type { OrderStatus, OrderSummary } from '@/types';
@@ -31,21 +31,6 @@ const COLUMNS = 'grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_110p
 
 const waitingForStore = (o: OrderSummary) => o.status === 'Pending' && o.storeDecision === 'Pending';
 const missingDriver = (o: OrderSummary) => needsDriver(o, o.driverName != null);
-
-/** "النهارده" / "امبارح" / the day, for the heading over a day's orders. */
-function dayLabel(date: Date): string {
-  const now = new Date();
-  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()) / 86_400_000);
-  return days === 0 ? t('النهارده') : days === 1 ? t('امبارح') : formatDay(date);
-}
-
-/** "من ١٢ دقيقة": how long an open order has been waiting. */
-function ago(utc: string): string {
-  const minutes = Math.floor((Date.now() - parseUtc(utc).getTime()) / 60_000);
-  if (minutes < 1) return t('دلوقتي');
-  if (minutes < 60) return t('من {n} دقيقة', { n: minutes });
-  return t('من {n} ساعة', { n: Math.floor(minutes / 60) });
-}
 
 /** Every order in the app: what is open on top, a tab per status, then the orders by day (a table on wide screens, cards elsewhere). Defaults to new orders. */
 export function AdminOrdersPage() {
@@ -347,7 +332,7 @@ function OrderRow({ order: o, onClick }: { order: OrderSummary; onClick: () => v
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold text-ink tabular-nums">{formatTime(o.createdUtc)}</span>
           {/* An open order shows how long it has been waiting. */}
-          {meta.isActive && <span className="block truncate text-xs text-ink-3">{ago(o.createdUtc)}</span>}
+          {meta.isActive && <span className="block truncate text-xs text-ink-3">{timeAgo(o.createdUtc)}</span>}
         </span>
         <ChevronLeft className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink ltr:rotate-180" />
       </span>
