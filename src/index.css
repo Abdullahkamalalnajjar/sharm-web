@@ -199,9 +199,9 @@
   backdrop-filter: blur(26px) saturate(1.5);
 }
 
-/* The wine hero card: the one loud surface on a page. Its text is white in both palettes, so the ink,
-   hairline and status colors are set again inside it and ordinary content (rows, pills, prices) reads on wine. */
-@utility hero-wine {
+/* Anything standing on wine (the hero card, the sign-in page): its text is white in both palettes, so the ink,
+   hairline and status colors are set again inside it and ordinary content (rows, pills, fields) reads on wine. */
+@utility on-wine {
   --color-ink: #fff;
   --color-ink-2: rgb(255 255 255 / 0.84);
   --color-ink-3: rgb(255 255 255 / 0.64);
@@ -215,6 +215,11 @@
   --color-warning: #ffd27a;
   --color-danger: #ffb3b5;
   color: #fff;
+}
+
+/* The wine hero card: the one loud surface on a page. */
+@utility hero-wine {
+  @apply on-wine;
   background:
     radial-gradient(80% 120% at 100% 0%, rgb(255 190 170 / 0.28) 0%, transparent 60%),
     var(--hero-fill);
@@ -498,6 +503,23 @@
   }
 }
 
+/* The sign-in page's sky: small stars that brighten and dim, each in its own time. */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+}
+
+.twinkle {
+  animation: twinkle 4.5s ease-in-out infinite;
+}
+
 /* The sign-in page's scene: the genie and the tiles around him rise and settle, each from where it stands
    (--float-x keeps a centered thing centered, --float-tilt keeps a tile's lean). */
 @keyframes hero-float {
@@ -537,7 +559,8 @@
     transform: none;
   }
   /* Still, but where it stands: the transform is its place and its lean. */
-  .hero-float {
+  .hero-float,
+  .twinkle {
     animation: none;
   }
 }

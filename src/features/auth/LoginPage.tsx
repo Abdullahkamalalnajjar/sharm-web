@@ -11,7 +11,7 @@ import { homeFor } from '@/lib/session';
 import { useAuth } from '@/store/auth';
 import { useEntry } from '@/store/entry';
 
-import { LoginHero } from './LoginHero';
+import { LoginBackdrop, LoginScene } from './LoginHero';
 
 const TEST_ACCOUNTS = [
   { label: 'زبون', email: 'customer@sharm.app', password: 'Test123!' },
@@ -62,10 +62,13 @@ export function LoginPage() {
   }
 
   return (
-    // The whole screen, outside the site's shell (App.tsx). Two halves on wide screens: the brand's scene (the genie
-    // among the stores' categories) from edge to edge, and the form. One column (logo over the form) elsewhere.
-    <div className="grid min-h-dvh lg:grid-cols-2">
-      <LoginHero />
+    // The whole screen, outside the site's shell (App.tsx): one wine backdrop from edge to edge, in both palettes.
+    // On wide screens the genie's scene stands on one side of it and the form on the other, with no line between
+    // them; elsewhere the logo is over the form.
+    <div className="relative isolate min-h-dvh overflow-hidden bg-gradient-to-br from-brand-light via-brand to-brand-dark">
+      <LoginBackdrop />
+      <div className="grid min-h-dvh lg:grid-cols-2">
+      <LoginScene />
 
       <main className="flex min-h-dvh flex-col px-5 pb-8 pt-[max(env(safe-area-inset-top),14px)] lg:px-10">
         {/* The shell's header is not here, so its two buttons are. */}
@@ -73,15 +76,15 @@ export function LoginPage() {
           <ThemeButton />
           <LanguageButton />
         </div>
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-6">
+        {/* Everything here stands on the wine: white ink in both palettes. */}
+        <div className="on-wine mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-6">
           <div className="lg:hidden">
             <Logo />
           </div>
           <form onSubmit={submit} className="relative isolate mt-8 lg:mt-0">
-            {/* Two soft lights behind the card, for the glass to show. */}
-            <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-12 -z-10 size-56 rounded-full bg-brand-light/55 blur-3xl" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -end-14 -z-10 size-52 rounded-full bg-accent/30 blur-3xl" />
-            <div className="glass-clear flex flex-col gap-3.5 rounded-[32px] p-6 sm:p-7">
+            {/* A soft gold light behind the card, for the glass to show. */}
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -end-14 -z-10 size-52 rounded-full bg-accent/25 blur-3xl" />
+            <div className="flex flex-col gap-3.5 rounded-[32px] border border-white/20 bg-white/10 p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_24px_60px_rgb(40_8_16/0.35)] backdrop-blur-xl sm:p-7">
               <h2 className="mb-1 text-center text-lg font-extrabold text-ink">{t('تسجيل الدخول')}</h2>
               <TextField
                 name="email"
@@ -92,7 +95,7 @@ export function LoginPage() {
                 start={<Mail className="size-5" />}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
+                className="[&_input]:border-white/25 [&_input]:bg-white/10 [&_input:focus]:border-white/80"
               />
               <TextField
                 name="password"
@@ -108,10 +111,10 @@ export function LoginPage() {
                 }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
+                className="[&_input]:border-white/25 [&_input]:bg-white/10 [&_input:focus]:border-white/80"
               />
               {error && <InlineError message={error} />}
-              <Button type="submit" block loading={loading} className="mt-2">
+              <Button type="submit" block loading={loading} className="mt-2 bg-white! text-[#2a0e12]! shadow-none! hover:bg-white/90!">
                 {t('تسجيل الدخول')}
               </Button>
             </div>
@@ -136,7 +139,7 @@ export function LoginPage() {
                   setEmail(a.email);
                   setPassword(a.password);
                 }}
-                className="glass-clear h-9 rounded-full px-4 text-[13px] font-bold text-ink shadow-none! transition-colors hover:bg-surface-alt"
+                className="hero-tile h-9 rounded-full px-4 text-[13px] font-bold text-white transition-colors hover:bg-white/20"
               >
                 {t(a.label)}
               </button>
@@ -144,6 +147,7 @@ export function LoginPage() {
           </div>
         </div>
       </main>
+      </div>
     </div>
   );
 }

@@ -19,12 +19,60 @@ const SPOTS: { side: 'left' | 'right'; x: string; y: string; scale: number; tilt
 /** Shown until the categories load, and for good if they cannot be read: the same kinds of store, as icons. */
 const FALLBACK_ICONS = ['restaurant', 'supermarket', 'pharmacy', 'bakery', 'cafe', 'sweets'];
 
+/** The sky's stars: where each one is (percent of the page), how big, and when it starts to twinkle. */
+const STARS: { x: number; y: number; size: number; delay: number }[] = [
+  { x: 6, y: 14, size: 14, delay: 0 },
+  { x: 17, y: 71, size: 10, delay: 1.1 },
+  { x: 24, y: 9, size: 9, delay: 2.3 },
+  { x: 33, y: 88, size: 15, delay: 0.6 },
+  { x: 41, y: 22, size: 11, delay: 3.1 },
+  { x: 47, y: 62, size: 8, delay: 1.7 },
+  { x: 55, y: 6, size: 13, delay: 2.8 },
+  { x: 63, y: 93, size: 9, delay: 0.3 },
+  { x: 72, y: 16, size: 8, delay: 3.6 },
+  { x: 81, y: 4, size: 12, delay: 1.4 },
+  { x: 93, y: 12, size: 10, delay: 2 },
+  { x: 96, y: 58, size: 13, delay: 0.9 },
+  { x: 88, y: 95, size: 9, delay: 3.3 },
+  { x: 3, y: 46, size: 9, delay: 2.6 },
+];
+
 /**
- * The brand half of the sign-in page (wide screens): the genie rising in the middle, and around him what he
- * brings: the stores' categories (restaurants, the market, the pharmacy...) as floating tiles with the admin's
+ * The sign-in page's backdrop, behind everything and from edge to edge: the room's lights and a sky of small
+ * stars. The page itself is wine (LoginPage), so the form and the genie stand in one place, with no line between them.
+ */
+export function LoginBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <span className="absolute -start-32 -top-40 size-[34rem] rounded-full bg-white/14 blur-3xl" />
+      <span className="absolute -bottom-40 start-1/4 size-[36rem] rounded-full bg-accent/20 blur-3xl" />
+      <span className="absolute -end-24 top-1/4 size-[30rem] rounded-full bg-brand-light/40 blur-3xl" />
+      {STARS.map((s) => (
+        <svg
+          key={`${s.x}-${s.y}`}
+          viewBox="0 0 24 24"
+          className="twinkle absolute fill-highlight"
+          style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }}
+        >
+          <path d="M12 0C12.8 7.5 16.5 11.2 24 12 16.5 12.8 12.8 16.5 12 24 11.2 16.5 7.5 12.8 0 12 7.5 11.2 11.2 7.5 12 0Z" />
+        </svg>
+      ))}
+      {/* Phones have no room for the scene: the genie stays as a faint figure at the foot of the page. */}
+      <img
+        src="/genie.webp"
+        alt=""
+        className="absolute bottom-0 left-1/2 h-[44dvh] w-auto max-w-none -translate-x-1/2 opacity-[0.16] [mask-image:linear-gradient(to_bottom,black_55%,transparent)] lg:hidden"
+      />
+    </div>
+  );
+}
+
+/**
+ * The sign-in page's scene (wide screens), on the page's own backdrop: the genie rising, and around him what
+ * he brings: the stores' categories (restaurants, the market, the pharmacy...) as floating tiles with the admin's
  * own pictures. The name and the line sit over the scene.
  */
-export function LoginHero() {
+export function LoginScene() {
   // The home's categories, the main ones with a picture first; nothing here needs an account.
   const categories = useStoreCategories().data ?? [];
   const pictured = categories.filter((c) => c.imageUrl).slice(0, SPOTS.length);
@@ -34,11 +82,7 @@ export function LoginHero() {
       : FALLBACK_ICONS.map((icon) => ({ key: icon, label: categoryLook(icon).hint, imageUrl: null, icon }));
 
   return (
-    <aside className="relative isolate hidden min-h-dvh flex-col overflow-hidden bg-gradient-to-br from-brand-light via-brand to-brand-dark text-white lg:flex">
-      {/* The room's lights: a pale one over the name, a gold one behind the genie. */}
-      <span aria-hidden="true" className="pointer-events-none absolute -start-24 -top-28 -z-10 size-[26rem] rounded-full bg-white/15 blur-3xl" />
-      <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -end-20 -z-10 size-[30rem] rounded-full bg-accent/30 blur-3xl" />
-
+    <aside className="relative hidden min-h-dvh flex-col text-white lg:flex">
       <div className="relative z-10 flex flex-col items-center px-10 pt-[clamp(1.75rem,6vh,3.5rem)] text-center">
         <img src="/logo.png" alt="" width={84} height={84} className="size-[84px] rounded-[26px] shadow-[0_18px_44px_rgb(0_0_0/0.35)] ring-1 ring-white/25" />
         <h1 className="mt-4 text-[clamp(2.25rem,3.4vw,3.25rem)] font-black leading-tight">MARID Egypt</h1>
@@ -47,7 +91,9 @@ export function LoginHero() {
 
       {/* The scene: fills what the name leaves of the half. Its sides are the screen's, not the text's, so it reads the same in Arabic. */}
       <div dir="ltr" className="relative min-h-0 flex-1">
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-[6%] left-1/2 aspect-square h-[78%] -translate-x-1/2 rounded-full bg-accent/30 blur-3xl" />
+        {/* A gold light behind him. */}
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-[8%] left-1/2 aspect-square h-[74%] -translate-x-1/2 rounded-full bg-accent/30 blur-3xl" />
+        {/* His tail fades out in the picture itself (a mask here would cut his shadow off at the picture's box). */}
         <img
           src="/genie.webp"
           alt=""
@@ -81,8 +127,6 @@ export function LoginHero() {
             </span>
           );
         })}
-        {/* The genie's tail fades into the floor. */}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[16%] bg-gradient-to-t from-brand-dark to-transparent" />
       </div>
     </aside>
   );
