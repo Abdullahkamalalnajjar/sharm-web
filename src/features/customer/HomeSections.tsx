@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import {
   ArrowLeft,
-  BookmarkCheck,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -9,6 +8,7 @@ import {
   Clock,
   Flame,
   MapPin,
+  Navigation,
   Search,
   SlidersHorizontal,
   UtensilsCrossed,
@@ -24,7 +24,7 @@ import { useDeliveryLocation } from '@/api/queries';
 import { formatPrice, storeStatusLabel } from '@/lib/format';
 import type { HomeOffer } from '@/lib/home-content';
 import { t } from '@/lib/i18n';
-import { AppImage, Button, Chip, CountPill, Sheet, Switch } from '@/components/ui';
+import { AppImage, Button, Chip, Sheet, Switch } from '@/components/ui';
 import { localized } from '@/lib/localized';
 import { SHARM_AREAS, categoryLook, categoryOf } from '@/lib/meta';
 import { useBrowse } from '@/store/ui';
@@ -32,7 +32,7 @@ import { flattenCategories, mainCategoryOf } from '@/lib/categories';
 import type { NearbyStore, StoreCategory } from '@/types';
 
 import { isRtl, useOpenCustomOrder } from './Showcase';
-import { Cover, OpenStoreCard, StoreDiscountBadge } from './StoreBits';
+import { Cover, StoreCard, StoreDiscountBadge } from './StoreBits';
 
 // ---------- Building blocks ----------
 
@@ -47,25 +47,44 @@ export function SectionTitle({ icon: Icon, children, className }: { icon: Lucide
   );
 }
 
-export function SectionHead({ title, icon, action, onAction, to }: { title: string; icon: LucideIcon; action?: string; onAction?: () => void; to?: string }) {
+/** A section's heading: its icon and title, an optional muted count beside it, and a "see all" link at the end. */
+export function SectionHead({
+  title,
+  icon,
+  count,
+  action,
+  onAction,
+  to,
+}: {
+  title: string;
+  icon: LucideIcon;
+  count?: string;
+  action?: string;
+  onAction?: () => void;
+  to?: string;
+}) {
+  const arrow = <ArrowLeft className="size-3.5 ltr:-scale-x-100" />;
   const link = action ? (
     to ? (
       <Link to={to} className="section-link">
         {action}
-        <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
+        {arrow}
       </Link>
     ) : (
       <button type="button" onClick={onAction} className="section-link">
         {action}
-        <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
+        {arrow}
       </button>
     )
   ) : null;
   return (
-    <div className="mb-3 flex items-center justify-between gap-2">
-      <SectionTitle icon={icon} className="min-w-0">
-        {title}
-      </SectionTitle>
+    <div className="mb-3.5 flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-baseline gap-2">
+        <SectionTitle icon={icon} className="min-w-0">
+          <span className="truncate">{title}</span>
+        </SectionTitle>
+        {count && <span className="shrink-0 text-[13px] font-semibold text-ink-3">{count}</span>}
+      </div>
       {link}
     </div>
   );
@@ -168,10 +187,10 @@ export function CategoryArc({ categories }: { categories: StoreCategory[] }) {
   const setCategoryId = useBrowse((s) => s.setCategoryId);
   const selectedMain = mainCategoryOf(categories, categoryId)?.id ?? null;
   return (
-    <section className="container-site mt-5" aria-label={t('الأقسام')}>
+    <section className="container-site mt-6" aria-label={t('الأقسام')}>
       {/* Like the apps: every category as a photo tile in one row (scrolls on narrow screens). */}
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
-        <CategoryTile label={t('الكل')} selected={selectedMain === null} onClick={() => setCategoryId(null)} icon={UtensilsCrossed} color="var(--color-brand)" />
+      <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-2 pt-1 md:mx-0 md:flex-wrap md:justify-center md:gap-3.5 md:px-0">
+        <CategoryTile label={t('الكل')} selected={selectedMain === null} onClick={() => setCategoryId(null)} icon={UtensilsCrossed} color="var(--color-brand-ink)" />
         {categories.map((c) => {
           const look = categoryLook(c.icon);
           return (
@@ -207,20 +226,20 @@ function CategoryTile({
   onClick: () => void;
 }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={selected} className="group flex w-[92px] shrink-0 flex-col items-center gap-1.5 md:w-[104px]">
+    <button type="button" onClick={onClick} aria-pressed={selected} className="group flex w-[84px] shrink-0 flex-col items-center gap-2 md:w-[96px]">
       <span
         className={clsx(
-          'relative grid size-[84px] place-items-center overflow-hidden rounded-[22px] border-[3px] bg-brand-dark shadow-[0_4px_12px_rgb(0_0_0/0.18)] transition-transform group-hover:-translate-y-0.5 md:size-[96px]',
-          selected ? 'border-accent ring-2 ring-accent/40' : 'border-brand',
+          'relative grid size-[76px] place-items-center overflow-hidden rounded-[24px] border bg-surface shadow-card transition-all group-hover:-translate-y-0.5 group-hover:shadow-card-hover md:size-[88px]',
+          selected ? 'border-accent ring-2 ring-accent' : 'border-line',
         )}
       >
         {imageUrl ? (
-          <AppImage url={imageUrl} alt={label} fallback={<Icon className="size-9" style={{ color }} />} className="absolute inset-0" />
+          <AppImage url={imageUrl} alt={label} fallback={<Icon className="size-8" style={{ color }} />} className="absolute inset-0" />
         ) : (
-          <Icon className="size-9 text-white" />
+          <Icon className="size-8" style={{ color }} />
         )}
       </span>
-      <span className={clsx('max-w-full truncate text-[13px]', selected ? 'font-extrabold text-brand-ink' : 'font-semibold text-ink')}>{label}</span>
+      <span className={clsx('max-w-full truncate text-[12.5px]', selected ? 'font-extrabold text-ink' : 'font-semibold text-ink-2')}>{label}</span>
     </button>
   );
 }
@@ -302,6 +321,72 @@ function useSlider(count: number) {
   return { ref, index, next: () => by(1), prev: () => by(-1) };
 }
 
+// ---------- Picture slider ----------
+
+/** One wide picture of a slider; without `onOpen` it is not a button. */
+export interface Slide {
+  id: number;
+  title: string;
+  imageUrl: string | null;
+  onOpen?: () => void;
+}
+
+/**
+ * Wide pictures side by side: one at a time on phones, two from tablets. They move on by themselves every
+ * 5 seconds (paused under the mouse) and start again after the last. A single picture stays a readable size
+ * instead of stretching over the page.
+ */
+export function PictureSlider({ slides, label }: { slides: Slide[]; label: string }) {
+  const slider = useSlider(slides.length);
+  const [paused, setPaused] = useState(false);
+  const many = slides.length > 1;
+
+  useEffect(() => {
+    if (!many || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      const el = slider.ref.current;
+      if (!el) return;
+      // At the end (two pictures show at once on wide screens, so the last index is never reached there): back to the first.
+      if (Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 4) el.scrollTo({ left: 0, behavior: 'smooth' });
+      else slider.next();
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [many, paused, slider]);
+
+  if (slides.length === 0) return null;
+  return (
+    <div role="group" aria-label={label} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} className={clsx(!many && 'md:max-w-[640px]')}>
+      <div className="group relative -mx-3 sm:mx-0">
+        <div ref={slider.ref} className="slider-track gap-3 px-[5%] scroll-px-[5%] sm:px-0 sm:scroll-px-0">
+          {slides.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              disabled={!b.onOpen}
+              onClick={b.onOpen}
+              aria-label={b.title}
+              className={clsx(
+                'relative aspect-[2.1/1] snap-start overflow-hidden rounded-[22px] border border-line bg-surface-alt shadow-card disabled:cursor-default',
+                many ? 'flex-[0_0_90%] md:flex-[0_0_calc(50%-0.375rem)]' : 'flex-[0_0_90%] sm:flex-[0_0_100%]',
+              )}
+            >
+              <AppImage url={b.imageUrl} alt={b.title} fallback={null} className="absolute inset-0" />
+            </button>
+          ))}
+        </div>
+        {many && <SliderArrows onPrev={slider.prev} onNext={slider.next} />}
+      </div>
+      {many && (
+        <div className="mt-2.5 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
+          {slides.map((b, i) => (
+            <span key={b.id} className={clsx('h-1.5 rounded-full transition-all', i === slider.index ? 'w-[18px] bg-brand-ink' : 'w-1.5 bg-surface-high')} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ---------- Ad banners ----------
 
 /** A paid banner the admin placed at the top of the home (GET /api/banners). */
@@ -314,28 +399,10 @@ interface HomeBanner {
   linkUrl: string | null;
 }
 
-/**
- * The stores' paid ads at the top of the home, in the admin's order: wide pictures that move on by
- * themselves (paused under the mouse), opening the banner's offer, store or link. Hidden when there are none.
- */
+/** The stores' paid ads at the top of the home, in the admin's order, opening the banner's offer, store or link. Hidden when there are none. */
 export function AdBanners() {
   const banners = useQuery({ queryKey: ['banners'], queryFn: () => api.get<HomeBanner[]>('/api/banners'), staleTime: 60_000 }).data ?? [];
-  const slider = useSlider(banners.length);
   const navigate = useNavigate();
-  const [paused, setPaused] = useState(false);
-
-  // Moves on every 5 seconds, back to the first after the last.
-  useEffect(() => {
-    if (banners.length < 2 || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => {
-      const el = slider.ref.current;
-      if (!el) return;
-      if (slider.index >= banners.length - 1) el.scrollTo({ left: 0, behavior: 'smooth' });
-      else slider.next();
-    }, 5000);
-    return () => window.clearInterval(id);
-  }, [banners.length, paused, slider]);
-
   if (banners.length === 0) return null;
 
   const open = (b: HomeBanner) => {
@@ -346,169 +413,124 @@ export function AdBanners() {
   };
 
   return (
-    <section className="container-site mt-4" aria-label={t('إعلانات')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="group relative -mx-3 sm:mx-0">
-        <div ref={slider.ref} className="slider-track gap-3 px-[5%] sm:px-0 scroll-px-[5%] sm:scroll-px-0">
-          {banners.map((b) => {
-            const tappable = !!(b.offerId || b.storeId || b.linkUrl);
-            return (
-              <button
-                key={b.id}
-                type="button"
-                disabled={!tappable}
-                onClick={() => open(b)}
-                aria-label={b.title}
-                className="relative aspect-[2.1/1] flex-[0_0_90%] snap-start overflow-hidden rounded-[18px] bg-surface-alt shadow-[0_4px_12px_rgb(0_0_0/0.15)] disabled:cursor-default md:flex-[0_0_calc(50%-0.375rem)]"
-              >
-                <AppImage url={b.imageUrl} alt={b.title} fallback={null} className="absolute inset-0" />
-              </button>
-            );
-          })}
-        </div>
-        {banners.length > 1 && <SliderArrows onPrev={slider.prev} onNext={slider.next} />}
-      </div>
-      {banners.length > 1 && (
-        <div className="mt-2 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
-          {banners.map((b, i) => (
-            <span key={b.id} className={clsx('h-1.5 rounded-full transition-all', i === slider.index ? 'w-[18px] bg-brand' : 'w-1.5 bg-line')} />
-          ))}
-        </div>
-      )}
+    <section className="container-site mt-4">
+      <PictureSlider
+        label={t('إعلانات')}
+        slides={banners.map((b) => ({ id: b.id, title: b.title, imageUrl: b.imageUrl, onOpen: b.offerId || b.storeId || b.linkUrl ? () => open(b) : undefined }))}
+      />
     </section>
   );
 }
 
-// ---------- Offers carousel ----------
+// ---------- Promo cards ----------
 
+/** "أحدث العروض": what the app offers besides the stores, a compact card each (its icon, a line over the title, a line under it). */
 export function OffersCarousel({ offers, categories }: { offers: HomeOffer[]; categories: StoreCategory[] }) {
-  const slider = useSlider(offers.length);
   const setCategoryId = useBrowse((s) => s.setCategoryId);
   const openCustomOrder = useOpenCustomOrder();
   // An offer points at a category by its icon; if that category is gone it shows everything.
   const categoryFor = (icon: string | null) => (icon === null ? null : (categories.find((c) => c.icon === icon)?.id ?? null));
   return (
-    <section className="container-site mt-1">
+    <section className="container-site mt-10">
       <SectionHead title={t('أحدث العروض')} icon={Flame} />
-      <div className="group relative -mx-3 sm:mx-0">
-        <div ref={slider.ref} className="slider-track gap-3 px-[9%] sm:px-0 scroll-px-[9%] sm:scroll-px-0">
-          {offers.map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              onClick={() => (o.kind === 'custom-order' ? openCustomOrder() : setCategoryId(categoryFor(o.categoryIcon)))}
-              aria-label={t(o.title)}
-              className="relative aspect-[1.9/1] flex-[0_0_82%] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-brand/70 text-start shadow-[0_4px_12px_rgb(0_0_0/0.15)] md:aspect-[2.25/1] md:flex-[0_0_calc(50%-0.375rem)]"
-              style={{ background: o.gradient }}
+      {/* Three across where there is room; two rows before that, the first card over both columns. */}
+      <div className="grid gap-3 sm:grid-cols-2 sm:[&>*:first-child]:col-span-2 xl:grid-cols-3 xl:[&>*:first-child]:col-span-1">
+        {offers.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => (o.kind === 'custom-order' ? openCustomOrder() : setCategoryId(categoryFor(o.categoryIcon)))}
+            className="card lift group flex min-w-0 items-center gap-3.5 rounded-[24px] p-4 text-start md:p-5"
+          >
+            <span
+              className="relative grid size-[52px] shrink-0 place-items-center overflow-hidden rounded-2xl md:size-14"
+              style={{ background: `color-mix(in srgb, ${o.color} 16%, transparent)`, color: o.color }}
             >
-              {o.image ? (
-                <img src={o.image} alt={t(o.title)} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-              ) : (
-                <>
-                  <span className="absolute -end-10 -bottom-12 size-48 rounded-full bg-white/10" />
-                  <span
-                    className={clsx('absolute end-3 bottom-2 text-[68px] leading-none drop-shadow-lg md:text-[110px]', o.kind === 'custom-order' && '-rotate-12')}
-                    aria-hidden="true"
-                  >
-                    {o.emoji}
-                  </span>
-                  <span className="absolute inset-0 flex flex-col justify-center gap-1 p-4 pe-24 text-white md:p-6 md:pe-40">
-                    <span className="self-start rounded-md bg-white/20 px-2 py-0.5 text-[11px] font-bold">{t(o.subtitle)}</span>
-                    <span className="text-[17px] font-black leading-tight sm:text-[20px] md:text-[28px]">{t(o.title)}</span>
-                    {o.line ? (
-                      <span className="text-[12px] font-semibold leading-snug sm:text-[13px] md:text-[16px]">
-                        {t(o.line)}
-                        {o.highlight && <span className="text-[14px] font-black text-highlight sm:text-[15px] md:text-[20px]">{t(o.highlight)}</span>}
-                      </span>
-                    ) : (
-                      o.highlight && <span className="text-[17px] font-extrabold text-highlight md:text-[24px]">{t(o.highlight)}</span>
-                    )}
-                    {o.button && (
-                      <span className="mt-1 self-start rounded-full bg-white px-4 py-1 text-[12.5px] font-extrabold text-brand-dark shadow-sm md:text-sm">
-                        {t(o.button)}
-                      </span>
-                    )}
-                  </span>
-                </>
-              )}
-              {o.endsAt && (
-                <span className="absolute bottom-0 start-0 z-[1] rounded-te-xl bg-highlight px-3 py-0.5 text-[0.85rem] font-extrabold text-[#2b1d00]">
-                  {t('ينتهي {date}', { date: o.endsAt })}
+              {o.image ? <img src={o.image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /> : <o.icon className="size-6 md:size-7" strokeWidth={1.9} />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11.5px] font-bold leading-snug text-ink-3">{t(o.subtitle)}</span>
+              <span className="mt-0.5 block text-[15.5px] font-extrabold leading-snug text-ink md:text-[17px]">{t(o.title)}</span>
+              {(o.line || o.highlight) && (
+                <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">
+                  {o.line && t(o.line)}
+                  {o.highlight && (
+                    <span className="font-extrabold" style={{ color: o.color }}>
+                      {t(o.highlight)}
+                    </span>
+                  )}
                 </span>
               )}
-            </button>
-          ))}
-        </div>
-        {offers.length > 1 && <SliderArrows onPrev={slider.prev} onNext={slider.next} />}
-      </div>
-    </section>
-  );
-}
-
-// ---------- Daily offers ----------
-
-/** "العروض اليومية": the offers' cards, moving on by themselves like in the apps; hidden when there are none. */
-// The daily offers section lives in DailyOffers.tsx.
-export { DailyOffersRow } from './DailyOffers';
-
-// ---------- Open now ----------
-
-/** "مفتوح دلوقتي": open stores first, then the closed ones marked closed instead of disappearing. */
-export function OpenNowCarousel({ stores, onAll }: { stores: NearbyStore[]; onAll: () => void }) {
-  const open = stores.filter((s) => s.isOpen);
-  const list = [...open, ...stores.filter((s) => !s.isOpen)];
-  if (list.length === 0) return null;
-  return (
-    <section className="container-site mt-8">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <SectionTitle icon={Clock} className="min-w-0">
-            {t('مفتوح دلوقتي')}
-          </SectionTitle>
-          <CountPill>{t('{n} محل', { n: open.length })}</CountPill>
-        </div>
-        <button type="button" onClick={onAll} className="section-link">
-          {t('شوف الكل')}
-          <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
-        </button>
-      </div>
-      <div className="no-scrollbar -mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-1 scroll-px-3 sm:mx-0 sm:px-0">
-        {list.map((s) => (
-          <OpenStoreCard key={s.id} store={s} />
+              {o.endsAt && <span className="mt-1.5 inline-block rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-bold text-warning">{t('ينتهي {date}', { date: o.endsAt })}</span>}
+            </span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink-2 transition-colors group-hover:border-transparent group-hover:bg-brand group-hover:text-white">
+              <ArrowLeft className="size-4 ltr:-scale-x-100" />
+            </span>
+          </button>
         ))}
       </div>
     </section>
   );
 }
 
-// ---------- Purple panel: nearest stores ----------
+// ---------- Open now ----------
+
+/** "مفتوح دلوقتي": the open stores in a row, then the closed ones marked closed instead of disappearing. */
+export function OpenNowCarousel({ stores, onAll }: { stores: NearbyStore[]; onAll: () => void }) {
+  const open = stores.filter((s) => s.isOpen);
+  const list = [...open, ...stores.filter((s) => !s.isOpen)];
+  if (list.length === 0) return null;
+  return (
+    <section className="container-site mt-10">
+      <SectionHead title={t('مفتوح دلوقتي')} icon={Clock} count={t('{n} محل', { n: open.length })} action={t('شوف الكل')} onAction={onAll} />
+      <div className="card-row">
+        {list.map((s) => (
+          <div key={s.id} className="w-[210px] sm:w-[232px]">
+            <StoreCard store={s} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ---------- Nearest stores ----------
 
 export function PlaceTile({ store }: { store: NearbyStore }) {
   const meta = categoryOf(store);
   return (
     <Link
       to={`/store/${store.id}`}
-      className="tile-scrim group/tile relative block aspect-[16/10] overflow-hidden rounded-[15px] bg-black/20 text-white shadow-[0_3px_10px_rgb(0_0_0/0.15)]"
+      className="tile-scrim group/tile relative block aspect-[16/10] overflow-hidden rounded-[22px] border border-line bg-black/20 text-white shadow-card"
     >
       <div className={clsx('absolute inset-0 transition-transform duration-300 group-hover/tile:scale-[1.04]', !store.isOpen && 'opacity-50 grayscale-[0.4]')}>
         <Cover category={store} logoUrl={store.coverUrl ?? store.logoUrl} />
       </div>
-      <span className="absolute top-2 end-2 z-[1] grid size-[46px] place-items-center overflow-hidden rounded-xl border-2 border-white bg-white" style={{ color: meta.color }}>
-        <meta.Icon className="size-6" />
-      </span>
       <span
         className={clsx(
-          'absolute top-2 start-2 z-[1] rounded-[5px] px-1.5 py-px text-[0.8rem] font-extrabold',
-          store.isOpen ? 'bg-highlight text-[#3a2600]' : 'bg-black/70 text-white',
+          'absolute top-2.5 start-2.5 z-[1] inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold backdrop-blur-sm',
+          store.isOpen ? 'bg-black/55 text-white' : 'bg-black/70 text-white/85',
         )}
       >
-        {store.isOpen
-          ? store.minOrderAmount > 0
-            ? t('أقل طلب {p}', { p: formatPrice(store.minOrderAmount) })
-            : t('مفتوح')
-          : storeStatusLabel(store)}
+        <span className={clsx('size-1.5 shrink-0 rounded-full', store.isOpen ? 'bg-success' : 'bg-white/50')} />
+        {store.isOpen ? (store.minOrderAmount > 0 ? t('أقل طلب {p}', { p: formatPrice(store.minOrderAmount) }) : t('مفتوح')) : storeStatusLabel(store)}
       </span>
-      <StoreDiscountBadge store={store} className="absolute bottom-9 start-3 z-[1]" />
-      <span className="absolute inset-x-3 bottom-2 z-[1] truncate text-[1.1rem] font-black [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]">{localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}</span>
+      <StoreDiscountBadge store={store} className="absolute top-2.5 end-2.5 z-[1] !px-2 !py-0.5 !text-[11px]" />
+      <span className="absolute inset-x-3.5 bottom-2.5 z-[1]">
+        <span className="block truncate text-[16px] font-extrabold [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]">
+          {localized(store.name, store.nameEn, store.nameRu, store.nameTr, store.nameIt)}
+        </span>
+        <span className="flex items-center gap-1 text-[12px] font-semibold text-white/85">
+          <meta.Icon className="size-3.5 shrink-0" />
+          <span className="truncate">{meta.label}</span>
+          {store.distanceKm !== null && (
+            <>
+              <Navigation className="ms-1.5 size-3 shrink-0" />
+              <span className="shrink-0">{t('{n} كم', { n: store.distanceKm.toFixed(1) })}</span>
+            </>
+          )}
+        </span>
+      </span>
     </Link>
   );
 }
@@ -516,29 +538,14 @@ export function PlaceTile({ store }: { store: NearbyStore }) {
 export function NearestPanel({ stores, onAll }: { stores: NearbyStore[]; onAll: () => void }) {
   if (stores.length === 0) return null;
   return (
-    <section className="container-site mt-8">
-      <div className="rounded-[24px] border border-line bg-surface p-[0.9rem] pb-4 shadow-card sm:p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <h2 className="section-title min-w-0 flex-1">
-            <span className="section-title-icon">
-              <BookmarkCheck className="size-4" />
-            </span>
-            {t('الأقرب ليك')}
-          </h2>
-          <button
-            type="button"
-            onClick={onAll}
-            aria-label={t('عرض الكل')}
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:bg-surface-alt hover:text-ink"
-          >
-            <ArrowLeft className="size-5 rtl:-scale-x-100" />
-          </button>
-        </div>
-        <div className="h-scroll pb-1">
-          {stores.map((s) => (
-            <PlaceTile key={s.id} store={s} />
-          ))}
-        </div>
+    <section className="container-site mt-10">
+      <SectionHead title={t('الأقرب ليك')} icon={Navigation} action={t('عرض الكل')} onAction={onAll} />
+      <div className="card-row">
+        {stores.map((s) => (
+          <div key={s.id} className="w-[240px] sm:w-[272px]">
+            <PlaceTile store={s} />
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -551,7 +558,7 @@ export function AreaGrid({ currentTitle }: { currentTitle: string | undefined })
   const setSelection = useBrowse((s) => s.setSelection);
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   return (
-    <section className="container-site mt-8">
+    <section className="container-site mt-10">
       <SectionTitle icon={MapPin} className="mb-3.5">
         {t('مناطق تانية')}
       </SectionTitle>

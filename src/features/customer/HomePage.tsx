@@ -3,7 +3,7 @@ import { HomeCoupons } from './HomeCoupons';
 import { useRef } from 'react';
 
 import { useDeliveryLocation, useStores, useStoreCategories } from '@/api/queries';
-import { Button, EmptyView, ErrorView, Loading, CountPill } from '@/components/ui';
+import { Button, EmptyView, ErrorView, Loading } from '@/components/ui';
 import { HOME_OFFERS } from '@/lib/home-content';
 import { t, tIn } from '@/lib/i18n';
 import { categoryIdsFor, flattenCategories, mainCategoryOf } from '@/lib/categories';
@@ -12,7 +12,8 @@ import { useBrowse } from '@/store/ui';
 import { ScreenshotGuard } from '@/components/ScreenshotGuard';
 
 import { CategoryBanners } from './CategoryBanners';
-import { AdBanners, AreaGrid, CategoryArc, DailyOffersRow, SubCategoryChips, HomeHeader, NearestPanel, OffersCarousel, OpenNowCarousel, SectionHead } from './HomeSections';
+import { DailyOffersRow } from './DailyOffers';
+import { AdBanners, AreaGrid, CategoryArc, SubCategoryChips, HomeHeader, NearestPanel, OffersCarousel, OpenNowCarousel, SectionHead } from './HomeSections';
 import { SHOWCASE_GRID } from './Showcase';
 import { StoreCard } from './StoreBits';
 
@@ -99,10 +100,11 @@ export function HomePage() {
             </>
           )}
 
-          <section ref={listRef} className="container-site mt-8 scroll-mt-20">
+          <section ref={listRef} className="container-site mt-10 scroll-mt-20">
             <SectionHead
               title={listTitle}
               icon={Store}
+              count={list.length > 0 ? t('{n} محل', { n: list.length }) : undefined}
               action={filtering ? t('امسح الفلتر') : undefined}
               onAction={filtering ? clearFilters : undefined}
             />
@@ -129,16 +131,11 @@ export function HomePage() {
                 }
               />
             ) : (
-              <>
-                <div className="-mt-1 mb-3">
-                  <CountPill>{t('{n} محل', { n: list.length })}</CountPill>
-                </div>
-                <div className={SHOWCASE_GRID}>
-                  {list.map((s) => (
-                    <StoreCard key={s.id} store={s} />
-                  ))}
-                </div>
-              </>
+              <div className={SHOWCASE_GRID}>
+                {list.map((s) => (
+                  <StoreCard key={s.id} store={s} />
+                ))}
+              </div>
             )}
           </section>
         </>

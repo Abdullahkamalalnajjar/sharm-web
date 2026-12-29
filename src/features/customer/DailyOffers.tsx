@@ -1,24 +1,21 @@
-import clsx from 'clsx';
-import { ChevronLeft, Flame, Plus, Sandwich } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Flame, Plus, Sandwich } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { useDailyOfferProducts, useOffers } from '@/api/queries';
 import { AppImage, EmptyView, ErrorView, Loading } from '@/components/ui';
 import { PageHeader } from '@/components/layout/AppShell';
-import { discountLabel } from '@/lib/format';
+import { discountLabel, resolveImageUrl } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
 import { localized } from '@/lib/localized';
 import type { OfferProduct } from '@/types';
 
+import { SectionHead } from './HomeSections';
 import { DiscountedPrice, ShowcaseAction, ShowcaseCard, productPrices } from './Showcase';
 
-const EVERY_MS = 5000;
-
 /**
- * "العروض اليومية" on the home: a bar with the title and "شوف الكل", the admin's offers' photos in turn (each
- * opening its offer), and under them the daily offers' products: the offers' products plus every discounted
- * product in any store. Hidden when there is nothing to show.
+ * "العروض اليومية" on the home: the admin's offers' pictures in a row (each opening its offer), and under them
+ * the daily offers' products: the offers' products plus every discounted product in any store. Hidden when
+ * there is nothing to show.
  */
 export function DailyOffersRow() {
   const offers = useOffers().data ?? [];
@@ -27,77 +24,53 @@ export function DailyOffersRow() {
   if (offers.length === 0 && list.length === 0 && !products.isLoading) return null;
 
   return (
-    <section className="container-site mt-8">
-      <div className="overflow-hidden rounded-3xl bg-surface shadow-card">
-        <div className="flex items-center gap-2 bg-brand-dark px-4 py-2.5 text-white">
-          <Flame className="size-5 text-accent" />
-          <h2 className="flex-1 truncate text-lg font-extrabold">{t('العروض اليومية')}</h2>
-          <Link
-            to="/daily-offers"
-            className="flex items-center gap-1 rounded-full border border-white/60 bg-white/15 px-3.5 py-1 text-sm font-bold hover:bg-white/25"
-          >
-            {t('شوف الكل')}
-            <ChevronLeft className="size-4 ltr:rotate-180" />
-          </Link>
-        </div>
-        {offers.length > 0 && <OffersBanner offers={offers} />}
-        <div className="no-scrollbar flex gap-3 overflow-x-auto p-3.5">
-          {products.isLoading
-            ? Array.from({ length: 5 }, (_, i) => <div key={i} className="h-56 w-40 shrink-0 animate-pulse rounded-2xl bg-surface-alt" />)
-            : list.map((p) => (
-                <div key={p.product.id} className="w-40 shrink-0 sm:w-44">
-                  <DailyProductCard item={p} />
-                </div>
-              ))}
-        </div>
+    <section className="container-site mt-10">
+      <SectionHead title={t('العروض اليومية')} icon={Flame} action={t('شوف الكل')} to="/daily-offers" />
+      <div className="flex flex-col gap-3">
+        {offers.length > 0 && (
+          <div className="card-row">
+            {offers.map((o) => (
+              <OfferTile key={o.id} id={o.id} title={localized(o.title, o.titleEn, o.titleRu, o.titleTr, o.titleIt)} imageUrl={o.imageUrl} />
+            ))}
+          </div>
+        )}
+        {(products.isLoading || list.length > 0) && (
+          <div className="card-row">
+            {products.isLoading
+              ? Array.from({ length: 5 }, (_, i) => <div key={i} className="h-56 w-40 animate-pulse rounded-[26px] bg-surface-alt" />)
+              : list.map((p) => (
+                  <div key={p.product.id} className="w-40 sm:w-44">
+                    <DailyProductCard item={p} />
+                  </div>
+                ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-/** The offers' photos as a wide banner, moving on every few seconds (paused while hovered), with dots. */
-function OffersBanner({ offers }: { offers: { id: number; imageUrl: string | null; title: string }[] }) {
-  const [page, setPage] = useState(0);
-  const hovered = useRef(false);
-  const n = offers.length;
-
-  useEffect(() => {
-    if (n < 2) return;
-    const id = window.setInterval(() => !hovered.current && setPage((p) => (p + 1) % n), EVERY_MS);
-    return () => window.clearInterval(id);
-  }, [n]);
-
+/**
+ * An offer's picture as a tile. The pictures come in every shape (tall, square), so the whole picture is shown,
+ * over a blurred copy of itself that fills what the tile has left around it; nothing is cut off.
+ */
+function OfferTile({ id, title, imageUrl }: { id: number; title: string; imageUrl: string | null }) {
+  const src = resolveImageUrl(imageUrl);
   return (
-    <div
-      className="relative aspect-[2.3] max-h-[320px] w-full overflow-hidden bg-brand-dark md:aspect-[3.6]"
-      onMouseEnter={() => (hovered.current = true)}
-      onMouseLeave={() => (hovered.current = false)}
+    <Link
+      to={`/offers/${id}`}
+      aria-label={title}
+      className="group relative block aspect-[4/5] w-[200px] overflow-hidden rounded-[22px] border border-line bg-surface-alt shadow-card transition-shadow hover:shadow-card-hover sm:w-[236px]"
     >
-      {offers.map((o, i) => (
-        <Link
-          key={o.id}
-          to={`/offers/${o.id}`}
-          aria-hidden={i !== page}
-          tabIndex={i === page ? 0 : -1}
-          className={clsx('absolute inset-0 transition-opacity duration-700', i === page ? 'opacity-100' : 'pointer-events-none opacity-0')}
-        >
-          <AppImage url={o.imageUrl} alt={o.title} fallback={null} className="size-full" />
-        </Link>
-      ))}
-      {n > 1 && (
-        <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
-          {offers.map((o, i) => (
-            <button
-              key={o.id}
-              type="button"
-              aria-label={String(i + 1)}
-              onClick={() => setPage(i)}
-              className={clsx('h-1.5 rounded-full transition-all', i === page ? 'w-5 bg-white' : 'w-1.5 bg-white/55')}
-            />
-          ))}
-        </div>
+      {src ? (
+        <>
+          <img src={src} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl" />
+          <img src={src} alt={title} loading="lazy" className="absolute inset-0 size-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+        </>
+      ) : (
+        <span className="absolute inset-0 grid place-items-center p-4 text-center text-sm font-extrabold text-ink">{title}</span>
       )}
-    </div>
+    </Link>
   );
 }
 

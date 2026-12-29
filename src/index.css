@@ -434,6 +434,26 @@
   }
 }
 
+/* A row of cards that scrolls sideways. Its padding (taken back by the margins) leaves room for the cards'
+   shadows, which the scroller would otherwise cut off in a visible band. */
+@utility card-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  margin: -0.75rem -0.75rem -1.75rem;
+  padding: 0.75rem 0.75rem 2.25rem;
+  scroll-padding-inline: 0.75rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+
 /* Full-width slider track (offers + featured). */
 @utility slider-track {
   display: flex;
