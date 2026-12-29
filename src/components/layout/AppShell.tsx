@@ -38,7 +38,6 @@ import { LiveBanner, NotificationBell, useLiveNotifications } from './LiveNotifi
 import { ConfirmDialog, LoginPromptSheet, Toaster } from './Overlays';
 import { AppBanner, BrandMark, SiteFooter } from './SiteChrome';
 import { LanguageButton } from './LanguagePicker';
-import { EntrySplash } from './EntrySplash';
 import { ThemeButton } from './ThemePicker';
 import { t, tIn } from '@/lib/i18n';
 
@@ -307,7 +306,6 @@ export function AppShell() {
       <Toaster />
       <ConfirmDialog />
       <LoginPromptSheet />
-      <EntrySplash />
     </div>
   );
 }

@@ -3,6 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
 import { errorMessage } from '@/api/client';
+import { LanguageButton } from '@/components/layout/LanguagePicker';
+import { ThemeButton } from '@/components/layout/ThemePicker';
 import { Button, InlineError, TextField } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { homeFor } from '@/lib/session';
@@ -58,92 +60,100 @@ export function LoginPage() {
   }
 
   return (
-    // Two halves on wide screens: the brand, and the form. One column (logo over the form) elsewhere.
-    <div className="grid px-4 py-8 lg:min-h-[calc(100dvh-7.5rem)] lg:grid-cols-2 lg:gap-4 lg:p-3">
-      <aside className="relative isolate hidden flex-col items-center justify-center overflow-hidden rounded-[36px] bg-gradient-to-br from-brand-light via-brand to-brand-dark p-10 text-center text-white lg:flex">
-        <span aria-hidden="true" className="pointer-events-none absolute -start-20 -top-24 -z-10 size-80 rounded-full bg-white/15 blur-3xl" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 -end-16 -z-10 size-96 rounded-full bg-accent/30 blur-3xl" />
+    // The whole screen, outside the site's shell (App.tsx). Two halves on wide screens: the brand from edge to
+    // edge, and the form. One column (logo over the form) elsewhere.
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <aside className="relative isolate hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-brand-light via-brand to-brand-dark p-12 text-center text-white lg:flex">
+        <span aria-hidden="true" className="pointer-events-none absolute -start-24 -top-28 -z-10 size-[26rem] rounded-full bg-white/15 blur-3xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -end-20 -z-10 size-[30rem] rounded-full bg-accent/30 blur-3xl" />
         <img
           src="/logo.png"
           alt=""
           width={168}
           height={168}
-          className="size-[168px] rounded-[44px] shadow-[0_24px_60px_rgb(0_0_0/0.35)] ring-1 ring-white/25"
+          className="size-[184px] rounded-[48px] shadow-[0_28px_70px_rgb(0_0_0/0.4)] ring-1 ring-white/25"
         />
-        <h1 className="mt-7 text-[44px] font-black leading-tight">MARID Egypt</h1>
-        <p className="mt-2 max-w-sm text-lg font-semibold text-white/85">{t('أكل، سوبر ماركت، وصيدليات لحد باب البيت')}</p>
+        <h1 className="mt-8 text-[52px] font-black leading-tight">MARID Egypt</h1>
+        <p className="mt-2 max-w-md text-xl font-semibold text-white/85">{t('أكل، سوبر ماركت، وصيدليات لحد باب البيت')}</p>
       </aside>
 
-      <div className="mx-auto flex w-full max-w-md flex-col justify-center px-2 lg:px-6">
-        <div className="lg:hidden">
-          <Logo />
+      <main className="flex min-h-dvh flex-col px-5 pb-8 pt-[max(env(safe-area-inset-top),14px)] lg:px-10">
+        {/* The shell's header is not here, so its two buttons are. */}
+        <div className="flex items-center justify-end gap-1.5">
+          <ThemeButton />
+          <LanguageButton />
         </div>
-        <form onSubmit={submit} className="relative isolate mt-8 lg:mt-0">
-          {/* Two soft lights behind the card, for the glass to show. */}
-          <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-12 -z-10 size-56 rounded-full bg-brand-light/55 blur-3xl" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -end-14 -z-10 size-52 rounded-full bg-accent/30 blur-3xl" />
-          <div className="glass-clear flex flex-col gap-3.5 rounded-[32px] p-6 sm:p-7">
-            <h2 className="mb-1 text-center text-lg font-extrabold text-ink">{t('تسجيل الدخول')}</h2>
-            <TextField
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder={t('الإيميل')}
-              ltr
-              start={<Mail className="size-5" />}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
-            />
-            <TextField
-              name="password"
-              type={show ? 'text' : 'password'}
-              autoComplete="current-password"
-              placeholder={t('الباسورد')}
-              ltr
-              start={<Lock className="size-5" />}
-              end={
-                <button type="button" onClick={() => setShow((v) => !v)} aria-label={t('إظهار الباسورد')} className="hover:text-ink">
-                  {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                </button>
-              }
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
-            />
-            {error && <InlineError message={error} />}
-            <Button type="submit" block loading={loading} className="mt-2">
-              {t('تسجيل الدخول')}
-            </Button>
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-6">
+          <div className="lg:hidden">
+            <Logo />
           </div>
-        </form>
+          <form onSubmit={submit} className="relative isolate mt-8 lg:mt-0">
+            {/* Two soft lights behind the card, for the glass to show. */}
+            <span aria-hidden="true" className="pointer-events-none absolute -start-16 -top-12 -z-10 size-56 rounded-full bg-brand-light/55 blur-3xl" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -end-14 -z-10 size-52 rounded-full bg-accent/30 blur-3xl" />
+            <div className="glass-clear flex flex-col gap-3.5 rounded-[32px] p-6 sm:p-7">
+              <h2 className="mb-1 text-center text-lg font-extrabold text-ink">{t('تسجيل الدخول')}</h2>
+              <TextField
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder={t('الإيميل')}
+                ltr
+                start={<Mail className="size-5" />}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
+              />
+              <TextField
+                name="password"
+                type={show ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder={t('الباسورد')}
+                ltr
+                start={<Lock className="size-5" />}
+                end={
+                  <button type="button" onClick={() => setShow((v) => !v)} aria-label={t('إظهار الباسورد')} className="hover:text-ink">
+                    {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                }
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="[&_input]:border-brand-dark/15 [&_input]:bg-white/45 dark:[&_input]:border-white/20 dark:[&_input]:bg-white/[0.07]"
+              />
+              {error && <InlineError message={error} />}
+              <Button type="submit" block loading={loading} className="mt-2">
+                {t('تسجيل الدخول')}
+              </Button>
+            </div>
+          </form>
 
-        <div className="mt-3 flex flex-col items-center gap-1">
-          <Link to="/signup" className="text-sm font-bold text-brand-ink hover:underline py-2">
-            {t('معندكش حساب؟ سجّل دلوقتي')}
-          </Link>
-          <Link to="/" className="text-sm font-bold text-ink-2 hover:text-ink py-1">
-            {t('تصفح من غير حساب')}
-          </Link>
-        </div>
+          <div className="mt-3 flex flex-col items-center gap-1">
+            <Link to="/signup" className="text-sm font-bold text-brand-ink hover:underline py-2">
+              {t('معندكش حساب؟ سجّل دلوقتي')}
+            </Link>
+            <Link to="/" className="text-sm font-bold text-ink-2 hover:text-ink py-1">
+              {t('تصفح من غير حساب')}
+            </Link>
+          </div>
 
-        <p className="mt-8 text-center text-sm font-semibold text-ink-3">{t('حسابات التجربة')}</p>
-        <div className="mt-2 flex flex-wrap justify-center gap-2">
-          {TEST_ACCOUNTS.map((a) => (
-            <button
-              key={a.email}
-              type="button"
-              onClick={() => {
-                setEmail(a.email);
-                setPassword(a.password);
-              }}
-              className="glass-clear h-9 rounded-full px-4 text-[13px] font-bold text-ink shadow-none! transition-colors hover:bg-surface-alt"
-            >
-              {t(a.label)}
-            </button>
-          ))}
+          <p className="mt-8 text-center text-sm font-semibold text-ink-3">{t('حسابات التجربة')}</p>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            {TEST_ACCOUNTS.map((a) => (
+              <button
+                key={a.email}
+                type="button"
+                onClick={() => {
+                  setEmail(a.email);
+                  setPassword(a.password);
+                }}
+                className="glass-clear h-9 rounded-full px-4 text-[13px] font-bold text-ink shadow-none! transition-colors hover:bg-surface-alt"
+              >
+                {t(a.label)}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
