@@ -29,7 +29,6 @@ import { useAdminDashboard, useAdminOrders, useReport, useTodayReport, useWallet
 import { Button, ErrorView, IconWell, Loading, SoftCard, StatusChip } from '@/components/ui';
 import { Roll, Spark, useEntered } from '@/components/ui/Roll';
 import { ADMIN_GROUPS, useAdminBadges } from '@/components/layout/AdminSidebar';
-import { LoyaltySettingsCard } from '@/features/loyalty/LoyaltyAdmin';
 import { compactNumber, dayLabel, formatFullDate, formatPrice, formatTime, parseUtc, timeAgo } from '@/lib/format';
 import { categoryLook, orderStatus, storeStatus } from '@/lib/meta';
 import { t, tIn } from '@/lib/i18n';
@@ -37,8 +36,6 @@ import type { AdminDashboard, OrderStatus, OrderSummary, ReportPoint, ReportTota
 
 import { AdminStoreCard } from './AdminStoreCard';
 import { ChartCard } from './AdminReportsPage';
-import { AppFeaturesCard } from './AppFeaturesCard';
-import { DeliveryFeesCard } from './DeliveryFeesCard';
 
 /** What an order is waiting for: the orders page filters by it (`?need=`). */
 type OrderNeed = 'driver' | 'store';
@@ -106,23 +103,15 @@ export function AdminDashboardPage() {
 
           <PlatformCard dashboard={d} onStores={() => openStores()} onDrivers={() => navigate('/admin/drivers')} />
 
-          <div className="grid items-start gap-4 xl:grid-cols-2">
-            <SoftCard className="p-4 md:p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="min-w-0 flex-1 font-extrabold text-ink">{t('المحلات حسب القسم')}</h3>
-                <Button variant="ghost" size="sm" className="whitespace-nowrap" icon={<SlidersHorizontal className="size-4" />} onClick={() => navigate('/admin/categories')}>
-                  {t('إدارة الأقسام')}
-                </Button>
-              </div>
-              <StoreCategoryBreakdown dashboard={d} />
-            </SoftCard>
-            <section className="flex min-w-0 flex-col gap-3">
-              <SectionHead title={t('الإعدادات')} />
-              <DeliveryFeesCard />
-              <LoyaltySettingsCard />
-              <AppFeaturesCard />
-            </section>
-          </div>
+          <SoftCard className="p-4 md:p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="min-w-0 flex-1 font-extrabold text-ink">{t('المحلات حسب القسم')}</h3>
+              <Button variant="ghost" size="sm" className="whitespace-nowrap" icon={<SlidersHorizontal className="size-4" />} onClick={() => navigate('/admin/categories')}>
+                {t('إدارة الأقسام')}
+              </Button>
+            </div>
+            <StoreCategoryBreakdown dashboard={d} />
+          </SoftCard>
 
           {d.pendingApprovals.length > 0 && (
             <section className="flex flex-col gap-3">

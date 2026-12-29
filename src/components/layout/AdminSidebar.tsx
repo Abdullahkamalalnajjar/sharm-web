@@ -13,6 +13,7 @@ import {
   Megaphone,
   Menu,
   ReceiptText,
+  Settings,
   Store,
   Ticket,
   Users,
@@ -83,6 +84,10 @@ export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
       { to: '/admin/finance', label: 'المالية', icon: Wallet, badge: 'withdrawals' },
       { to: '/admin/users', label: 'المستخدمين', icon: Users },
     ],
+  },
+  {
+    title: 'النظام',
+    links: [{ to: '/admin/settings', label: 'الإعدادات', icon: Settings }],
   },
 ];
 

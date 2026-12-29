@@ -214,7 +214,8 @@ export const TextField = forwardRef<
   return (
     <label className={clsx('block', className)} htmlFor={inputId}>
       {label && <span className="block text-[13px] font-bold text-ink-2 mb-1.5">{label}</span>}
-      <span className="relative block">
+      {/* An ltr field in an Arabic page: the wrapper goes ltr too, so start/end sit on the side the input pads. */}
+      <span className="relative block" dir={ltr ? 'ltr' : undefined}>
         {start && <span className="absolute inset-y-0 start-4 grid place-items-center text-ink-3">{start}</span>}
         <input
           ref={ref}

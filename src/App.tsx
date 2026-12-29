@@ -46,6 +46,7 @@ import { StoreFormPage } from '@/features/owner/StoreFormPage';
 import { StoreOrderPage, StoreOrdersPage } from '@/features/owner/StoreOrdersPage';
 import { StoreRatingsPage } from '@/features/ratings/Ratings';
 import { AdminFinancePage } from '@/features/wallets/AdminFinancePage';
+import { AdminSettingsPage } from '@/features/admin/AdminSettingsPage';
 import { DriverWalletPage } from '@/features/wallets/DriverWalletPage';
 import { StoreWalletPage } from '@/features/wallets/StoreWalletPage';
 
@@ -114,6 +115,7 @@ export function App() {
           <Route path="admin/announcements" element={<AdminAnnouncementsPage />} />
           <Route path="admin/users" element={<AdminUsersPage />} />
           <Route path="admin/finance" element={<AdminFinancePage />} />
+          <Route path="admin/settings" element={<AdminSettingsPage />} />
           <Route path="admin/stores/:id/wallet" element={<StoreWalletPage isAdmin />} />
           <Route path="admin/drivers/:id/wallet" element={<DriverWalletPage />} />
           <Route path="admin/stores/new" element={<StoreFormPage isAdmin />} />

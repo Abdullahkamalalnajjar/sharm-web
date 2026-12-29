@@ -350,6 +350,8 @@ export const en: Record<string, string> = {
   'سعر كل كيلو بعد كده': 'Price per km after that',
   'السعر الثابت يبدأ من': 'The flat price starts from',
   'السعر الثابت للمسافات البعيدة (وأقصى سعر توصيل)': 'Flat price for far deliveries (also the highest delivery price)',
+  'النظام': 'System',
+  'سعر التوصيل، نظام النقط، وإعدادات التطبيق': 'Delivery price, points program and app settings',
 };
 
 export const ru: Record<string, string> = {
@@ -702,4 +704,6 @@ export const ru: Record<string, string> = {
   'سعر كل كيلو بعد كده': 'Цена за каждый следующий км',
   'السعر الثابت يبدأ من': 'Фиксированная цена начинается с',
   'السعر الثابت للمسافات البعيدة (وأقصى سعر توصيل)': 'Фиксированная цена для дальних доставок (и максимум за доставку)',
+  'النظام': 'Система',
+  'سعر التوصيل، نظام النقط، وإعدادات التطبيق': 'Стоимость доставки, программа баллов и настройки приложения',
 };

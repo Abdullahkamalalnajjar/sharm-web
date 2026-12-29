@@ -1547,4 +1547,6 @@ export const tr: Record<string, string> = {
   'سعر كل كيلو بعد كده': 'Sonraki her km için fiyat',
   'السعر الثابت يبدأ من': 'Sabit fiyatın başladığı mesafe',
   'السعر الثابت للمسافات البعيدة (وأقصى سعر توصيل)': 'Uzak teslimatlar için sabit fiyat (en yüksek teslimat ücreti)',
+  'النظام': 'Sistem',
+  'سعر التوصيل، نظام النقط، وإعدادات التطبيق': 'Teslimat ücreti, puan programı ve uygulama ayarları',
 };

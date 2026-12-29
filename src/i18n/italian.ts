@@ -1547,4 +1547,6 @@ export const it: Record<string, string> = {
   'سعر كل كيلو بعد كده': 'Prezzo per ogni km successivo',
   'السعر الثابت يبدأ من': 'Il prezzo fisso parte da',
   'السعر الثابت للمسافات البعيدة (وأقصى سعر توصيل)': 'Prezzo fisso per le consegne lontane (e prezzo massimo di consegna)',
+  'النظام': 'Sistema',
+  'سعر التوصيل، نظام النقط، وإعدادات التطبيق': 'Prezzo di consegna, programma punti e impostazioni dell\'app',
 };
