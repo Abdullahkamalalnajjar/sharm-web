@@ -1549,4 +1549,5 @@ export const it: Record<string, string> = {
   'السعر الثابت للمسافات البعيدة (وأقصى سعر توصيل)': 'Prezzo fisso per le consegne lontane (e prezzo massimo di consegna)',
   'النظام': 'Sistema',
   'سعر التوصيل، نظام النقط، وإعدادات التطبيق': 'Prezzo di consegna, programma punti e impostazioni dell\'app',
+  'أهلاً بيك': 'Benvenuto',
 };

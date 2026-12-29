@@ -1549,4 +1549,5 @@ export const tr: Record<string, string> = {
   'السعر الثابت للمسافات البعيدة (وأقصى سعر توصيل)': 'Uzak teslimatlar için sabit fiyat (en yüksek teslimat ücreti)',
   'النظام': 'Sistem',
   'سعر التوصيل، نظام النقط، وإعدادات التطبيق': 'Teslimat ücreti, puan programı ve uygulama ayarları',
+  'أهلاً بيك': 'Hoş geldin',
 };

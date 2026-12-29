@@ -136,6 +136,7 @@ export const en: Record<string, string> = {
   'nav|المحلات': 'Stores',
   'MARID Egypt بين إيديك! مطاعم، سوبر ماركت وصيدليات لحد باب البيت في شرم الشيخ.': 'MARID Egypt in your hands! Restaurants, supermarkets and pharmacies delivered to your door in Sharm El Sheikh.',
   'حمّل التطبيق واطلب من مطاعم ومحلات MARID Egypt، وتابع حالة طلبك بالإشعارات أول بأول.': 'Get the app, order from MARID Egypt restaurants and stores, and follow your order with live notifications.',
+  'أهلاً بيك': 'Welcome',
 };
 
 export const ru: Record<string, string> = {
@@ -274,4 +275,5 @@ export const ru: Record<string, string> = {
   'nav|المحلات': 'Заведения',
   'MARID Egypt بين إيديك! مطاعم، سوبر ماركت وصيدليات لحد باب البيت في شرم الشيخ.': 'MARID Egypt у вас в руках! Рестораны, супермаркеты и аптеки с доставкой до двери в Шарм-эль-Шейхе.',
   'حمّل التطبيق واطلب من مطاعم ومحلات MARID Egypt، وتابع حالة طلبك بالإشعارات أول بأول.': 'Скачайте приложение, заказывайте в ресторанах и магазинах MARID Egypt и следите за заказом по уведомлениям.',
+  'أهلاً بيك': 'Добро пожаловать',
 };
