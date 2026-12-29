@@ -11,6 +11,8 @@ import { homeFor } from '@/lib/session';
 import { useAuth } from '@/store/auth';
 import { useEntry } from '@/store/entry';
 
+import { LoginHero } from './LoginHero';
+
 const TEST_ACCOUNTS = [
   { label: 'زبون', email: 'customer@sharm.app', password: 'Test123!' },
   { label: 'صاحب محل', email: 'owner@sharm.app', password: 'Test123!' },
@@ -60,22 +62,10 @@ export function LoginPage() {
   }
 
   return (
-    // The whole screen, outside the site's shell (App.tsx). Two halves on wide screens: the brand from edge to
-    // edge, and the form. One column (logo over the form) elsewhere.
+    // The whole screen, outside the site's shell (App.tsx). Two halves on wide screens: the brand's scene (the genie
+    // among the stores' categories) from edge to edge, and the form. One column (logo over the form) elsewhere.
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="relative isolate hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-brand-light via-brand to-brand-dark p-12 text-center text-white lg:flex">
-        <span aria-hidden="true" className="pointer-events-none absolute -start-24 -top-28 -z-10 size-[26rem] rounded-full bg-white/15 blur-3xl" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -end-20 -z-10 size-[30rem] rounded-full bg-accent/30 blur-3xl" />
-        <img
-          src="/logo.png"
-          alt=""
-          width={168}
-          height={168}
-          className="size-[184px] rounded-[48px] shadow-[0_28px_70px_rgb(0_0_0/0.4)] ring-1 ring-white/25"
-        />
-        <h1 className="mt-8 text-[52px] font-black leading-tight">MARID Egypt</h1>
-        <p className="mt-2 max-w-md text-xl font-semibold text-white/85">{t('أكل، سوبر ماركت، وصيدليات لحد باب البيت')}</p>
-      </aside>
+      <LoginHero />
 
       <main className="flex min-h-dvh flex-col px-5 pb-8 pt-[max(env(safe-area-inset-top),14px)] lg:px-10">
         {/* The shell's header is not here, so its two buttons are. */}

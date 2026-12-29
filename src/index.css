@@ -498,6 +498,23 @@
   }
 }
 
+/* The sign-in page's scene: the genie and the tiles around him rise and settle, each from where it stands
+   (--float-x keeps a centered thing centered, --float-tilt keeps a tile's lean). */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translate(var(--float-x, 0), 0) rotate(var(--float-tilt, 0deg));
+  }
+  50% {
+    transform: translate(var(--float-x, 0), var(--float-rise, -10px)) rotate(var(--float-tilt, 0deg));
+  }
+}
+
+.hero-float {
+  transform: translate(var(--float-x, 0), 0) rotate(var(--float-tilt, 0deg));
+  animation: hero-float 6.5s ease-in-out infinite;
+}
+
 @keyframes bn-pulse {
   0%,
   100% {
@@ -518,6 +535,10 @@
   .lift:hover {
     animation: none;
     transform: none;
+  }
+  /* Still, but where it stands: the transform is its place and its lean. */
+  .hero-float {
+    animation: none;
   }
 }
 
