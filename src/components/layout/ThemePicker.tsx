@@ -1,84 +1,63 @@
 import clsx from 'clsx';
-import { Moon, Palette, Sun, SunMoon } from 'lucide-react';
-import { useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 
-import { Sheet } from '@/components/ui';
-import { PALETTES, THEMES, useTheme, type PalettePreview } from '@/lib/theme';
+import { resolvePalette, useTheme } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 
-/** Header button (on the brand bar) that opens the theme picker. */
+import './theme-toggle.css';
+
+const REVEAL_MS = 550;
+
+/**
+ * Runs `change` (which switches the palette) with the new colors spreading in a circle from (x, y).
+ * Browsers without view transitions, and visitors who asked for less motion, get the change at once.
+ */
+function revealFrom(x: number, y: number, change: () => void) {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduced) {
+    change();
+    return;
+  }
+
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  const transition = document.startViewTransition(() => flushSync(change));
+  transition.ready
+    .then(() => {
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: REVEAL_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    })
+    .catch(() => {
+      // The transition was skipped (e.g. the tab is hidden): the theme changed anyway.
+    });
+  void transition.finished.finally(() => root.classList.remove('theme-switching'));
+}
+
+/** Header button (on the brand bar): one press switches between the dark and the light theme. */
 export function ThemeButton() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={t('المظهر')}
-        title={t('المظهر')}
-        className="hdr-btn"
-      >
-        <Palette className="size-5" />
-      </button>
-      <ThemeSheet open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
-
-const ICONS = { dark: Moon, light: Sun, system: SunMoon } as const;
-
-/** A mini screen in a palette's own colors: red bar over a card (like the app's picker). */
-function Preview({ p }: { p: PalettePreview }) {
-  return (
-    <span className="flex h-full flex-1 flex-col gap-1.5 p-2" style={{ background: p.bg }}>
-      <span className="h-2.5 rounded-[5px]" style={{ background: p.brand }} />
-      <span className="relative flex-1 rounded-lg border" style={{ background: p.surface, borderColor: p.border }}>
-        <span className="absolute bottom-1.5 start-1.5 size-2.5 rounded-full" style={{ background: p.accent }} />
-      </span>
-    </span>
-  );
-}
-
-function ThemeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { theme, setTheme } = useTheme();
+  const palette = resolvePalette(theme);
+  // The icon turns over only after a press, not when the page loads.
+  const [pressed, setPressed] = useState(false);
+  const Icon = palette === 'dark' ? Moon : Sun;
+  const label = `${t('المظهر')}: ${t(palette === 'dark' ? 'غامق' : 'فاتح')}`;
+
+  function toggle(e: MouseEvent<HTMLButtonElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    revealFrom(box.left + box.width / 2, box.top + box.height / 2, () => {
+      setTheme(palette === 'dark' ? 'light' : 'dark');
+      setPressed(true);
+    });
+  }
+
   return (
-    <Sheet open={open} onClose={onClose} title={t('المظهر')}>
-      <div className="grid grid-cols-3 gap-2.5">
-        {THEMES.map((item) => {
-          const selected = item.name === theme;
-          const Icon = ICONS[item.name];
-          return (
-            <button
-              key={item.name}
-              type="button"
-              onClick={() => {
-                setTheme(item.name);
-                onClose();
-              }}
-              aria-pressed={selected}
-              className={clsx(
-                'flex flex-col gap-2 rounded-[18px] bg-surface-alt p-2 transition-colors hover:bg-surface-high',
-                selected ? 'border-2 border-brand' : 'border border-line',
-              )}
-            >
-              <span className="flex h-[76px] overflow-hidden rounded-xl">
-                {item.name === 'system' ? (
-                  <>
-                    <Preview p={PALETTES.light} />
-                    <Preview p={PALETTES.dark} />
-                  </>
-                ) : (
-                  <Preview p={PALETTES[item.name]} />
-                )}
-              </span>
-              <span className={clsx('flex items-center justify-center gap-1 text-[13px]', selected ? 'font-extrabold text-brand-ink' : 'font-semibold text-ink')}>
-                <Icon className={clsx('size-4 shrink-0', selected ? 'text-brand-ink' : 'text-ink-2')} />
-                <span className="truncate">{t(item.label)}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </Sheet>
+    <button type="button" onClick={toggle} aria-label={label} title={label} className="hdr-btn">
+      <Icon key={palette} className={clsx('size-5', pressed && 'theme-flip')} />
+    </button>
   );
 }

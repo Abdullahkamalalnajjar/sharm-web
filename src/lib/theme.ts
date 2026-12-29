@@ -1,31 +1,13 @@
 import { create } from 'zustand';
 
 // The visitor's theme choice, matching the Flutter app (sharm_app/lib/core/theme_controller.dart):
-// dark (default), light, or follow the device. The colors live in src/index.css; <html data-theme>
+// dark (default), light, or follow the device (a choice saved before the header button became a plain
+// dark/light switch). The colors live in src/index.css; <html data-theme>
 // always holds the *resolved* palette ('dark' | 'light'), so the `dark:` variant keeps meaning
 // "dark palette is showing". index.html resolves the saved choice before the first paint.
 
 export type ThemeName = 'dark' | 'light' | 'system';
 export type Palette = 'dark' | 'light';
-
-export interface PalettePreview {
-  bg: string;
-  surface: string;
-  brand: string;
-  accent: string;
-  border: string;
-}
-
-export const PALETTES: Record<Palette, PalettePreview> = {
-  dark: { bg: '#5e2d38', surface: '#86525a', brand: '#9b1b30', accent: '#e6b450', border: 'rgb(255 255 255 / 0.25)' },
-  light: { bg: '#f8f3f1', surface: '#ffffff', brand: '#9b1b30', accent: '#9a6510', border: 'rgb(100 13 28 / 0.2)' },
-};
-
-export const THEMES: { name: ThemeName; label: string }[] = [
-  { name: 'dark', label: 'غامق' },
-  { name: 'light', label: 'فاتح' },
-  { name: 'system', label: 'زي الجهاز' },
-];
 
 const STORAGE_KEY = 'sharm-theme';
 const media = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
