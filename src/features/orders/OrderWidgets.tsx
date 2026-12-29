@@ -231,25 +231,27 @@ export function OrderItemsCard({
         <div key={g.storeId} className={clsx(gi > 0 && 'border-t border-line')}>
           <div className="flex items-center gap-2 px-3.5 pt-3.5 pb-1.5">
             <Store className="size-[18px] text-accent" />
-            <span className="flex-1 font-extrabold text-ink">{g.storeName}</span>
-            <span className="font-bold text-ink-2">{formatPrice(g.subtotal)}</span>
+            <span className="min-w-0 flex-1 break-words font-extrabold text-ink">{g.storeName}</span>
+            <span className="shrink-0 whitespace-nowrap font-bold text-ink-2">{formatPrice(g.subtotal)}</span>
           </div>
           {g.items.map((item) => (
             <div key={item.id} className="flex items-start gap-2.5 px-3.5 py-1.5">
               <ProductThumb storeId={g.storeId} productId={item.productId} imageUrl={item.imageUrl} />
-              {onQuantityChange ? (
-                <QuantityStepper quantity={item.quantity} onChange={(q) => onQuantityChange(item, q)} />
-              ) : (
-                <span className="rounded-lg bg-surface-alt px-2 py-0.5 font-extrabold text-ink">{item.quantity}×</span>
-              )}
+              {!onQuantityChange && <span className="shrink-0 rounded-lg bg-surface-alt px-2 py-0.5 font-extrabold text-ink">{item.quantity}×</span>}
               <div className="min-w-0 flex-1">
-                <p className="text-ink">{localized(item.productName, item.productNameEn, item.productNameRu, item.productNameTr, item.productNameIt)}</p>
-                {item.optionsText && <p className="text-xs text-ink-2">{optionsTextOf(item)}</p>}
-                {item.note && <p className="text-xs text-ink-3">📝 {item.note}</p>}
+                <p className="break-words text-ink">{localized(item.productName, item.productNameEn, item.productNameRu, item.productNameTr, item.productNameIt)}</p>
+                {item.optionsText && <p className="break-words text-xs text-ink-2">{optionsTextOf(item)}</p>}
+                {item.note && <p className="break-words text-xs text-ink-3">📝 {item.note}</p>}
+                {/* Under the name, so the name keeps its width on a narrow card. */}
+                {onQuantityChange && (
+                  <div className="mt-1.5">
+                    <QuantityStepper quantity={item.quantity} onChange={(q) => onQuantityChange(item, q)} />
+                  </div>
+                )}
               </div>
-              <span className="text-ink">{formatPrice(item.lineTotal)}</span>
+              <span className="shrink-0 whitespace-nowrap text-ink">{formatPrice(item.lineTotal)}</span>
               {onRemoveItem && (
-                <button type="button" title={t('شيل المنتج')} onClick={() => onRemoveItem(item)} className="-my-1 grid size-8 place-items-center rounded-full text-danger hover:bg-danger/10">
+                <button type="button" title={t('شيل المنتج')} onClick={() => onRemoveItem(item)} className="-my-1 grid size-8 shrink-0 place-items-center rounded-full text-danger hover:bg-danger/10">
                   <MinusCircle className="size-5" />
                 </button>
               )}
@@ -349,8 +351,8 @@ export function OrderAddressCard({ order, customer, showActions }: { order: Orde
       <div className="flex items-start gap-3">
         <IconWell icon={MapPin} size={40} />
         <div className="min-w-0 flex-1">
-          <p className="font-extrabold text-ink">{t(a.label)}</p>
-          <p className="text-ink-2">{a.addressLine}</p>
+          <p className="break-words font-extrabold text-ink">{t(a.label)}</p>
+          <p className="break-words text-ink-2">{a.addressLine}</p>
           {details && <p className="text-xs text-ink-2">{details}</p>}
           {a.landmark && <p className="text-xs text-ink-3">{a.landmark}</p>}
         </div>
@@ -360,13 +362,15 @@ export function OrderAddressCard({ order, customer, showActions }: { order: Orde
           <div className="my-3 border-t border-line" />
           {customer?.email && (
             <p className="flex items-center gap-2 py-0.5 text-ink">
-              <Mail className="size-[18px] text-ink-3" />
-              <span dir="ltr">{customer.email}</span>
+              <Mail className="size-[18px] shrink-0 text-ink-3" />
+              <span dir="ltr" className="min-w-0 break-all">
+                {customer.email}
+              </span>
             </p>
           )}
           {phone && (
             <p className="flex items-center gap-2 py-0.5 text-ink">
-              <Phone className="size-[18px] text-ink-3" />
+              <Phone className="size-[18px] shrink-0 text-ink-3" />
               <a href={telHref(phone)} dir="ltr" className="hover:underline">
                 {phone}
               </a>
@@ -375,17 +379,17 @@ export function OrderAddressCard({ order, customer, showActions }: { order: Orde
         </>
       )}
       {showActions && (phone || hasMap) && (
-        <div className="mt-3 flex gap-2.5">
+        <div className="mt-3 flex flex-wrap gap-2.5">
           {phone && (
-            <a href={telHref(phone)} className="flex-1">
-              <Button block size="md" icon={<Phone className="size-[18px]" />}>
+            <a href={telHref(phone)} className="min-w-[150px] flex-1">
+              <Button block size="md" className="whitespace-nowrap" icon={<Phone className="size-[18px] shrink-0" />}>
                 {t('اتصل بالزبون')}
               </Button>
             </a>
           )}
           {hasMap && (
-            <a href={mapHref(a.latitude!, a.longitude!)} target="_blank" rel="noreferrer" className="flex-1">
-              <Button block size="md" variant="outline" icon={<Map className="size-[18px]" />}>
+            <a href={mapHref(a.latitude!, a.longitude!)} target="_blank" rel="noreferrer" className="min-w-[150px] flex-1">
+              <Button block size="md" variant="outline" className="whitespace-nowrap" icon={<Map className="size-[18px] shrink-0" />}>
                 {t('افتح الخريطة')}
               </Button>
             </a>
@@ -395,9 +399,9 @@ export function OrderAddressCard({ order, customer, showActions }: { order: Orde
       {order.note && (
         <>
           <div className="my-3 border-t border-line" />
-          <p className="flex items-start gap-2 text-ink-2">
-            <StickyNote className="size-[18px] shrink-0 text-ink-3" />
-            {order.note}
+          <p className="flex items-start gap-2 break-words text-ink-2">
+            <StickyNote className="mt-0.5 size-[18px] shrink-0 text-ink-3" />
+            <span className="min-w-0">{order.note}</span>
           </p>
         </>
       )}
@@ -425,27 +429,27 @@ export function OrderDriverCard({
         <IconWell icon={Bike} size={46} color="var(--color-series-1)" />
         <div className="min-w-0 flex-1">
           <p className="text-xs text-ink-3">{title ?? t('المندوب')}</p>
-          <p className="font-extrabold text-ink">{driver.fullName}</p>
+          <p className="break-words font-extrabold text-ink">{driver.fullName}</p>
           <p className="text-[13px] text-ink-2" dir="ltr">
             {driver.phoneNumber}
           </p>
         </div>
-        <a href={telHref(driver.phoneNumber)} title={t('اتصل بالمندوب')} className="grid size-11 place-items-center rounded-full bg-brand text-white shadow-brand hover:bg-brand-light">
+        <a href={telHref(driver.phoneNumber)} title={t('اتصل بالمندوب')} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white shadow-brand hover:bg-brand-light">
           <Phone className="size-5" />
         </a>
       </div>
       {(onChange || onRemove) && (
         <>
           <div className="my-3 border-t border-line" />
-          <div className="flex items-center">
+          <div className="flex flex-wrap items-center gap-y-1">
             {onChange && (
-              <Button variant="ghost" size="sm" disabled={disabled} icon={<ArrowLeftRight className="size-4" />} onClick={onChange}>
+              <Button variant="ghost" size="sm" disabled={disabled} className="whitespace-nowrap" icon={<ArrowLeftRight className="size-4" />} onClick={onChange}>
                 {t('غيّر المندوب')}
               </Button>
             )}
             <span className="flex-1" />
             {onRemove && (
-              <Button variant="ghost" size="sm" disabled={disabled} className="text-danger hover:bg-danger/10" icon={<UserRoundX className="size-4" />} onClick={onRemove}>
+              <Button variant="ghost" size="sm" disabled={disabled} className="whitespace-nowrap text-danger hover:bg-danger/10" icon={<UserRoundX className="size-4" />} onClick={onRemove}>
                 {t('شيل المندوب')}
               </Button>
             )}
@@ -513,10 +517,10 @@ export function PrescriptionCard({ load, mine }: { load: () => Promise<Blob>; mi
 
   return (
     <>
-      <SoftCard className="flex items-center gap-2.5 p-4">
+      <SoftCard className="flex flex-wrap items-center gap-2.5 p-4">
         <ReceiptText className="size-5 shrink-0 text-accent" />
-        <span className="flex-1 font-bold text-ink">{mine ? t('الروشتة اللي رفعتها') : t('الزبون رفع روشتة مع الطلب')}</span>
-        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <span className="min-w-[140px] flex-1 font-bold text-ink">{mine ? t('الروشتة اللي رفعتها') : t('الزبون رفع روشتة مع الطلب')}</span>
+        <Button size="sm" variant="outline" className="whitespace-nowrap" onClick={() => setOpen(true)}>
           {t('شوف الروشتة')}
         </Button>
       </SoftCard>

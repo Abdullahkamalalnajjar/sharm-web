@@ -162,7 +162,7 @@ export function AdminOrderPage() {
             <OrderHero order={o} next={next} busy={busy} />
           </div>
 
-          <div className="grid gap-5 px-4 pt-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
+          <div className="grid gap-5 px-4 pt-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-start">
             {/* What was ordered and what it costs. */}
             <div className="flex min-w-0 flex-col gap-5">
               {o.storeDecision && o.storeDecision !== 'NotRequired' && o.status !== 'Delivered' && (
@@ -412,7 +412,7 @@ function OrderHero({ order: o, next, busy }: { order: Order; next: NextStep | nu
                   <f.icon className="size-3.5" />
                   {f.label}
                 </span>
-                <span className="max-w-[240px] truncate text-[15px] font-extrabold" dir={f.ltr ? 'ltr' : undefined}>
+                <span className="max-w-[200px] truncate text-[15px] font-extrabold sm:max-w-[240px]" dir={f.ltr ? 'ltr' : undefined}>
                   {f.value}
                 </span>
               </div>
@@ -486,7 +486,7 @@ function StoreDecisionCard({ order, onAcceptForStore }: { order: Order; onAccept
   return (
     <div className="card flex items-center gap-3 p-4" style={{ background: `color-mix(in srgb, ${color} 10%, var(--color-surface))` }}>
       <IconWell icon={StoreIcon} size={44} color={color} />
-      <span className="min-w-0 flex-1 font-extrabold text-ink">{text}</span>
+      <span className="min-w-0 flex-1 break-words font-extrabold text-ink">{text}</span>
       {onAcceptForStore && (
         <Button variant="ghost" size="sm" onClick={onAcceptForStore}>
           {t('وافق بداله')}
