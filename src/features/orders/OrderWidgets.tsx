@@ -23,7 +23,7 @@ import { useEffect, useState } from 'react';
 
 import { useMenu } from '@/api/queries';
 import { AppImage, Button, IconWell, Price, Sheet, SoftCard, StatusChip } from '@/components/ui';
-import { addressDetails, formatOrderDate, formatPrice } from '@/lib/format';
+import { addressDetails, formatOrderDate, formatPrice, formatTime } from '@/lib/format';
 import { currentLanguage, t } from '@/lib/i18n';
 import { formatScheduledTime, localized } from '@/lib/localized';
 import { ORDER_STATUSES, isAwaitingPickup, orderStatus } from '@/lib/meta';
@@ -50,13 +50,13 @@ export function OrderStatusBadge({ status }: { status: Order['status'] }) {
   return <StatusChip label={t(meta.label)} color={meta.color} />;
 }
 
-/** Card in order lists (customer and admin). */
-export function OrderSummaryCard({ order, onClick, showCustomer }: { order: OrderSummary; onClick: () => void; showCustomer?: boolean }) {
+/** Card in order lists (customer and admin). `timeOnly` is for a list that already shows the day over its cards. */
+export function OrderSummaryCard({ order, onClick, showCustomer, timeOnly }: { order: OrderSummary; onClick: () => void; showCustomer?: boolean; timeOnly?: boolean }) {
   const meta = orderStatus(order.status);
   const needsFee = order.status === 'Pending' && order.deliveryFee == null;
   const missingDriver = needsDriver(order, order.driverName != null);
   return (
-    <SoftCard as="button" onClick={onClick} className="p-3.5">
+    <SoftCard as="button" onClick={onClick} className="flex flex-col p-3.5">
       <div className="flex items-center gap-3">
         <IconWell icon={order.isCustomOrder ? Sparkles : meta.Icon} size={42} color={order.isCustomOrder ? 'var(--color-custom)' : meta.color} />
         <div className="min-w-0 flex-1">
@@ -64,7 +64,7 @@ export function OrderSummaryCard({ order, onClick, showCustomer }: { order: Orde
             <p className="font-extrabold text-ink">{t('أوردر #{n}', { n: order.number })}</p>
             {order.isCustomOrder && <StatusChip label={t('طلب خاص')} color="var(--color-custom)" />}
           </div>
-          <p className="text-xs text-ink-3">{formatOrderDate(order.createdUtc)}</p>
+          <p className="text-xs text-ink-3">{timeOnly ? formatTime(order.createdUtc) : formatOrderDate(order.createdUtc)}</p>
         </div>
         <OrderStatusBadge status={order.status} />
       </div>
@@ -95,8 +95,11 @@ export function OrderSummaryCard({ order, onClick, showCustomer }: { order: Orde
           {order.driverName}
         </p>
       )}
-      <div className="my-2.5 border-t border-line" />
-      <div className="flex items-center gap-2 flex-wrap">
+      {/* On the card's bottom edge, however tall its row makes it. */}
+      <div className="mt-auto pt-2.5">
+        <div className="border-t border-line" />
+      </div>
+      <div className="flex items-center gap-2 flex-wrap pt-2.5">
         <span className="text-ink-2">{order.isCustomOrder ? t('طلب خاص') : t('{n} منتج', { n: order.itemsCount })}</span>
         {needsFee && <StatusChip label={t('محتاج سعر توصيل')} color="var(--color-warning)" />}
         {showCustomer && order.status === 'Pending' && order.storeDecision === 'Pending' && <StatusChip label={t('مستني المحل')} color="var(--color-warning)" />}

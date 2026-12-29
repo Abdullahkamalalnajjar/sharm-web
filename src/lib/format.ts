@@ -41,6 +41,12 @@ export function formatOrderDate(value: string | Date): string {
   return `${dateFormat('day', DAY).format(date)} • ${dateFormat('time', TIME).format(date)}`;
 }
 
+/** "الأربعاء ٣٠ سبتمبر": the day alone, for a heading over that day's rows. */
+export function formatDay(value: string | Date): string {
+  const date = typeof value === 'string' ? parseUtc(value) : value;
+  return dateFormat('day', DAY).format(date);
+}
+
 /** "١٠:٤٥ م": the time alone, for a place that already shows the day. */
 export function formatTime(value: string | Date): string {
   const date = typeof value === 'string' ? parseUtc(value) : value;
