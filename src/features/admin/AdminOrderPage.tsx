@@ -1,12 +1,31 @@
-import { Bike, Check, CheckCheck, ChevronLeft, ListChecks, Pencil, Store as StoreIcon, UserRoundPlus, UserRoundSearch, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import clsx from 'clsx';
+import {
+  Banknote,
+  Bike,
+  Check,
+  CheckCheck,
+  ChevronLeft,
+  Clock,
+  ListChecks,
+  MapPin,
+  Pencil,
+  ReceiptText,
+  ShoppingBag,
+  Store as StoreIcon,
+  UserRound,
+  UserRoundPlus,
+  UserRoundSearch,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 
 import { ordersApi } from '@/api';
 import { DriverTrackingCard } from './DriverTracking';
 import { keys, useAdminOrder } from '@/api/queries';
-import { PageHeader } from '@/components/layout/AppShell';
+import { AdminTitle } from '@/components/layout/AppShell';
 import { Button, ErrorView, IconWell, Loading, Sheet, SoftCard, StatusChip } from '@/components/ui';
 import { CustomerPointsCard } from '@/features/loyalty/LoyaltyAdmin';
 import { RefundsCard } from '@/features/orders/RefundsCard';
@@ -17,13 +36,16 @@ import {
   PrescriptionCard,
   OrderDriverCard,
   OrderItemsCard,
-  OrderStatusBadge,
   OrderTimeline,
   OrderTotalsCard,
+  ScheduledChip,
   canAssignDriver,
+  needsDriver,
+  orderSteps,
 } from '@/features/orders/OrderWidgets';
-import { formatOrderDate } from '@/lib/format';
+import { formatOrderDate, formatPrice, formatTime, parseUtc } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import { localized } from '@/lib/localized';
 import { ORDER_STATUSES, isAwaitingPickup, orderStatus } from '@/lib/meta';
 import { runAction } from '@/lib/run-action';
 import { confirm } from '@/store/ui';
@@ -80,83 +102,80 @@ export function AdminOrderPage() {
   const canEditItems = o ? !o.isCustomOrder && (o.status === 'Pending' || isAwaitingPickup(o.status)) : false;
   const awaitingPickup = o ? isAwaitingPickup(o.status) : false;
 
+  // The one thing to do next, shown on the hero (wide screens) and in the bottom bar (phones).
+  // The store's acceptance confirms the order; the admin can confirm for a store that does not answer.
+  const next: NextStep | null =
+    !o || !active
+      ? null
+      : o.status === 'Pending'
+        ? { label: o.storeDecision === 'Pending' ? t('أكّد بدل المحل') : t('تأكيد الأوردر'), icon: Check, run: () => setFeeDialog('confirm') }
+        : awaitingPickup && !o.driver
+          ? { label: t('اختار مندوب'), icon: UserRoundPlus, run: () => setPickerOpen(true) }
+          : awaitingPickup
+            ? { label: t('المندوب استلم الأوردر'), icon: Bike, run: () => run(() => ordersApi.startDelivery(o.id), t('الأوردر خرج للتوصيل')) }
+            : { label: t('اتوصّل للزبون'), icon: CheckCheck, success: true, run: () => run(() => ordersApi.markDelivered(o.id), t('الأوردر اتوصّل')) };
+
+  const storeNames = o?.stores.map((g) => localized(g.storeName, g.storeNameEn, g.storeNameRu, g.storeNameTr, g.storeNameIt)).join(' • ');
+
   return (
-    <div className="mx-auto max-w-3xl pb-28">
-      <PageHeader
+    <div className="pb-20 md:pb-28 lg:pb-8">
+      <AdminTitle
+        back
         title={o ? t('أوردر #{n}', { n: o.number }) : t('الأوردر')}
+        subtitle={o ? (o.isCustomOrder ? t('طلب خاص (من خارج المنيو)') : storeNames || undefined) : undefined}
         actions={
           // The admin can cancel at any step before delivery (a delivered order is refunded instead).
           o ? (
             <>
-              {o.status !== 'Cancelled' && o.status !== 'Delivered' && (
-                <button type="button" title={t('إلغاء الأوردر')} disabled={busy} onClick={() => setReasonOpen(true)} className="grid size-10 place-items-center rounded-full text-danger hover:bg-danger/10 disabled:opacity-50">
-                  <XCircle className="size-5" />
+              {active && o.status !== 'Pending' && (
+                <button type="button" title={t('تغيير حالة الأوردر')} disabled={busy} onClick={() => setStatusOpen(true)} className="hdr-btn h-11 min-w-11 gap-2 px-3 text-[13px] font-bold disabled:opacity-50 sm:px-4">
+                  <ListChecks className="size-5" />
+                  <span className="hidden sm:inline">{t('تغيير حالة الأوردر')}</span>
                 </button>
               )}
-              {active && o.status !== 'Pending' && (
-                <button type="button" title={t('تغيير حالة الأوردر')} disabled={busy} onClick={() => setStatusOpen(true)} className="grid size-10 place-items-center rounded-full text-ink hover:bg-surface-alt disabled:opacity-50">
-                  <ListChecks className="size-5" />
+              {o.status !== 'Cancelled' && o.status !== 'Delivered' && (
+                <button
+                  type="button"
+                  title={t('إلغاء الأوردر')}
+                  disabled={busy}
+                  onClick={() => setReasonOpen(true)}
+                  className="hdr-btn h-11 min-w-11 gap-2 border-danger/40! px-3 text-[13px] font-bold hover:bg-danger/10! disabled:opacity-50 sm:px-4"
+                >
+                  <XCircle className="size-5 text-danger" />
+                  <span className="hidden sm:inline">{t('إلغاء الأوردر')}</span>
                 </button>
               )}
             </>
           ) : null
         }
       />
-      <div className="px-4">
-        {order.isLoading ? (
-          <Loading />
-        ) : order.isError || !o ? (
+
+      {order.isLoading ? (
+        <Loading />
+      ) : order.isError || !o ? (
+        <div className="px-4">
           <ErrorView message={(order.error as Error)?.message ?? t('حصل خطأ')} onRetry={() => order.refetch()} />
-        ) : (
-          <>
-            <div className="flex items-center gap-2 pb-3 flex-wrap">
-              <span className="flex-1 text-ink-2">{formatOrderDate(o.createdUtc)}</span>
-              {o.isCustomOrder && <StatusChip label={t('طلب خاص')} color="var(--color-custom)" />}
-              <OrderStatusBadge status={o.status} />
-            </div>
-            <div className="grid gap-3 md:grid-cols-2 md:items-start">
-              <div className="flex flex-col gap-3">
-                {o.storeDecision && o.storeDecision !== 'NotRequired' && o.status !== 'Delivered' && (
-                  <StoreDecisionCard
-                    order={o}
-                    onAcceptForStore={
-                      o.status === 'Pending' && o.storeDecision === 'Pending' && !busy
-                        ? () => run(() => ordersApi.acceptForStore(o.id), t('وافقت بدل المحل'))
-                        : undefined
-                    }
-                  />
-                )}
-                <OrderAddressCard order={o} customer={o.customer} showActions />
-                {o.hasPrescription && <PrescriptionCard load={() => ordersApi.adminPrescription(o.id)} />}
-                {o.driver && !['Delivered', 'Cancelled'].includes(o.status) && <DriverTrackingCard orderId={o.id} />}
-                {o.customer?.userId && <CustomerPointsCard customerId={o.customer.userId} />}
-                {o.customer?.userId && <CustomerWalletCard customerId={o.customer.userId} />}
-                {o.status === 'Delivered' && <RefundsCard side="admin" orderId={o.id} />}
-                {canAssignDriver(o) ? (
-                  o.driver ? (
-                    <OrderDriverCard
-                      driver={o.driver}
-                      disabled={busy}
-                      onChange={() => setPickerOpen(true)}
-                      onRemove={awaitingPickup ? () => removeDriver(o) : undefined}
-                    />
-                  ) : (
-                    <SoftCard as="button" onClick={() => !busy && setPickerOpen(true)} className="flex items-center gap-3 p-4 bg-warning/10">
-                      <IconWell icon={UserRoundSearch} size={44} color="var(--color-warning)" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-extrabold text-ink">{t('لسه مفيش مندوب')}</span>
-                        <span className="block text-xs text-ink-2">{t('معروض على المناديب المتاحين، أو اختار واحد بنفسك')}</span>
-                      </span>
-                      <ChevronLeft className="size-5 text-warning" />
-                    </SoftCard>
-                  )
-                ) : (
-                  o.driver && <OrderDriverCard driver={o.driver} />
-                )}
-                {o.driver && <ChatButton thread={{ type: 'order', orderId: o.id, as: 'admin' }} label={t('شات الزبون والمندوب')} />}
-                <OrderTimeline order={o} />
-              </div>
-              <div className="flex flex-col gap-3">
+        </div>
+      ) : (
+        <>
+          <div className="px-4">
+            <OrderHero order={o} next={next} busy={busy} />
+          </div>
+
+          <div className="grid gap-5 px-4 pt-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
+            {/* What was ordered and what it costs. */}
+            <div className="flex min-w-0 flex-col gap-5">
+              {o.storeDecision && o.storeDecision !== 'NotRequired' && o.status !== 'Delivered' && (
+                <StoreDecisionCard
+                  order={o}
+                  onAcceptForStore={
+                    o.status === 'Pending' && o.storeDecision === 'Pending' && !busy
+                      ? () => run(() => ordersApi.acceptForStore(o.id), t('وافقت بدل المحل'))
+                      : undefined
+                  }
+                />
+              )}
+              <Block icon={ShoppingBag} title={t('المنتجات')} note={o.isCustomOrder ? undefined : t('{n} منتج', { n: o.itemsCount })}>
                 <OrderItemsCard
                   order={o}
                   onRemoveItem={canEditItems && !busy ? (item) => removeItem(o, item) : undefined}
@@ -176,53 +195,85 @@ export function AdminOrderPage() {
                     }}
                   />
                 )}
+                {o.hasPrescription && <PrescriptionCard load={() => ordersApi.adminPrescription(o.id)} />}
+              </Block>
+              <Block icon={ReceiptText} title={t('الإجمالي')}>
                 <OrderTotalsCard order={o} />
-                <div className="flex items-center gap-2 flex-wrap">
-                  {o.isCustomOrder && active && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-custom border-custom/40 hover:bg-custom/10"
-                      icon={<Pencil className="size-4" />}
-                      disabled={busy}
-                      onClick={() => setSubtotalOpen(true)}
-                    >
-                      {t('تعديل سعر المنتجات')}
-                    </Button>
+                {((o.isCustomOrder && active) || awaitingPickup) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {o.isCustomOrder && active && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-custom/40 text-custom hover:bg-custom/10"
+                        icon={<Pencil className="size-4" />}
+                        disabled={busy}
+                        onClick={() => setSubtotalOpen(true)}
+                      >
+                        {t('تعديل سعر المنتجات')}
+                      </Button>
+                    )}
+                    {awaitingPickup && (
+                      <Button variant="outline" size="sm" icon={<Pencil className="size-4" />} disabled={busy} onClick={() => setFeeDialog('edit')}>
+                        {t('تعديل سعر التوصيل')}
+                      </Button>
+                    )}
+                  </div>
+                )}
+                {o.status === 'Delivered' && <RefundsCard side="admin" orderId={o.id} />}
+              </Block>
+            </div>
+
+            {/* Who it is for and who carries it. */}
+            <div className="flex min-w-0 flex-col gap-5">
+              <Block icon={MapPin} title={t('الزبون والعنوان')}>
+                <OrderAddressCard order={o} customer={o.customer} showActions />
+                {o.customer?.userId && <CustomerPointsCard customerId={o.customer.userId} />}
+                {o.customer?.userId && <CustomerWalletCard customerId={o.customer.userId} />}
+              </Block>
+              {(canAssignDriver(o) || o.driver) && (
+                <Block icon={Bike} title={t('المندوب')}>
+                  {canAssignDriver(o) ? (
+                    o.driver ? (
+                      <OrderDriverCard
+                        driver={o.driver}
+                        disabled={busy}
+                        onChange={() => setPickerOpen(true)}
+                        onRemove={awaitingPickup ? () => removeDriver(o) : undefined}
+                      />
+                    ) : (
+                      <SoftCard as="button" onClick={() => !busy && setPickerOpen(true)} className="flex items-center gap-3 bg-warning/10 p-4">
+                        <IconWell icon={UserRoundSearch} size={44} color="var(--color-warning)" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-extrabold text-ink">{t('لسه مفيش مندوب')}</span>
+                          <span className="block text-xs text-ink-2">{t('معروض على المناديب المتاحين، أو اختار واحد بنفسك')}</span>
+                        </span>
+                        <ChevronLeft className="size-5 text-warning ltr:-scale-x-100" />
+                      </SoftCard>
+                    )
+                  ) : (
+                    o.driver && <OrderDriverCard driver={o.driver} />
                   )}
-                  {awaitingPickup && (
-                    <Button variant="ghost" size="sm" icon={<Pencil className="size-4" />} disabled={busy} onClick={() => setFeeDialog('edit')}>
-                      {t('تعديل سعر التوصيل')}
-                    </Button>
-                  )}
-                </div>
+                  {o.driver && !['Delivered', 'Cancelled'].includes(o.status) && <DriverTrackingCard orderId={o.id} />}
+                  {o.driver && <ChatButton thread={{ type: 'order', orderId: o.id, as: 'admin' }} label={t('شات الزبون والمندوب')} />}
+                </Block>
+              )}
+              {/* Wide screens read the steps and their times on the hero; a cancelled order shows why here. */}
+              <div className={clsx(o.status !== 'Cancelled' && 'md:hidden')}>
+                <OrderTimeline order={o} />
               </div>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
 
-      {o && active && (
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-bg via-bg/95 to-transparent px-4 pt-4 pb-[max(env(safe-area-inset-bottom),12px)]">
+      {o && next && (
+        // Phones have the tab bar at the bottom: the button floats just above it.
+        <div className="fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-0 md:bg-gradient-to-t md:from-bg md:via-bg/95 md:to-transparent md:pt-4 md:pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden">
           <div className="mx-auto max-w-3xl">
-            {/* The store's acceptance confirms the order; the admin can confirm for a store that does not answer. */}
-            {o.status === 'Pending' ? (
-              <Button block loading={busy} icon={<Check className="size-5" />} onClick={() => setFeeDialog('confirm')}>
-                {o.storeDecision === 'Pending' ? t('أكّد بدل المحل') : t('تأكيد الأوردر')}
-              </Button>
-            ) : awaitingPickup && !o.driver ? (
-              <Button block loading={busy} icon={<UserRoundPlus className="size-5" />} onClick={() => setPickerOpen(true)}>
-                {t('اختار مندوب')}
-              </Button>
-            ) : awaitingPickup ? (
-              <Button block loading={busy} icon={<Bike className="size-5" />} onClick={() => run(() => ordersApi.startDelivery(o.id), t('الأوردر خرج للتوصيل'))}>
-                {t('المندوب استلم الأوردر')}
-              </Button>
-            ) : (
-              <Button block variant="success" loading={busy} icon={<CheckCheck className="size-5" />} onClick={() => run(() => ordersApi.markDelivered(o.id), t('الأوردر اتوصّل'))}>
-                {t('اتوصّل للزبون')}
-              </Button>
-            )}
+            <Button block variant={next.success ? 'success' : 'primary'} loading={busy} icon={<next.icon className="size-5" />} onClick={next.run}>
+              {next.label}
+            </Button>
           </div>
         </div>
       )}
@@ -279,6 +330,144 @@ export function AdminOrderPage() {
   );
 }
 
+/** The order's next step for the admin: one button, the same on the hero and in the phone's bottom bar. */
+interface NextStep {
+  label: string;
+  icon: LucideIcon;
+  /** The last step (delivered) is green. */
+  success?: boolean;
+  run: () => void;
+}
+
+/** A titled group of cards. */
+function Block({ icon: Icon, title, note, children }: { icon: LucideIcon; title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="flex min-w-0 flex-col gap-2.5">
+      <h2 className="flex items-center gap-2 px-1.5 text-[13px] font-bold text-ink-2">
+        <Icon className="size-4 text-ink-3" />
+        <span className="flex-1">{title}</span>
+        {note && <span className="font-semibold text-ink-3">{note}</span>}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** The wine card on top: where the order stands, who it is for, what it costs and the next step. */
+function OrderHero({ order: o, next, busy }: { order: Order; next: NextStep | null; busy: boolean }) {
+  const meta = orderStatus(o.status);
+  const cancelled = o.status === 'Cancelled';
+  const steps = orderSteps(o);
+  const current = steps.findIndex((s) => s.status === o.status);
+  const waitingStore = o.status === 'Pending' && o.storeDecision === 'Pending';
+  const missingDriver = needsDriver(o, o.driver != null);
+  const hint = cancelled
+    ? o.cancellationReason
+    : waitingStore
+      ? t('مستني موافقة المحل')
+      : missingDriver
+        ? t('معروض على المناديب المتاحين، أو اختار واحد بنفسك')
+        : null;
+
+  // The day is on the hero already (the order's date): a step reached that day shows its time alone.
+  const stepTime = (time: string) => (parseUtc(time).toDateString() === parseUtc(o.createdUtc).toDateString() ? formatTime(time) : formatOrderDate(time));
+
+  // A phone sign-in has a made-up email: show its number instead.
+  const email = o.customer?.email;
+  const customer = (email?.endsWith('@phone.sharm.app') ? email.split('@')[0] : email) ?? o.customer?.phoneNumber ?? o.address.contactPhone;
+  const facts: { icon: LucideIcon; label: string; value: string; ltr?: boolean }[] = [
+    ...(customer ? [{ icon: UserRound, label: t('الزبون'), value: customer, ltr: true }] : []),
+    { icon: MapPin, label: t('العنوان'), value: t(o.address.label) },
+    { icon: Bike, label: t('المندوب'), value: o.driver?.fullName ?? (missingDriver ? t('لسه مفيش مندوب') : '—') },
+  ];
+
+  return (
+    <section className="hero-wine rounded-[30px] p-5 md:p-7">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="hero-tile inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
+              <Clock className="size-3.5" />
+              {formatOrderDate(o.createdUtc)}
+            </span>
+            {o.isCustomOrder && <StatusChip label={t('طلب خاص')} color="var(--color-custom)" />}
+            {o.scheduledForUtc && meta.isActive && <ScheduledChip value={o.scheduledForUtc} />}
+            {o.status === 'Pending' && o.deliveryFee == null && <StatusChip label={t('محتاج سعر توصيل')} color="var(--color-warning)" />}
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <span className="hero-tile grid size-14 shrink-0 place-items-center rounded-[18px] md:size-16">
+              <meta.Icon className="size-7 md:size-8" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[26px] font-extrabold leading-[1.2] tracking-tight md:text-[34px]">{meta.label}</h2>
+              {hint && <p className="mt-1 text-[13px] font-medium text-white/75">{hint}</p>}
+            </div>
+          </div>
+
+          <div className="flex w-full flex-wrap gap-y-3">
+            {facts.map((f) => (
+              <div key={f.label} className="flex min-w-[104px] max-w-full flex-col gap-1 border-s-2 border-white/30 py-0.5 pe-6 ps-3.5">
+                <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white/75">
+                  <f.icon className="size-3.5" />
+                  {f.label}
+                </span>
+                <span className="max-w-[240px] truncate text-[15px] font-extrabold" dir={f.ltr ? 'ltr' : undefined}>
+                  {f.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-col gap-3 lg:w-[280px]">
+          <div className="hero-tile rounded-[22px] px-4 py-3.5">
+            <p className="text-xs font-semibold text-white/75">{o.deliveryFee == null ? t('الإجمالي (من غير التوصيل)') : t('الإجمالي')}</p>
+            <p className="mt-0.5 text-[30px] font-extrabold leading-tight tabular-nums">{formatPrice(o.total)}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-white/75">
+              <Banknote className="size-3.5" />
+              {t('كاش عند الاستلام')}
+            </p>
+          </div>
+          {/* Phones have this button in the bottom bar. */}
+          {next && (
+            <div className="hidden lg:block">
+              <Button block loading={busy} className="bg-white! text-[#2a0e12]! shadow-none! hover:bg-white/90!" icon={<next.icon className="size-5" />} onClick={next.run}>
+                {next.label}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* The steps: a bar each, with the name and time under it on wide screens. */}
+      {!cancelled && (
+        <ol className="mt-6 flex gap-1.5">
+          {steps.map((step, i) => {
+            const StepIcon = orderStatus(step.status).Icon;
+            const done = i <= current;
+            return (
+              <li key={step.status} className="min-w-0 flex-1">
+                <span className={clsx('block h-1.5 rounded-full', done ? 'bg-white' : 'bg-white/20')} />
+                <span
+                  className={clsx(
+                    'mt-2.5 hidden items-center gap-1.5 text-[12px] md:flex',
+                    i === current ? 'font-extrabold text-white' : done ? 'font-semibold text-white/80' : 'font-medium text-white/50',
+                  )}
+                >
+                  <StepIcon className="size-3.5 shrink-0" />
+                  <span className="truncate">{step.title}</span>
+                </span>
+                {done && step.time && <span className="mt-0.5 hidden truncate text-[11px] text-white/60 md:block">{stepTime(step.time)}</span>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
 /** Where the store stands on the order; the admin can accept for a store that does not answer. */
 function StoreDecisionCard({ order, onAcceptForStore }: { order: Order; onAcceptForStore?: () => void }) {
   const [text, color] =
@@ -295,9 +484,9 @@ function StoreDecisionCard({ order, onAcceptForStore }: { order: Order; onAccept
               : [t('المحل وافق'), 'var(--color-success)'];
 
   return (
-    <div className="card flex items-center gap-2.5 p-4" style={{ background: `color-mix(in srgb, ${color} 10%, var(--color-surface))` }}>
-      <StoreIcon className="size-5 shrink-0" style={{ color }} />
-      <span className="flex-1 font-extrabold text-ink">{text}</span>
+    <div className="card flex items-center gap-3 p-4" style={{ background: `color-mix(in srgb, ${color} 10%, var(--color-surface))` }}>
+      <IconWell icon={StoreIcon} size={44} color={color} />
+      <span className="min-w-0 flex-1 font-extrabold text-ink">{text}</span>
       {onAcceptForStore && (
         <Button variant="ghost" size="sm" onClick={onAcceptForStore}>
           {t('وافق بداله')}

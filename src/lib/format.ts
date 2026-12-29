@@ -41,6 +41,12 @@ export function formatOrderDate(value: string | Date): string {
   return `${dateFormat('day', DAY).format(date)} • ${dateFormat('time', TIME).format(date)}`;
 }
 
+/** "١٠:٤٥ م": the time alone, for a place that already shows the day. */
+export function formatTime(value: string | Date): string {
+  const date = typeof value === 'string' ? parseUtc(value) : value;
+  return dateFormat('time', TIME).format(date);
+}
+
 export function formatFullDate(date: Date): string {
   return dateFormat('full', FULL_DATE).format(date);
 }

@@ -109,6 +109,23 @@ export function OrderSummaryCard({ order, onClick, showCustomer }: { order: Orde
   );
 }
 
+/** The steps an order goes through, each with the time it was reached. A cancelled order has none of them as its status. */
+export function orderSteps(order: Order): { status: Order['status']; title: string; time: string | null | undefined }[] {
+  return [
+    { status: 'Pending', title: t('الطلب قيد الانتظار'), time: order.createdUtc },
+    { status: 'Confirmed', title: t('اتأكد'), time: order.confirmedUtc },
+    // Custom orders have no store preparing them.
+    ...(order.isCustomOrder
+      ? []
+      : [
+          { status: 'Processing' as const, title: t('بيتجهز'), time: order.processingUtc },
+          { status: 'ReadyForPickup' as const, title: t('جاهز للتسليم'), time: order.readyUtc },
+        ]),
+    { status: 'OutForDelivery', title: t('خرج للتوصيل'), time: order.outForDeliveryUtc },
+    { status: 'Delivered', title: t('اتوصّل'), time: order.deliveredUtc },
+  ];
+}
+
 /** Status steps with times; a cancelled order shows why instead. */
 export function OrderTimeline({ order }: { order: Order }) {
   if (order.status === 'Cancelled') {
@@ -124,19 +141,7 @@ export function OrderTimeline({ order }: { order: Order }) {
     );
   }
 
-  const steps: { status: Order['status']; title: string; time: string | null | undefined }[] = [
-    { status: 'Pending', title: t('الطلب قيد الانتظار'), time: order.createdUtc },
-    { status: 'Confirmed', title: t('اتأكد'), time: order.confirmedUtc },
-    // Custom orders have no store preparing them.
-    ...(order.isCustomOrder
-      ? []
-      : [
-          { status: 'Processing' as const, title: t('بيتجهز'), time: order.processingUtc },
-          { status: 'ReadyForPickup' as const, title: t('جاهز للتسليم'), time: order.readyUtc },
-        ]),
-    { status: 'OutForDelivery', title: t('خرج للتوصيل'), time: order.outForDeliveryUtc },
-    { status: 'Delivered', title: t('اتوصّل'), time: order.deliveredUtc },
-  ];
+  const steps = orderSteps(order);
   const current = steps.findIndex((s) => s.status === order.status);
 
   return (
@@ -344,7 +349,7 @@ export function OrderAddressCard({ order, customer, showActions }: { order: Orde
       <div className="flex items-start gap-3">
         <IconWell icon={MapPin} size={40} />
         <div className="min-w-0 flex-1">
-          <p className="font-extrabold text-ink">{a.label}</p>
+          <p className="font-extrabold text-ink">{t(a.label)}</p>
           <p className="text-ink-2">{a.addressLine}</p>
           {details && <p className="text-xs text-ink-2">{details}</p>}
           {a.landmark && <p className="text-xs text-ink-3">{a.landmark}</p>}
