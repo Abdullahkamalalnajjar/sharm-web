@@ -38,6 +38,7 @@ import type { AdminDashboard, OrderStatus, OrderSummary, ReportPoint, ReportTota
 import { AdminStoreCard } from './AdminStoreCard';
 import { ChartCard } from './AdminReportsPage';
 import { AppFeaturesCard } from './AppFeaturesCard';
+import { DeliveryFeesCard } from './DeliveryFeesCard';
 
 /** What an order is waiting for: the orders page filters by it (`?need=`). */
 type OrderNeed = 'driver' | 'store';
@@ -117,6 +118,7 @@ export function AdminDashboardPage() {
             </SoftCard>
             <section className="flex min-w-0 flex-col gap-3">
               <SectionHead title={t('الإعدادات')} />
+              <DeliveryFeesCard />
               <LoyaltySettingsCard />
               <AppFeaturesCard />
             </section>

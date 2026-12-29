@@ -728,7 +728,7 @@ export interface Session {
 
 // ---------- Ratings ----------
 
-/** What delivering the cart to an address costs: 40 EGP up to 3 km, then 8.5 per km, 270 from 27 km. */
+/** What delivering the cart to an address costs, by road distance at the prices the admin set. */
 export interface DeliveryQuote {
   storeId: number;
   distanceKm: number;
