@@ -21,6 +21,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { useAdminStores } from '@/api/queries';
 import { TabHeader } from '@/components/layout/AppShell';
+import { SlideHighlight } from '@/components/layout/DesktopShell';
 import { Button, EmptyView, ErrorView, Loading } from '@/components/ui';
 import { dateLocale } from '@/lib/format';
 import { t, tIn } from '@/lib/i18n';
@@ -281,7 +282,8 @@ export function AdminStoresPage() {
               options={sortOptions}
               onChange={(v) => setSort(v as SortMode)}
             />
-            <div role="group" aria-label={t('عرض الشبكة')} className="ms-auto inline-flex h-10.5 items-center rounded-xl border border-line bg-surface p-1 lg:ms-0">
+            <div role="group" aria-label={t('عرض الشبكة')} className="relative ms-auto inline-flex h-10.5 items-center rounded-full border border-line bg-surface p-1 lg:ms-0">
+              <SlideHighlight watch={view} target="[aria-pressed='true']" />
               <ViewToggleButton
                 active={view === 'grid'}
                 icon={LayoutGrid}
@@ -486,8 +488,8 @@ function ViewToggleButton({
       title={label}
       onClick={onClick}
       className={clsx(
-        'grid size-8.5 place-items-center rounded-lg transition-colors',
-        active ? 'bg-brand text-white shadow-sm' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
+        'relative z-[1] grid size-8.5 place-items-center rounded-full transition-colors duration-300',
+        active ? 'text-white' : 'text-ink-2 hover:text-ink',
       )}
     >
       <Icon aria-hidden="true" className="size-4" />

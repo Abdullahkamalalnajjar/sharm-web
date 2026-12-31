@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { useAdminOrders } from '@/api/queries';
 import { AdminTitle } from '@/components/layout/AppShell';
+import { SlideHighlight } from '@/components/layout/DesktopShell';
 import { EmptyView, ErrorView, IconWell, Loading, SoftCard, StatusChip } from '@/components/ui';
 import { Roll } from '@/components/ui/Roll';
 import { OrderStatusBadge, OrderSummaryCard, ScheduledChip, needsDriver } from '@/features/orders/OrderWidgets';
@@ -111,7 +112,8 @@ export function AdminOrdersPage() {
       )}
 
       <div className="glass sticky top-[60px] z-20 mt-3 px-4 py-2.5 lg:top-2 lg:mx-4 lg:rounded-full lg:border lg:border-line lg:px-1.5 lg:py-1.5">
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 no-scrollbar lg:mx-0 lg:px-0">
+        <div className="relative -mx-4 flex gap-1.5 overflow-x-auto px-4 no-scrollbar lg:mx-0 lg:px-0">
+          <SlideHighlight watch={raw} target="[data-on]" />
           {FILTERS.map(([label, value]) => {
             const selected = raw === value;
             const meta = value === 'all' ? null : orderStatus(value);
@@ -121,9 +123,11 @@ export function AdminOrdersPage() {
                 type="button"
                 onClick={() => show(value)}
                 aria-pressed={selected}
+                data-on={selected ? '' : undefined}
                 className={clsx(
-                  'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold whitespace-nowrap transition-colors',
-                  selected ? 'border-brand bg-brand text-white shadow-brand' : 'border-line bg-surface text-ink hover:bg-surface-alt lg:border-transparent lg:bg-transparent',
+                  'relative z-[1] inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold whitespace-nowrap transition-colors duration-300',
+                  // The chosen one's wine is the sliding highlight behind it.
+                  selected ? 'border-transparent text-white' : 'border-line bg-surface text-ink hover:bg-surface-alt lg:border-transparent lg:bg-transparent',
                 )}
               >
                 {meta && <meta.Icon className="size-4" style={{ color: selected ? '#fff' : meta.color }} />}

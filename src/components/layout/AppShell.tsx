@@ -34,7 +34,8 @@ import { useAuth } from '@/store/auth';
 import { useBrowse } from '@/store/ui';
 import type { AppRole } from '@/types';
 
-import { AdminMenuButton, AdminSidebar, StaffMenuButton, StaffSidebar } from './AdminSidebar';
+import { ADMIN_GROUPS, AdminMenuButton, StaffMenuButton, useAdminBadges } from './AdminSidebar';
+import { DesktopBar, Rail, type ShellLink } from './DesktopShell';
 import { LiveBanner, NotificationBell, useLiveNotifications } from './LiveNotifications';
 import { ConfirmDialog, LoginPromptSheet, Toaster } from './Overlays';
 import { AppBanner, BrandMark, SiteFooter } from './SiteChrome';
@@ -96,6 +97,52 @@ const NAV: Record<AppRole, NavItem[]> = {
   ],
 };
 
+/** The admin's pages that are tabs in the wide screen's top bar; the rest are in the rail beside the page. */
+const ADMIN_TABS = ['/admin', '/admin/orders', '/admin/stores', '/admin/drivers', '/admin/finance', '/admin/reports'];
+
+const ROLE_LABEL: Record<AppRole, string> = { customer: 'زبون', storeOwner: 'صاحب محل', admin: 'أدمن', driver: 'مندوب', cashier: 'كاشير' };
+
+/** The admin's tabs and rail groups, with what waits on each. Not called for other roles' pages (it asks the admin's API). */
+function useAdminShellLinks(): { tabs: ShellLink[]; rail: ShellLink[][] } {
+  const badges = useAdminBadges();
+  const count = (link: (typeof ADMIN_GROUPS)[number]['links'][number]) => (link.badge && link.badge !== 'cart' ? badges[link.badge] : 0);
+  const all = ADMIN_GROUPS.flatMap((g) => g.links);
+  const tabs = ADMIN_TABS.flatMap((to) => all.filter((l) => l.to === to)).map((l) => ({ ...l, count: count(l) }));
+  const rail = ADMIN_GROUPS.map((g) => g.links.filter((l) => !ADMIN_TABS.includes(l.to)).map((l) => ({ ...l, count: count(l) }))).filter((g) => g.length > 0);
+  return { tabs, rail };
+}
+
+/** The admin's wide-screen frame pieces: kept apart so only an admin's page asks for the admin's counts. */
+function AdminBar(props: Omit<Parameters<typeof DesktopBar>[0], 'tabs' | 'home'>) {
+  return <DesktopBar home="/admin" tabs={useAdminShellLinks().tabs} {...props} />;
+}
+
+function AdminRail({ onLogout }: { onLogout: () => void }) {
+  return <Rail groups={useAdminShellLinks().rail} onLogout={onLogout} />;
+}
+
+/** The person at the end of the wide screen's bar: who is signed in, and the way out. */
+function PersonPill({ email, role, onLogout }: { email: string; role: AppRole; /** Left out where the rail has the way out. */ onLogout?: () => void }) {
+  const profile = useMyProfile();
+  const name = displayName(profile.data?.fullName, email) || t(ROLE_LABEL[role]);
+  return (
+    <div className={clsx('bar-pill gap-1 ps-2', onLogout ? 'pe-2' : 'pe-2 xl:pe-4')} style={{ '--p': 3 } as CSSProperties}>
+      <NavLink to="/account" className="flex min-w-0 items-center gap-2.5 rounded-full pe-2" aria-label={tIn('nav', 'حسابي')}>
+        <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-brand text-[15px] font-bold text-white uppercase">{name.trim().charAt(0)}</span>
+        <span className="hidden min-w-0 flex-col xl:flex">
+          <strong className="max-w-36 truncate text-[15px] leading-tight font-semibold text-ink">{name}</strong>
+          <small className="text-xs text-ink-3">{t(ROLE_LABEL[role])}</small>
+        </span>
+      </NavLink>
+      {onLogout && (
+        <button type="button" onClick={onLogout} aria-label={t('خروج')} title={t('خروج')} className="hdr-btn">
+          <LogOut className="size-[18px]" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Header button showing where we deliver; opens the delivery-location sheet. */
 function AreaButton() {
   const { location } = useDeliveryLocation();
@@ -126,7 +173,7 @@ export function AppShell() {
   const pickerOpen = useBrowse((s) => s.pickerOpen);
   const setPickerOpen = useBrowse((s) => s.setPickerOpen);
   const isCustomer = role === 'customer';
-  // On wide screens the admin's pages are in a sidebar, not the top bar.
+  // The admin has more pages than a bar holds: on wide screens the rest are in a rail, on phones all are in the menu.
   const isAdmin = !!session && role === 'admin';
   // The dock's links: the role's tabs, the cart with its count.
   const dockLinks = items.map((i) => ({ to: i.to, label: i.label, icon: i.icon, end: i.end, badge: i.badgeKey }));
@@ -139,12 +186,17 @@ export function AppShell() {
   const showBar =
     !isAdmin && (items.some((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to))) || isHome);
 
-  // On wide screens the admin's bar is just the actions, in the page's corner: the sidebar carries the brand.
+  const signOut = () => {
+    logout();
+    navigate('/');
+  };
+
+  // The phone's header: the menu, the brand, and the actions. Wide screens have the bar instead (DesktopShell.tsx).
   const header = (
     <header
-      className={clsx('glass sticky top-0 z-30 border-b border-line text-ink', 'lg:static lg:border-0 lg:bg-none lg:backdrop-filter-none')}
+      className="glass sticky top-0 z-30 border-b border-line text-ink lg:hidden"
     >
-        <div className={clsx('container-site flex min-h-[60px] items-center gap-2', 'lg:max-w-none')}>
+        <div className="container-site flex min-h-[60px] items-center gap-2">
           {/* A customer's phone has the bottom bar, and a header full enough without the menu button. */}
           {isAdmin ? (
             <AdminMenuButton />
@@ -153,43 +205,18 @@ export function AppShell() {
               <StaffMenuButton links={dockLinks} badges={dockBadges} />
             </div>
           )}
-          <NavLink to={isCustomer ? '/' : items[0].to} className={clsx('flex shrink-0 items-center gap-2 font-extrabold text-ink lg:hidden')} aria-label={SITE.name}>
+          <NavLink to={isCustomer ? '/' : items[0].to} className="flex shrink-0 items-center gap-2 font-extrabold text-ink" aria-label={SITE.name}>
             <BrandMark />
-            <span className="hidden text-[1.1rem] lg:inline">{SITE.name}</span>
           </NavLink>
 
           {isCustomer && !isHome && <AreaButton />}
 
-          <nav className="hidden" aria-label={t('الرئيسية')}>
-            {items.filter((i) => !i.phoneOnly).map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  clsx(
-                    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[0.9rem] font-bold transition-colors',
-                    isActive ? 'bg-brand/12 text-brand-ink' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
-                  )
-                }
-              >
-                <item.icon className="size-[18px]" />
-                {tIn('nav', item.label)}
-                {item.badgeKey === 'cart' && cartCount > 0 && (
-                  <span className="grid min-w-5 h-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-extrabold text-white">
-                    {cartCount}
-                  </span>
-                )}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className={clsx('flex items-center gap-1.5', isCustomer ? 'lg:ms-auto' : 'ms-auto')}>
+          <div className="ms-auto flex items-center gap-1.5">
             {isCustomer && (
               <NavLink
                 to="/cart"
                 aria-label={t('السلة')}
-                className="hdr-btn relative lg:hidden"
+                className="hdr-btn relative"
               >
                 <ShoppingBag className="size-5" />
                 {cartCount > 0 && (
@@ -207,10 +234,7 @@ export function AppShell() {
                 <HeaderName email={session.email} />
                 <button
                   type="button"
-                  onClick={() => {
-                    logout();
-                    navigate('/');
-                  }}
+                  onClick={signOut}
                   aria-label={t('خروج')}
                   title={t('خروج')}
                   className="hdr-btn gap-1.5 px-2.5 text-sm font-bold"
@@ -240,20 +264,62 @@ export function AppShell() {
       </header>
   );
 
+  // The wide screen's bar: the tools pill and the person pill are the same for everyone, the tabs are the role's pages.
+  const tools = (
+    <>
+      <ThemeButton />
+      {(isCustomer || role === 'admin') && <LanguageButton />}
+      {session && <NotificationBell />}
+    </>
+  );
+  const person = session ? (
+    <PersonPill email={session.email} role={role} onLogout={isAdmin ? undefined : signOut} />
+  ) : (
+    <div className="bar-pill gap-1.5 px-2" style={{ '--p': 3 } as CSSProperties}>
+      <NavLink to="/login" className="hdr-btn px-4 text-sm font-bold">
+        {t('دخول')}
+      </NavLink>
+      <NavLink to="/signup" className="inline-flex h-[42px] items-center rounded-full bg-brand px-4 text-sm font-bold text-white hover:bg-brand-light">
+        {t('حساب جديد')}
+      </NavLink>
+    </div>
+  );
+  const tabs: ShellLink[] = items.filter((i) => !i.phoneOnly).map((i) => ({ to: i.to, label: i.label, icon: i.icon, end: i.end, count: i.badgeKey === 'cart' ? cartCount : 0 }));
+
   return (
     <div className="min-h-dvh flex flex-col">
       {isCustomer && <AppBanner />}
+      {header}
 
-      <div className="flex flex-1">
-        {isAdmin ? <AdminSidebar /> : <StaffSidebar links={dockLinks} badges={dockBadges} />}
-        <div className="docked-pane lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:overflow-clip lg:rounded-[34px] lg:px-2 lg:pb-2">
-          {header}
-          <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
-            <AdminIntro key={location.pathname}>
-              <Outlet />
-            </AdminIntro>
-          </main>
-          {isCustomer && <SiteFooter />}
+      {/* Wide screens: one rounded frame holds the bar, the rail and the page. */}
+      <div className="docked-pane lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:overflow-clip lg:rounded-[34px] lg:px-2 lg:pt-5 lg:pb-2">
+        {isAdmin ? (
+          <AdminBar tools={tools} person={person} />
+        ) : (
+          <DesktopBar
+            home={isCustomer ? '/' : items[0].to}
+            tabs={tabs}
+            tools={tools}
+            person={person}
+            before={
+              isCustomer && !isHome ? (
+                <div className="bar-pill px-2">
+                  <AreaButton />
+                </div>
+              ) : undefined
+            }
+          />
+        )}
+        <div className="flex min-w-0 flex-1 items-start">
+          {isAdmin && <AdminRail onLogout={signOut} />}
+          <div className="flex min-w-0 flex-1 flex-col self-stretch">
+            <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
+              <AdminIntro key={location.pathname}>
+                <Outlet />
+              </AdminIntro>
+            </main>
+            {isCustomer && <SiteFooter />}
+          </div>
         </div>
       </div>
 
@@ -374,10 +440,10 @@ export function AdminTitle({ title, subtitle, actions, back }: { title: string; 
         </button>
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[36px] md:ltr:tracking-[-1.2px]">
+        <h1 className="text-[26px] leading-[1.15] font-bold tracking-tight text-ink md:text-[36px] lg:text-[42px] md:ltr:tracking-[-1.5px]">
           <TitleWords text={title} />
         </h1>
-        {subtitle && <p className="mt-0.5 text-[13px] font-medium text-ink-3">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-[13px] text-ink-2 lg:mt-2 lg:text-base">{subtitle}</p>}
       </div>
       {actions}
     </div>
@@ -401,7 +467,7 @@ function AdminIntro({ children }: { children: React.ReactNode }) {
 export function TabHeader({ title, actions }: { title: string; actions?: React.ReactNode }) {
   return (
     <div className="flex min-h-12 items-center gap-3 px-4 pt-3.5 pb-3 md:pt-6">
-      <h1 className="min-w-0 flex-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[36px] md:ltr:tracking-[-1.2px]">
+      <h1 className="min-w-0 flex-1 text-[26px] leading-[1.15] font-bold tracking-tight text-ink md:text-[36px] lg:text-[42px] md:ltr:tracking-[-1.5px]">
         <TitleWords text={title} />
       </h1>
       {actions}

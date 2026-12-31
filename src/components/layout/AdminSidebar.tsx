@@ -2,7 +2,6 @@ import clsx from 'clsx';
 import {
   BarChart3,
   Bike,
-  ChevronLeft,
   Flag,
   Gift,
   LayoutDashboard,
@@ -43,7 +42,7 @@ export interface AdminLink {
   badge?: AdminBadge | 'cart';
 }
 
-/** Every admin page, grouped. The sidebar (desktop) and the dashboard's shortcuts (phone) both use it. */
+/** Every admin page, grouped. The phone's menu, the wide screen's bar and rail, and the dashboard's shortcuts all use it. */
 export const ADMIN_GROUPS: { title: string; links: AdminLink[] }[] = [
   {
     title: 'نظرة عامة',
@@ -233,18 +232,6 @@ function DockNav({ open, groups, badges }: { open?: boolean; groups: DockGroup[]
   );
 }
 
-const PIN_KEY = 'sharm-admin-sidebar';
-
-/** The admin's navigation on wide screens. */
-export function AdminSidebar() {
-  return <Dock groups={ADMIN_GROUPS} badges={useAdminBadges()} home="/admin" />;
-}
-
-/** The same dock for everyone else (customer, store owner, cashier, driver), holding their few tabs. */
-export function StaffSidebar({ links, badges = {} }: { links: AdminLink[]; badges?: DockBadges }) {
-  return <Dock groups={[{ title: '', links }]} badges={badges} home={links[0].to} />;
-}
-
 /** The admin's navigation on phones and tablets. */
 export function AdminMenuButton() {
   return <DockMenu groups={ADMIN_GROUPS} badges={useAdminBadges()} home="/admin" />;
@@ -254,67 +241,7 @@ export function StaffMenuButton({ links, badges = {} }: { links: AdminLink[]; ba
   return <DockMenu groups={[{ title: '', links }]} badges={badges} home={links[0].to} />;
 }
 
-/** A dock beside the page that folds to a rail of icons. */
-function Dock({ groups, badges, home }: DockProps) {
-  const [pinned, setPinned] = useState(() => localStorage.getItem(PIN_KEY) !== 'rail');
-  // Just folded by the button: the pointer is still on the dock, so hovering must not open it again until it leaves.
-  const [held, setHeld] = useState(false);
-  const toggle = () => {
-    localStorage.setItem(PIN_KEY, pinned ? 'rail' : 'open');
-    setHeld(pinned);
-    setPinned(!pinned);
-  };
-  // The names show when the dock is pinned open, or (folded) while it is hovered.
-  const peek = !pinned && !held;
-  return (
-    // The aside keeps the dock's place in the page. Folded, the dock still widens over the page on hover or keyboard focus.
-    <aside
-      className={clsx(
-        'sticky top-3 z-40 my-3 ms-3 hidden h-[calc(100dvh-24px)] shrink-0 transition-[width] duration-200 ease-out lg:block',
-        pinned ? 'w-64' : 'w-[68px]',
-      )}
-    >
-      <div
-        onMouseLeave={() => setHeld(false)}
-        className={clsx(
-          'absolute inset-y-0 start-0 transition-[width] duration-200 ease-out',
-          peek && 'group',
-          pinned ? 'w-64' : peek ? 'w-[68px] hover:w-64 focus-within:w-64' : 'w-[68px]',
-        )}
-      >
-        <div className="sidebar-glass no-scrollbar absolute inset-0 overflow-x-hidden overflow-y-auto rounded-[34px] px-3 py-3">
-          <NavLink to={home} end className="mb-3 flex h-11 items-center gap-3" aria-label={SITE.name}>
-            <BrandMark size={44} red className="rounded-full!" />
-            <span
-              className={clsx(
-                'truncate text-[15px] font-extrabold text-ink',
-                !pinned && 'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100',
-              )}
-            >
-              {SITE.name}
-            </span>
-          </NavLink>
-          <DockNav open={pinned} groups={groups} badges={badges} />
-        </div>
-        <button
-          type="button"
-          onClick={(e) => {
-            // Let go of the focus, or the folded dock would stay wide.
-            e.currentTarget.blur();
-            toggle();
-          }}
-          className="absolute -end-3 top-7 z-10 grid size-7 place-items-center rounded-full bg-white text-[#2a0e12] shadow-[0_4px_12px_rgb(40_8_16/0.3)] transition-transform hover:scale-110"
-          aria-label={t('القائمة')}
-          aria-expanded={pinned}
-        >
-          <ChevronLeft className={clsx('size-4', pinned ? 'rtl:rotate-180' : 'ltr:rotate-180')} />
-        </button>
-      </div>
-    </aside>
-  );
-}
-
-/** A menu button that slides the same dock in over the page (phones and tablets). */
+/** A menu button that slides the pages in over the page (phones and tablets). Wide screens have the bar and the rail (DesktopShell.tsx). */
 function DockMenu({ groups, badges }: DockProps) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();

@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { isCurrentPeriod, shiftReportKey, useReport, type ReportKey, type ReportPeriod } from '@/api/queries';
 import { AdminTitle } from '@/components/layout/AppShell';
+import { SlideHighlight } from '@/components/layout/DesktopShell';
 import { ErrorView, IconWell, Loading, Price, Segmented, SoftCard } from '@/components/ui';
 import { Roll } from '@/components/ui/Roll';
 import { dateLocale, formatFullDate, formatPrice } from '@/lib/format';
@@ -241,9 +242,16 @@ export function ChartCard({ report: r, reportKey: key }: { report: Report; repor
       <div className="flex items-center gap-2">
         <h3 className="flex-1 font-extrabold text-ink">{title}</h3>
         {key.period !== 'day' && (
-          <div className="flex rounded-full border border-line bg-bg p-0.5 text-xs">
+          <div className="relative flex rounded-full border border-line bg-bg p-0.5 text-xs">
+            <SlideHighlight watch={metric} target="[data-on]" />
             {(['money', 'orders'] as const).map((m) => (
-              <button key={m} type="button" onClick={() => setMetric(m)} className={clsx('rounded-full px-3 py-1 font-bold', metric === m ? 'bg-brand text-white' : 'text-ink-2')}>
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMetric(m)}
+                data-on={metric === m ? '' : undefined}
+                className={clsx('relative z-[1] rounded-full px-3 py-1 font-bold transition-colors duration-300', metric === m ? 'text-white' : 'text-ink-2')}
+              >
                 {m === 'money' ? t('فلوس') : t('أوردرات')}
               </button>
             ))}
@@ -282,10 +290,10 @@ function BarChart({ values, axisLabel, tooltip, dimFrom, height = 170 }: { value
               style={{ padding: `0 ${values.length > 20 ? 1 : 3}px` }}
             >
               <span
-                className="block w-full rounded-t transition-[height] duration-300 animate-bar"
+                className={clsx('block w-full rounded-t-md transition-[height] duration-300 animate-bar', fraction > 0 && 'bar-hatch')}
                 style={{
                   height: `${fraction === 0 ? 1.2 : Math.max(2.5, fraction * 100)}%`,
-                  background: fraction === 0 ? 'var(--color-surface-high)' : isSel ? 'var(--color-accent)' : dim ? 'var(--color-surface-high)' : 'var(--color-brand)',
+                  backgroundColor: fraction === 0 ? 'var(--color-surface-high)' : isSel ? 'var(--color-accent)' : dim ? 'var(--color-surface-high)' : 'var(--color-brand)',
                   opacity: !isSel && !dim && fraction > 0 && i !== peak ? 0.75 : 1,
                 }}
               />

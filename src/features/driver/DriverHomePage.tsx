@@ -8,6 +8,7 @@ import { driversApi } from '@/api';
 import { keys, useDriverOffers, useDriverOrders, useDriverProfile, useMyDriverWallet, useRefreshDriver } from '@/api/queries';
 import { Button, EmptyView, ErrorView, IconWell, Loading, Price, SoftCard, StatusChip, Switch } from '@/components/ui';
 import { Roll } from '@/components/ui/Roll';
+import { SlideHighlight } from '@/components/layout/DesktopShell';
 import { OrderStatusBadge, ScheduledChip } from '@/features/orders/OrderWidgets';
 import { formatOrderDate, formatPrice } from '@/lib/format';
 import { orderStatus, vehicleLabel } from '@/lib/meta';
@@ -84,13 +85,15 @@ export function DriverHomePage() {
       </div>
 
       <div>
-        <div className="grid grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1 lg:max-w-md">
+        <div className="relative grid grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1 lg:max-w-md">
+          <SlideHighlight watch={tab} target="[data-on]" />
           {TABS.map((t) => (
             <button
               key={t.value}
               type="button"
               onClick={() => setTab(t.value)}
-              className={clsx('inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors', tab === t.value ? 'bg-brand text-white' : 'text-ink-2 hover:text-ink')}
+              data-on={tab === t.value ? '' : undefined}
+              className={clsx('relative z-[1] inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors duration-300', tab === t.value ? 'text-white' : 'text-ink-2 hover:text-ink')}
             >
               <t.Icon className="size-4" />
               {t.label}

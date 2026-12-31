@@ -387,6 +387,11 @@
   animation: pop-open 320ms var(--ease-soft) backwards;
 }
 
+/* A chart's filled bar: fine slanted lines over its color. */
+.bar-hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.2) 0 2px, transparent 2px 7px);
+}
+
 /* A chart's bar grows from the baseline. */
 .animate-bar {
   animation: bar-grow 1000ms var(--ease-soft) backwards;
@@ -464,7 +469,315 @@ header .hdr-btn:nth-child(n + 4) {
   animation-delay: calc(var(--base, 0ms) + 210ms);
 }
 
-/* The sidebar's groups unroll from the top, one after the other (--g is the group's place). */
+/* ---------- The wide screen's frame (DesktopShell.tsx): a bar of pills on top, a rail of icons down the side ---------- */
+
+/* One pill of the top bar. They drop in one after the other (--p is the pill's place). */
+.bar-pill {
+  display: flex;
+  height: 58px;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--color-surface);
+  animation: pop-pill 800ms var(--ease-spring) backwards;
+  animation-delay: calc(var(--base, 0ms) + var(--p, 0) * 70ms);
+}
+
+/* The brand's name is wiped in from its start, after the logo. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+    translate: -10px 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.bar-brand-name {
+  animation: wipe-in 800ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--base, 0ms) + 350ms);
+}
+.bar-brand-name:dir(rtl) {
+  animation-name: wipe-in-rtl;
+}
+@keyframes wipe-in-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+    translate: 10px 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The tabs: the role's main pages. Too many for the width, and the pill scrolls sideways. */
+.bar-tabs {
+  position: relative;
+  min-width: 0;
+  flex-shrink: 1;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 6px;
+}
+.bar-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  height: 46px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  padding: 0 17px;
+  font-size: 15.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink-2);
+  transition: color 350ms;
+  animation: content-rise 600ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--base, 0ms) + 250ms + var(--i, 0) * 50ms);
+}
+.bar-tab:hover:not(.on) {
+  color: var(--color-ink);
+}
+.bar-tab.on {
+  color: #fff;
+}
+/* What waits on a tab (new orders, the cart). */
+.bar-tab em {
+  display: grid;
+  height: 19px;
+  min-width: 20px;
+  place-items: center;
+  border-radius: 999px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-danger);
+  transition:
+    background-color 300ms,
+    color 300ms;
+}
+.bar-tab.on em {
+  color: var(--color-brand);
+  background: #fff;
+}
+@media (max-width: 1360px) {
+  .bar-tab {
+    padding: 0 13px;
+    font-size: 15px;
+  }
+}
+
+/* The tools: round buttons with no fill of their own inside the pill. */
+.bar-tools .hdr-btn,
+.bar-pill > .hdr-btn {
+  height: 44px;
+  min-width: 44px;
+  background: transparent;
+}
+.bar-tools .hdr-btn:hover,
+.bar-pill > .hdr-btn:hover {
+  background: var(--color-surface-alt);
+}
+
+/* The highlight behind the open page's link (SlideHighlight). Its leading edge is quick, the other one follows
+   (--lag: how much later it arrives). */
+.slide-ind {
+  position: absolute;
+  border-radius: 999px;
+  background: var(--color-brand);
+  opacity: 0;
+  pointer-events: none;
+  --fast: 340ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  --slow: calc(340ms + var(--lag, 280ms)) cubic-bezier(0.4, 1.12, 0.4, 1);
+}
+.slide-ind[data-axis='x'][data-go='on'] {
+  transition:
+    right var(--fast),
+    left var(--slow),
+    opacity 250ms;
+}
+.slide-ind[data-axis='x'][data-go='back'] {
+  transition:
+    left var(--fast),
+    right var(--slow),
+    opacity 250ms;
+}
+.slide-ind[data-axis='y'][data-go='on'] {
+  transition:
+    bottom var(--fast),
+    top var(--slow),
+    opacity 250ms;
+}
+.slide-ind[data-axis='y'][data-go='back'] {
+  transition:
+    top var(--fast),
+    bottom var(--slow),
+    opacity 250ms;
+}
+
+/* The rail keeps a narrow place beside the page; pointed at, it widens over the page, and pinned open
+   (`.open`) the page makes room for it. */
+.rail-slot {
+  position: sticky;
+  top: 16px;
+  z-index: 25;
+  height: calc(100dvh - 132px);
+  min-height: 340px;
+  max-height: 900px;
+  min-width: 0;
+  flex: 0 0 50px;
+  margin-top: 24px;
+  margin-inline-start: 24px;
+  transition: flex-basis 500ms var(--ease-soft);
+}
+.rail-slot.open {
+  flex-basis: 196px;
+}
+.rail {
+  display: flex;
+  height: 100%;
+  width: 50px;
+  flex-direction: column;
+  gap: 12px;
+  transition: width 450ms var(--ease-soft);
+}
+.rail.wide {
+  width: 196px;
+}
+.rail-group {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 25px;
+  padding: 4px;
+  background: var(--color-surface);
+  transition: box-shadow 400ms;
+  animation: rail-in 800ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--base, 0ms) + 250ms + var(--g, 0) * 100ms);
+}
+/* A short screen: the pages scroll inside their pill, the foot stays in view. */
+.rail-main {
+  min-height: 0;
+  flex-shrink: 1;
+  overflow-y: auto;
+}
+/* Open over the page (not pinned): a shadow lifts it off what it covers. */
+.rail-slot:not(.open) .rail.wide .rail-group {
+  box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.55);
+}
+.rail-sep {
+  height: 1px;
+  flex-shrink: 0;
+  margin: 3px 12px;
+  background: var(--color-line);
+}
+.rail-btn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 42px;
+  width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 21px;
+  text-align: start;
+  color: var(--color-ink-2);
+  transition: color 300ms;
+}
+.rail-btn:hover:not(.on) {
+  color: var(--color-ink);
+}
+.rail-btn.on {
+  color: #fff;
+}
+.rail-ic {
+  position: relative;
+  display: grid;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  transition: scale 350ms var(--ease-spring);
+}
+.rail-btn:hover .rail-ic {
+  scale: 1.12;
+}
+.rail-btn:active .rail-ic {
+  scale: 0.88;
+}
+/* The names slide out as the rail widens, one a touch after the other (--i). */
+.rail-txt {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -8px 0;
+  transition:
+    opacity 200ms,
+    translate 350ms var(--ease-soft);
+}
+.rail-txt:dir(rtl) {
+  translate: 8px 0;
+}
+.rail.wide .rail-txt {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(50ms + var(--i, 0) * 18ms);
+}
+/* Something waits there: a dot on the icon while the rail is narrow, the number when it is wide. */
+.rail-dot {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  height: 9px;
+  width: 9px;
+  border: 2px solid var(--color-surface);
+  border-radius: 999px;
+  background: var(--color-danger);
+  transition: opacity 200ms;
+}
+.rail.wide .rail-dot {
+  opacity: 0;
+}
+.rail-num {
+  display: grid;
+  height: 20px;
+  min-width: 20px;
+  place-items: center;
+  margin-inline-end: 11px;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-danger);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.rail.wide .rail-num {
+  opacity: 1;
+  transition-delay: 120ms;
+}
+/* The button that keeps the rail open: its arrow turns over. */
+.rail-pin svg {
+  transition: rotate 500ms var(--ease-spring);
+}
+.rail-pin.open svg {
+  rotate: 180deg;
+}
+
+/* The phone menu's groups unroll from the top, one after the other (--g is the group's place). */
 @keyframes rail-in {
   from {
     opacity: 0;
@@ -664,6 +977,10 @@ header .hdr-btn:nth-child(n + 4) {
   .animate-pop,
   .animate-bar,
   .rail-in,
+  .rail-group,
+  .bar-pill,
+  .bar-tab,
+  .bar-brand-name,
   .title-word,
   .animate-dot,
   header .hdr-btn,
@@ -673,6 +990,11 @@ header .hdr-btn:nth-child(n + 4) {
   .roll-col > span,
   .ring-draw,
   .nav-ind,
+  .slide-ind,
+  .rail,
+  .rail-slot,
+  .rail-txt,
+  .rail-ic,
   .seg-thumb,
   .switch > i {
     transition: none;
