@@ -30,7 +30,7 @@ export function resolvePalette(theme: ThemeName): Palette {
 function apply(theme: ThemeName) {
   const palette = resolvePalette(theme);
   document.documentElement.dataset.theme = palette;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette === 'dark' ? '#3a1a22' : '#9b1b30');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette === 'dark' ? '#1f0b10' : '#9b1b30');
 }
 
 interface ThemeState {
