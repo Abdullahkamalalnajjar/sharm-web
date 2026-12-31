@@ -269,7 +269,7 @@ export function AppShell() {
     <>
       <ThemeButton />
       {(isCustomer || role === 'admin') && <LanguageButton />}
-      {session && <NotificationBell />}
+      {session && <NotificationBell menu />}
     </>
   );
   const person = session ? (

@@ -1,18 +1,21 @@
 import { HubConnectionBuilder, HubConnectionState, LogLevel, type HubConnection } from '@microsoft/signalr';
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Bell, BellRing, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { ArrowRight, Bell, BellRing, X } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { create } from 'zustand';
 
+import { notificationsApi } from '@/api';
 import { apiBaseUrl, freshAccessToken } from '@/api/client';
-import { useUnreadNotifications } from '@/api/queries';
-import { alertSound, chatChime, notificationLook, notificationTarget } from '@/lib/notifications';
+import { useNotifications, useUnreadNotifications } from '@/api/queries';
+import { Spinner } from '@/components/ui';
+import { alertSound, chatChime, notificationLook, notificationTarget, parseUtc, timeAgo } from '@/lib/notifications';
+import { runAction } from '@/lib/run-action';
 import { isChatOpen, type ChatMessage } from '@/features/chat/chat';
 import { publishDriverLocation, type DriverLocationEvent } from '@/lib/driverLocationLive';
 import { useAuth } from '@/store/auth';
-import type { LiveNotification } from '@/types';
+import type { AppNotification, LiveNotification } from '@/types';
 import { currentLanguage, t } from '@/lib/i18n';
 
 // ---------- Banner state ----------
@@ -253,26 +256,155 @@ export function LiveBanner() {
   );
 }
 
-/** Header bell with the unread count; opens the inbox. */
-export function NotificationBell({ className }: { className?: string }) {
+/**
+ * Header bell with the unread count. With `menu` (the wide screen's bar) it opens the latest notices in a panel
+ * under it; without, it leads to the inbox page.
+ */
+export function NotificationBell({ className, menu = false }: { className?: string; menu?: boolean }) {
   const unread = useUnreadNotifications().data ?? 0;
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  // Open: a press anywhere else or Escape closes it.
+  useEffect(() => {
+    if (!open) return;
+    const onPress = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPress);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPress);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   const Icon = unread > 0 ? BellRing : Bell;
-  return (
-    <NavLink
-      to="/notifications"
-      aria-label={unread > 0 ? t('الإشعارات، {n} جديد', { n: unread }) : t('الإشعارات')}
-      title={t('الإشعارات')}
-      className={clsx(
-        'hdr-btn relative',
-        className,
-      )}
-    >
+  const label = unread > 0 ? t('الإشعارات، {n} جديد', { n: unread }) : t('الإشعارات');
+  const face = (
+    <>
       <Icon className="size-5" />
       {unread > 0 && (
         <span className="absolute -top-1.5 -end-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-black text-white animate-dot">
           {unread > 99 ? '99+' : unread}
         </span>
       )}
-    </NavLink>
+    </>
+  );
+
+  if (!menu) {
+    return (
+      <NavLink to="/notifications" aria-label={label} title={t('الإشعارات')} className={clsx('hdr-btn relative', className)}>
+        {face}
+      </NavLink>
+    );
+  }
+  return (
+    <div ref={box} className="relative">
+      <button
+        ref={button}
+        type="button"
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        title={open ? undefined : t('الإشعارات')}
+        onClick={() => setOpen((o) => !o)}
+        className={clsx('hdr-btn relative', className)}
+      >
+        {face}
+      </button>
+      {open && <BellMenu unread={unread} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/** How many notices the bell's panel shows; the inbox page has the rest. */
+const MENU_ITEMS = 6;
+
+/** The bell's panel: the latest notices, "read all", and the way to the inbox. Loads the list when it opens. */
+function BellMenu({ unread, onClose }: { unread: number; onClose: () => void }) {
+  const role = useAuth((s) => s.session?.role);
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const query = useNotifications();
+  const items = (query.data?.pages[0]?.items ?? []).slice(0, MENU_ITEMS);
+  const refresh = () => qc.invalidateQueries({ queryKey: ['notifications'] });
+
+  function openItem(n: AppNotification) {
+    if (!n.isRead) notificationsApi.markRead(n.id).then(refresh, () => {});
+    onClose();
+    const to = role ? notificationTarget(role, n) : null;
+    if (to) navigate(to);
+  }
+
+  return (
+    <div role="dialog" aria-label={t('الإشعارات')} className="notif-pop">
+      <div className="flex items-center justify-between gap-3 px-2.5 pb-2.5 pt-2">
+        <strong className="text-[15px] font-extrabold text-ink">{t('الإشعارات')}</strong>
+        {unread > 0 && (
+          <button
+            type="button"
+            className="text-[13px] font-semibold text-accent hover:underline"
+            onClick={async () => {
+              if (await runAction(notificationsApi.markAllRead)) refresh();
+            }}
+          >
+            {t('قريت الكل')}
+          </button>
+        )}
+      </div>
+
+      {query.isLoading ? (
+        <div className="grid place-items-center py-10">
+          <Spinner />
+        </div>
+      ) : query.isError ? (
+        <p className="px-3 py-8 text-center text-[13px] text-ink-2">{(query.error as Error).message}</p>
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 px-4 py-9 text-center">
+          <span className="grid size-11 place-items-center rounded-full bg-surface-alt text-ink-3">
+            <Bell className="size-5" />
+          </span>
+          <p className="whitespace-pre-line text-[13px] leading-relaxed text-ink-2">{t('مفيش إشعارات لسه.\nأي تحديث على الأوردرات هيظهر هنا.')}</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-0.5">
+          {items.map((n, i) => (
+            <BellMenuRow key={n.id} item={n} place={i} onOpen={() => openItem(n)} />
+          ))}
+        </div>
+      )}
+
+      <NavLink to="/notifications" onClick={onClose} className="notif-foot">
+        {t('شوف الكل')}
+        <ArrowRight className="size-4 rtl:-scale-x-100" />
+      </NavLink>
+    </div>
+  );
+}
+
+function BellMenuRow({ item, place, onOpen }: { item: AppNotification; place: number; onOpen: () => void }) {
+  const { Icon, color } = notificationLook(item.event);
+  const unread = !item.isRead;
+  return (
+    <button type="button" onClick={onOpen} className="notif-row" style={{ '--i': place } as CSSProperties}>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)` }}>
+        <Icon className="size-[18px]" style={{ color }} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className={clsx('truncate text-[13.5px]', unread ? 'font-extrabold text-ink' : 'font-semibold text-ink-2')}>{item.title}</span>
+        <span className="truncate text-[12px] text-ink-3">{item.body}</span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-1.5 self-stretch">
+        <span className={clsx('size-[7px] rounded-full', unread ? 'bg-brand' : 'bg-transparent')} aria-label={unread ? t('جديد') : undefined} />
+        <span className="mt-auto whitespace-nowrap text-[11.5px] text-ink-3">{timeAgo(parseUtc(item.createdUtc))}</span>
+      </span>
+    </button>
   );
 }

@@ -579,8 +579,68 @@ header .hdr-btn:nth-child(n + 4) {
   background: transparent;
 }
 .bar-tools .hdr-btn:hover,
+.bar-tools .hdr-btn[aria-expanded='true'],
 .bar-pill > .hdr-btn:hover {
   background: var(--color-surface-alt);
+}
+
+/* The bell's panel: it opens out of the bell, under the bar, and its notices rise in one after the other. */
+.notif-pop {
+  position: absolute;
+  top: calc(100% + 17px);
+  inset-inline-end: -8px;
+  z-index: 60;
+  width: 380px;
+  padding: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: var(--clear-shadow);
+  transform-origin: top right;
+  animation: pop-open 320ms var(--ease-soft) backwards;
+}
+.notif-pop:dir(rtl) {
+  transform-origin: top left;
+}
+.notif-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  text-align: start;
+  transition: background-color 150ms;
+  animation: notif-rise 450ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.notif-row:hover {
+  background: var(--color-surface-alt);
+}
+.notif-foot {
+  display: flex;
+  height: 40px;
+  margin-top: 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-2);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.notif-foot:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-ink);
+}
+@keyframes notif-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 /* The highlight behind the open page's link (SlideHighlight). Its leading edge is quick, the other one follows
@@ -975,6 +1035,8 @@ header .hdr-btn:nth-child(n + 4) {
   .animate-sheet,
   .animate-toast,
   .animate-pop,
+  .notif-pop,
+  .notif-row,
   .animate-bar,
   .rail-in,
   .rail-group,
