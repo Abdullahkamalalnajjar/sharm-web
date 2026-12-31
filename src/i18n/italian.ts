@@ -402,6 +402,8 @@ export const it: Record<string, string> = {
   'الكمية اتعدّلت': 'Quantità aggiornata',
   'المنتج اتضاف للأوردر': 'Articolo aggiunto all\'ordine',
   'تعديل سعر التوصيل': 'Modifica costo di consegna',
+  'تشيل كوبون {code} من الأوردر؟ الزبون هيدفع السعر كامل من غير الخصم.': 'Rimuovere il coupon {code} dall\'ordine? Il cliente pagherà il prezzo pieno, senza lo sconto.',
+  'الكوبون اتشال': 'Coupon rimosso',
   'أكّد بدل المحل': 'Conferma per il negozio',
   'تأكيد الأوردر': 'Conferma ordine',
   'اختار مندوب': 'Scegli un rider',

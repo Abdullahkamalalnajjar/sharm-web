@@ -402,6 +402,8 @@ export const tr: Record<string, string> = {
   'الكمية اتعدّلت': 'Miktar güncellendi',
   'المنتج اتضاف للأوردر': 'Ürün siparişe eklendi',
   'تعديل سعر التوصيل': 'Teslimat ücretini düzenle',
+  'تشيل كوبون {code} من الأوردر؟ الزبون هيدفع السعر كامل من غير الخصم.': '{code} kuponu siparişten kaldırılsın mı? Müşteri indirimsiz tam fiyatı öder.',
+  'الكوبون اتشال': 'Kupon kaldırıldı',
   'أكّد بدل المحل': 'İşletme adına onayla',
   'تأكيد الأوردر': 'Siparişi onayla',
   'اختار مندوب': 'Kurye seç',

@@ -198,7 +198,7 @@ function WithdrawalsTab() {
           paying
             ? t("دفعت {amount} ج.م لـ {store}؟", {
                 amount: paying.amount,
-                store: paying.storeName,
+                store: paying.name,
               })
             : ""
         }
@@ -216,7 +216,7 @@ function WithdrawalsTab() {
       />
       <NoteDialog
         open={rejecting !== null}
-        title={rejecting ? t("ترفض طلب {store}؟", { store: rejecting.storeName }) : ""}
+        title={rejecting ? t("ترفض طلب {store}؟", { store: rejecting.name }) : ""}
         label={t("السبب (هيظهر للمحل)")}
         confirmLabel={t("رفض")}
         danger

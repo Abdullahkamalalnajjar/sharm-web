@@ -32,6 +32,7 @@ export const errorTexts: Record<string, string> = {
   "Order.CartNotReady": "فيه منتجات مش متاحة في السلة، أو الطلب أقل من الحد الأدنى للمحل",
   "Order.InvalidScheduledTime": "اختار ميعاد من القايمة: النهارده أو بكرة، بعد ساعة على الأقل",
   "Order.InvalidStatus": "مينفعش تعمل كده دلوقتي، حالة الأوردر اتغيّرت",
+  "Order.NoCoupon": "الأوردر ده مفيهوش كوبون",
   "Order.MultipleStores": "الطلب لازم يكون من محل واحد. سيب منتجات محل واحد بس في السلة.",
   "Order.NotFound": "الأوردر ده مش موجود",
   "Order.RequestRequired": "اكتب تفاصيل طلبك",

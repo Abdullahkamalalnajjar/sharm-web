@@ -348,6 +348,8 @@ export const ordersApi = {
     api.post<Order>(`${adminOrders}/${id}/confirm`, { deliveryFee, taxPercent }),
   setDeliveryFee: (id: number, deliveryFee: number, taxPercent: number) =>
     api.put<Order>(`${adminOrders}/${id}/delivery-fee`, { deliveryFee, taxPercent }),
+  /** Takes the coupon off the order (until it leaves for delivery): the customer pays the full price. */
+  removeCoupon: (id: number) => api.delete<Order>(`${adminOrders}/${id}/coupon`),
   setCustomSubtotal: (id: number, newSubtotal: number) =>
     api.put<Order>(`${adminOrders}/${id}/custom-subtotal`, { newSubtotal }),
   /** `driverId` null takes the order back from its driver. */

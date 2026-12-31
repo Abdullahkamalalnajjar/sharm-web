@@ -12,6 +12,7 @@ import {
   ReceiptText,
   ShoppingBag,
   Store as StoreIcon,
+  TicketX,
   UserRound,
   UserRoundPlus,
   UserRoundSearch,
@@ -97,10 +98,18 @@ export function AdminOrderPage() {
     await run(() => ordersApi.assignDriver(o.id, null), t('المندوب اتشال'));
   }
 
+  async function removeCoupon(o: Order) {
+    const ask = t('تشيل كوبون {code} من الأوردر؟ الزبون هيدفع السعر كامل من غير الخصم.', { code: o.couponCode ?? '' });
+    if (!(await confirm(ask, t('شيل')))) return;
+    await run(() => ordersApi.removeCoupon(o.id), t('الكوبون اتشال'));
+  }
+
   const o = order.data;
   const active = o ? orderStatus(o.status).isActive : false;
   const canEditItems = o ? !o.isCustomOrder && (o.status === 'Pending' || isAwaitingPickup(o.status)) : false;
   const awaitingPickup = o ? isAwaitingPickup(o.status) : false;
+  // The coupon can come off as long as the price can still change: until the order leaves for delivery.
+  const canRemoveCoupon = o ? !!o.couponCode && (o.status === 'Pending' || awaitingPickup) : false;
 
   // The one thing to do next, shown on the hero (wide screens) and in the bottom bar (phones).
   // The store's acceptance confirms the order; the admin can confirm for a store that does not answer.
@@ -199,7 +208,7 @@ export function AdminOrderPage() {
               </Block>
               <Block icon={ReceiptText} title={t('الإجمالي')}>
                 <OrderTotalsCard order={o} />
-                {((o.isCustomOrder && active) || awaitingPickup) && (
+                {((o.isCustomOrder && active) || awaitingPickup || canRemoveCoupon) && (
                   <div className="flex flex-wrap items-center gap-2">
                     {o.isCustomOrder && active && (
                       <Button
@@ -216,6 +225,11 @@ export function AdminOrderPage() {
                     {awaitingPickup && (
                       <Button variant="outline" size="sm" icon={<Pencil className="size-4" />} disabled={busy} onClick={() => setFeeDialog('edit')}>
                         {t('تعديل سعر التوصيل')}
+                      </Button>
+                    )}
+                    {canRemoveCoupon && (
+                      <Button variant="outline" size="sm" className="!text-danger" icon={<TicketX className="size-4" />} disabled={busy} onClick={() => removeCoupon(o)}>
+                        {t('شيل الكوبون')}
                       </Button>
                     )}
                   </div>

@@ -900,8 +900,12 @@ export type WithdrawalStatus = 'Pending' | 'Paid' | 'Rejected' | 'Cancelled';
 
 export interface Withdrawal {
   id: number;
-  storeId: number;
-  storeName: string;
+  /** Who asked: a store or a driver. */
+  party: WalletParty;
+  storeId: number | null;
+  driverId: number | null;
+  /** The store's or the driver's name. */
+  name: string;
   amount: number;
   method: PayoutMethod;
   paymentDetails: string | null;

@@ -120,13 +120,13 @@ export function WithdrawalCard({
     <SoftCard className="p-3">
       <div className="flex items-start gap-3">
         <IconWell
-          icon={showStore ? Store : Wallet}
+          icon={showStore ? (w.party === "Driver" ? Bike : Store) : Wallet}
           size={40}
           color={status.color}
         />
         <div className="min-w-0 flex-1">
           <p className="font-extrabold text-ink">
-            {showStore ? w.storeName : t("طلب سحب")}
+            {showStore ? w.name || t("طلب سحب") : t("طلب سحب")}
           </p>
           <p className="text-xs text-ink-2">
             {payoutLabel(w.method)}
