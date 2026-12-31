@@ -222,7 +222,7 @@ function PlaceSearch({ onPick }: { onPick: (lat: number, lng: number) => void })
         }}
       />
       {open && results !== null && query.trim().length >= 2 && (
-        <div className="absolute inset-x-0 top-full z-[1001] mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface shadow-lg">
+        <div className="absolute inset-x-0 top-full z-[1001] mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface shadow-lg animate-pop">
           {results.length === 0 ? (
             <p className="px-4 py-3 text-sm text-ink-3">{loading ? t('بدوّر...') : t('ملقيناش مكان بالاسم ده في شرم')}</p>
           ) : (

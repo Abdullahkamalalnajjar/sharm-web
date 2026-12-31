@@ -16,7 +16,7 @@ export function Toaster() {
           key={toast.id}
           role="status"
           className={clsx(
-            'pointer-events-auto flex items-center gap-2 rounded-2xl px-4 py-3 shadow-card text-sm font-semibold text-white max-w-md w-full animate-sheet',
+            'pointer-events-auto flex items-center gap-2 rounded-[18px] px-4 py-3 shadow-card text-sm font-semibold text-white max-w-md w-full animate-toast',
             toast.isError ? 'bg-danger' : 'bg-toast',
           )}
         >

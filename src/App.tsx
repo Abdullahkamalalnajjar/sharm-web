@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 
 import { AppShell } from '@/components/layout/AppShell';
+import { Boot } from '@/components/layout/Boot';
 import { EntrySplash } from '@/components/layout/EntrySplash';
 import { CustomerArea, GuestOnly, RequireRole } from '@/components/layout/Guards';
 import { ProfilePage } from '@/features/account/ProfilePage';
@@ -149,6 +150,7 @@ export function App() {
         </Route>
       </Routes>
       <EntrySplash />
+      <Boot />
     </>
   );
 }

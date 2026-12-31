@@ -16,6 +16,8 @@ export function BrandMark({ size = 36, red, className }: { size?: number; red?: 
       alt=""
       width={size}
       height={size}
+      // The opening screen flies its logo to this one (Boot.tsx).
+      data-brand-mark=""
       className={clsx('shrink-0 rounded-[10px]', red ? 'shadow-brand' : 'ring-1 ring-line', className)}
       style={{ width: size, height: size }}
     />

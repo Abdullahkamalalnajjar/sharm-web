@@ -3,20 +3,20 @@ import { Moon, Sun } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 
-import { resolvePalette, useTheme } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { calmMotion, pourInFrames } from '@/lib/liquid';
+import { resolvePalette, useTheme } from '@/lib/theme';
 
 import './theme-toggle.css';
 
-const REVEAL_MS = 550;
+const REVEAL_MS = 1100;
 
 /**
- * Runs `change` (which switches the palette) with the new colors spreading in a circle from (x, y).
+ * Runs `change` (which switches the palette) with the new colors pouring out of (x, y) like a liquid.
  * Browsers without view transitions, and visitors who asked for less motion, get the change at once.
  */
 function revealFrom(x: number, y: number, change: () => void) {
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduced) {
+  if (!document.startViewTransition || calmMotion()) {
     change();
     return;
   }
@@ -26,11 +26,12 @@ function revealFrom(x: number, y: number, change: () => void) {
   const transition = document.startViewTransition(() => flushSync(change));
   transition.ready
     .then(() => {
-      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: REVEAL_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
-      );
+      // The drop already speeds up and slows down by itself, so the steps are played evenly.
+      root.animate(pourInFrames(x, y, window.innerWidth, window.innerHeight), {
+        duration: REVEAL_MS,
+        easing: 'linear',
+        pseudoElement: '::view-transition-new(root)',
+      });
     })
     .catch(() => {
       // The transition was skipped (e.g. the tab is hidden): the theme changed anyway.

@@ -282,7 +282,7 @@ function BarChart({ values, axisLabel, tooltip, dimFrom, height = 170 }: { value
               style={{ padding: `0 ${values.length > 20 ? 1 : 3}px` }}
             >
               <span
-                className="block w-full rounded-t transition-[height] duration-300"
+                className="block w-full rounded-t transition-[height] duration-300 animate-bar"
                 style={{
                   height: `${fraction === 0 ? 1.2 : Math.max(2.5, fraction * 100)}%`,
                   background: fraction === 0 ? 'var(--color-surface-high)' : isSel ? 'var(--color-accent)' : dim ? 'var(--color-surface-high)' : 'var(--color-brand)',

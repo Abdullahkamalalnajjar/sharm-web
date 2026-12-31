@@ -1,4 +1,4 @@
-/* The theme button (ThemePicker.tsx): the icon turns over, and the new colors spread from it. */
+/* The theme button (ThemePicker.tsx): the icon turns over, and the new colors pour out of it. */
 
 @keyframes theme-flip {
   from {
@@ -19,7 +19,8 @@
   backface-visibility: hidden;
 }
 
-/* While the theme switches, the page's own cross-fade is off: the new page is clipped to a growing circle instead. */
+/* While the theme switches, the page's own cross-fade is off: the new page is clipped to a growing drop instead,
+   and nothing else moves under it. */
 html.theme-switching::view-transition-old(root),
 html.theme-switching::view-transition-new(root) {
   animation: none;
@@ -32,6 +33,12 @@ html.theme-switching::view-transition-old(root) {
 
 html.theme-switching::view-transition-new(root) {
   z-index: 1;
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

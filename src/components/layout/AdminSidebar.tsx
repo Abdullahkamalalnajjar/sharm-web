@@ -21,7 +21,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router';
 
@@ -117,10 +117,56 @@ interface DockProps {
 }
 
 function DockNav({ open, groups, badges }: { open?: boolean; groups: DockGroup[]; badges: DockBadges }) {
+  const nav = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  // Where the white highlight stands: over the open page's link. `go` says which of its edges leads the slide,
+  // and `lag` how much later the other edge arrives.
+  const [highlight, setHighlight] = useState<{ top: number; bottom: number; go: 'on' | 'back'; lag: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = nav.current;
+    if (!el) return undefined;
+    const place = () => {
+      const link = el.querySelector<HTMLElement>('a[aria-current="page"]');
+      const box = el.getBoundingClientRect();
+      if (!link || box.height === 0) {
+        setHighlight(null);
+        return;
+      }
+      const at = link.getBoundingClientRect();
+      const top = at.top - box.top;
+      const bottom = box.bottom - at.bottom;
+      setHighlight((was) => {
+        if (was && was.top === top && was.bottom === bottom) return was;
+        // Next door, the back edge trails well behind (the stretch). Far away it keeps up, or the pill would
+        // stretch over half the sidebar on its way.
+        const far = was ? Math.abs(top - was.top) : 0;
+        return { top, bottom, go: was && top < was.top ? 'back' : 'on', lag: Math.round(280 * Math.min(1, 90 / Math.max(far, 1))) };
+      });
+    };
+    place();
+    // The links move when the dock is pinned open or folded (the group titles come and go).
+    const watch = new ResizeObserver(place);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [pathname, open]);
+
   return (
-    <nav aria-label={t('لوحة التحكم')} className="flex flex-col">
+    <nav ref={nav} aria-label={t('لوحة التحكم')} className="relative flex flex-col">
+      {highlight && (
+        <span
+          aria-hidden="true"
+          className="nav-ind"
+          data-go={highlight.go}
+          style={{ top: highlight.top, bottom: highlight.bottom, '--lag': `${highlight.lag}ms` } as CSSProperties}
+        />
+      )}
       {groups.map((group, index) => (
-        <div key={group.title} className={clsx('flex flex-col gap-1', index > 0 && !open && 'mt-2 border-t border-line pt-2')}>
+        <div
+          key={group.title}
+          className={clsx('rail-in flex flex-col gap-1', index > 0 && !open && 'mt-2 border-t border-line pt-2')}
+          style={{ '--g': index } as CSSProperties}
+        >
           {open && group.title && (
             <p className={clsx('truncate px-3 pb-0.5 text-[11px] font-bold tracking-wider text-ink-3 ltr:uppercase', index > 0 ? 'pt-2' : 'pt-1')}>
               {tIn('nav', group.title)}
@@ -137,13 +183,19 @@ function DockNav({ open, groups, badges }: { open?: boolean; groups: DockGroup[]
                 aria-label={label}
                 className={({ isActive }) =>
                   clsx(
-                    'relative flex items-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/50',
+                    'group/link relative flex items-center rounded-full outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-white/50',
                     open ? 'h-10' : 'h-11',
-                    isActive ? 'bg-white text-[#2a0e12] shadow-[0_4px_14px_rgb(40_8_16/0.25)]' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
+                    // The open page's white pill is the sliding highlight behind the links (`.nav-ind`).
+                    isActive ? 'text-[#2a0e12]' : 'text-ink-2 hover:bg-surface-alt hover:text-ink',
                   )
                 }
               >
-                <span className={clsx('grid w-11 shrink-0 place-items-center', open ? 'h-10' : 'h-11')}>
+                <span
+                  className={clsx(
+                    'grid w-11 shrink-0 place-items-center transition-[scale] duration-300 ease-spring group-hover/link:scale-[1.12] group-active/link:scale-[0.88]',
+                    open ? 'h-10' : 'h-11',
+                  )}
+                >
                   <link.icon className="size-5" />
                 </span>
                 <span

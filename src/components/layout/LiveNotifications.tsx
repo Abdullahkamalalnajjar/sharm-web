@@ -226,7 +226,7 @@ export function LiveBanner() {
       <div
         role="alert"
         data-live-banner
-        className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[22px] border bg-surface-alt p-3 shadow-[var(--shadow-card-hover)] animate-sheet"
+        className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[22px] border bg-surface-alt p-3 shadow-[var(--shadow-card-hover)] animate-toast"
         style={{ borderColor: `color-mix(in srgb, ${color} 45%, transparent)` }}
       >
         <button
@@ -269,7 +269,7 @@ export function NotificationBell({ className }: { className?: string }) {
     >
       <Icon className="size-5" />
       {unread > 0 && (
-        <span className="absolute -top-1.5 -end-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-black text-white">
+        <span className="absolute -top-1.5 -end-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-black text-white animate-dot">
           {unread > 99 ? '99+' : unread}
         </span>
       )}

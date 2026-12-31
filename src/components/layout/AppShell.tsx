@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import {
   BarChart3,
   Bike,
@@ -26,6 +26,7 @@ import {
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { useCart, useDeliveryLocation, useMyProfile } from '@/api/queries';
+import { BOOT_BASE_MS, bootHolds } from '@/lib/boot';
 import { displayName } from '@/lib/display-name';
 import { DeliveryPicker } from '@/features/customer/DeliveryPicker';
 import { SITE } from '@/lib/site';
@@ -245,7 +246,7 @@ export function AppShell() {
 
       <div className="flex flex-1">
         {isAdmin ? <AdminSidebar /> : <StaffSidebar links={dockLinks} badges={dockBadges} />}
-        <div className="docked-pane lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:overflow-clip lg:rounded-[44px] lg:px-2 lg:pb-2">
+        <div className="docked-pane lg:panel flex min-w-0 flex-1 flex-col lg:m-3 lg:overflow-clip lg:rounded-[34px] lg:px-2 lg:pb-2">
           {header}
           <main className={clsx('min-w-0 flex-1', showBar && 'pb-28 md:pb-10')}>
             <AdminIntro key={location.pathname}>
@@ -345,6 +346,23 @@ function HeaderName({ email }: { email: string }) {
   return <span className="hidden max-w-48 truncate text-sm text-ink-2 lg:inline">{name}</span>;
 }
 
+/** A page title's words, each coming up after the one before it (index.css: `.title-word`). */
+export function TitleWords({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(' ').map((word, i) => (
+        // The space stays outside the word's box, so the title still wraps between words.
+        <span key={i}>
+          {i > 0 && ' '}
+          <span className="title-word" style={{ '--i': i } as CSSProperties}>
+            {word}
+          </span>
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** An admin page's heading: the big title, a line under it, the page's actions at the end. Same as the dashboard's. */
 export function AdminTitle({ title, subtitle, actions, back }: { title: string; subtitle?: string; actions?: React.ReactNode; /** A round "back" button before the title, for a page reached from another. */ back?: boolean }) {
   const navigate = useNavigate();
@@ -356,7 +374,9 @@ export function AdminTitle({ title, subtitle, actions, back }: { title: string; 
         </button>
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{title}</h1>
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[36px] md:ltr:tracking-[-1.2px]">
+          <TitleWords text={title} />
+        </h1>
         {subtitle && <p className="mt-0.5 text-[13px] font-medium text-ink-3">{subtitle}</p>}
       </div>
       {actions}
@@ -364,11 +384,15 @@ export function AdminTitle({ title, subtitle, actions, back }: { title: string; 
   );
 }
 
-/** Plays the opening (blocks rising out of a blur) once when an admin page is opened, then gets out of the way. */
+/**
+ * Plays the opening (blocks rising out of a blur, then each card's content coming up) once when a page is opened,
+ * then gets out of the way. The time covers cards that land a little late, after their data has loaded.
+ */
 function AdminIntro({ children }: { children: React.ReactNode }) {
   const [playing, setPlaying] = useState(true);
   useEffect(() => {
-    const timer = setTimeout(() => setPlaying(false), 1300);
+    // The first page also waits for the opening screen to clear (lib/boot.ts).
+    const timer = setTimeout(() => setPlaying(false), 2200 + (bootHolds() ? BOOT_BASE_MS : 0));
     return () => clearTimeout(timer);
   }, []);
   return <div className={clsx('w-full', playing && 'intro-page')}>{children}</div>;
@@ -377,7 +401,9 @@ function AdminIntro({ children }: { children: React.ReactNode }) {
 export function TabHeader({ title, actions }: { title: string; actions?: React.ReactNode }) {
   return (
     <div className="flex min-h-12 items-center gap-3 px-4 pt-3.5 pb-3 md:pt-6">
-      <h1 className="min-w-0 flex-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{title}</h1>
+      <h1 className="min-w-0 flex-1 text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[36px] md:ltr:tracking-[-1.2px]">
+        <TitleWords text={title} />
+      </h1>
       {actions}
     </div>
   );

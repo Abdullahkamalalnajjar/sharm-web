@@ -14,9 +14,14 @@
   /* Onest for Latin and digits (the v67 look); it has no Arabic, so Arabic falls through to Cairo. */
   --font-sans: 'Onest', 'Cairo', ui-sans-serif, system-ui, sans-serif;
   /* One step calmer than Tailwind's own: the flat surfaces carry the page, not heavy type. */
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 700;
-  --font-weight-black: 800;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 550;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 700;
+
+  /* Motion: `soft` lands without a bounce, `spring` overshoots a little and settles. */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --color-bg: #1f0b10;
   /* Flat wine, the v67 way: solid surfaces, each a step lighter than what it sits on
@@ -172,6 +177,16 @@
   ::selection {
     background: color-mix(in srgb, var(--color-brand) 45%, transparent);
   }
+  /* The keyboard's place on the page: a gold line just outside the control. Text fields show it on their own edge. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
   html,
   body {
     overflow-x: clip;
@@ -187,6 +202,25 @@
 @utility card {
   @apply bg-surface border border-transparent rounded-card;
   box-shadow: var(--shadow-card);
+  /* Every card lands when it appears; cards side by side land one after the other. */
+  animation: card-in 750ms var(--ease-soft) backwards;
+  /* --base is the wait for the opening screen (lib/boot.ts); it is on every delay of a page's opening. */
+  animation-delay: var(--base, 0ms);
+  &:nth-child(2) {
+    animation-delay: calc(var(--base, 0ms) + 60ms);
+  }
+  &:nth-child(3) {
+    animation-delay: calc(var(--base, 0ms) + 120ms);
+  }
+  &:nth-child(4) {
+    animation-delay: calc(var(--base, 0ms) + 180ms);
+  }
+  &:nth-child(5) {
+    animation-delay: calc(var(--base, 0ms) + 240ms);
+  }
+  &:nth-child(n + 6) {
+    animation-delay: calc(var(--base, 0ms) + 300ms);
+  }
 }
 
 /* What floats over the page (bars, sheets, menus): solid, the shell's color. The name is from the glass theme before it. */
@@ -260,12 +294,30 @@
 
 @utility field {
   @apply w-full bg-surface text-ink rounded-field px-4 py-3.5 outline-none border border-line
-    placeholder:text-ink-3 focus:border-brand transition-colors disabled:opacity-60;
+    placeholder:text-ink-3 focus:border-brand disabled:opacity-60;
+  transition:
+    border-color 200ms,
+    box-shadow 200ms;
+  /* A soft ring around the field being typed in. */
+  &:focus {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-light) 22%, transparent);
+  }
 }
 
 /* Square icon button in the top bar. */
 @utility hdr-btn {
-  @apply inline-flex h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:bg-surface-alt hover:text-ink;
+  @apply inline-flex h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full border border-transparent bg-surface text-ink-2 hover:bg-surface-alt hover:text-ink;
+  transition:
+    background-color 200ms,
+    color 200ms,
+    transform 250ms var(--ease-soft);
+  &:active {
+    transform: scale(0.94);
+  }
+  /* The icon shakes once under the pointer. Not the theme icon: it has its own turn (theme-toggle.css). */
+  &:hover svg:not(.theme-flip) {
+    animation: wiggle 500ms var(--ease-soft);
+  }
 }
 
 @utility no-scrollbar {
@@ -310,12 +362,231 @@
   }
 }
 
+/* A sheet: up from the bottom edge on a phone, and from 640px, where it is a window in the middle, it springs in. */
 .animate-sheet {
-  animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sheet-in 420ms var(--ease-soft);
+}
+@media (min-width: 640px) {
+  .animate-sheet {
+    animation: modal-in 500ms var(--ease-spring) backwards;
+  }
 }
 
 .animate-fade {
-  animation: fade-in 180ms ease-out;
+  animation: fade-in 300ms ease-out;
+}
+
+/* A toast or a live notice springs in. */
+.animate-toast {
+  animation: toast-in 550ms var(--ease-spring) backwards;
+}
+
+/* A menu opens out of the control above it. */
+.animate-pop {
+  transform-origin: top center;
+  animation: pop-open 320ms var(--ease-soft) backwards;
+}
+
+/* A chart's bar grows from the baseline. */
+.animate-bar {
+  animation: bar-grow 1000ms var(--ease-soft) backwards;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.94);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+}
+
+@keyframes pop-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    height: 0;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.975);
+  }
+}
+
+/* What is inside a card comes up after the card has landed. No blur: a page can hold many cards. */
+@keyframes content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes wiggle {
+  30% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(9deg);
+  }
+}
+
+/* The header's buttons drop in with a spring when the page loads. */
+@keyframes pop-pill {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.92);
+  }
+}
+header .hdr-btn {
+  animation: pop-pill 800ms var(--ease-spring) backwards;
+  animation-delay: var(--base, 0ms);
+}
+header .hdr-btn:nth-child(2) {
+  animation-delay: calc(var(--base, 0ms) + 70ms);
+}
+header .hdr-btn:nth-child(3) {
+  animation-delay: calc(var(--base, 0ms) + 140ms);
+}
+header .hdr-btn:nth-child(n + 4) {
+  animation-delay: calc(var(--base, 0ms) + 210ms);
+}
+
+/* The sidebar's groups unroll from the top, one after the other (--g is the group's place). */
+@keyframes rail-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.rail-in {
+  animation: rail-in 800ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--base, 0ms) + 250ms + var(--g, 0) * 100ms);
+}
+
+/* The sidebar's highlight slides to the open page; its front edge travels faster than its back edge (AdminSidebar.tsx). */
+.nav-ind {
+  position: absolute;
+  inset-inline: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(40 8 16 / 0.25);
+  pointer-events: none;
+  /* --lag: how much later the back edge arrives (AdminSidebar.tsx: less for a long way). */
+  --fast: 340ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  --slow: calc(340ms + var(--lag, 280ms)) cubic-bezier(0.4, 1.12, 0.4, 1);
+}
+.nav-ind[data-go='on'] {
+  transition:
+    bottom var(--fast),
+    top var(--slow);
+}
+.nav-ind[data-go='back'] {
+  transition:
+    top var(--fast),
+    bottom var(--slow);
+}
+
+/* A page's title comes up word by word (--i is the word's place). */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%) rotate(2deg);
+    filter: blur(10px);
+  }
+}
+.title-word {
+  display: inline-block;
+  animation: word-in 900ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--base, 0ms) + var(--i, 0) * 80ms);
+}
+
+/* The switch: the knob springs across, and stretches a little while it is held. */
+.switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-surface-high);
+  transition: background-color 300ms;
+}
+.switch > i {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.18);
+  transition:
+    translate 400ms var(--ease-spring),
+    width 200ms;
+}
+.switch:enabled:active > i {
+  width: 24px;
+}
+.switch[aria-checked='true'] {
+  background: var(--color-brand);
+}
+.switch[aria-checked='true'] > i {
+  translate: 18px 0;
+}
+.switch[aria-checked='true']:enabled:active > i {
+  translate: 14px 0;
+}
+.switch[aria-checked='true'] > i:dir(rtl) {
+  translate: -18px 0;
+}
+.switch[aria-checked='true']:enabled:active > i:dir(rtl) {
+  translate: -14px 0;
+}
+
+/* The segmented control's highlight slides to the chosen option (--i is its place; ui/index.tsx sets the width). */
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  translate: calc(var(--i, 0) * (100% + 4px)) 0;
+  transition: translate 500ms var(--ease-soft);
+}
+.seg-thumb:dir(rtl) {
+  translate: calc(var(--i, 0) * (-100% - 4px)) 0;
+}
+
+/* A count that wants to be seen (the bell's): a ring goes out of it now and then. */
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-light) 65%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.animate-dot {
+  animation: dot-pulse 2.2s infinite 1.6s;
 }
 
 /* The page's opening: each block rises out of a blur, one after the other. `backwards` only, so nothing is left on the blocks afterwards. */
@@ -327,21 +598,37 @@
   }
 }
 
-/* `.intro` is a page's own list of blocks (the dashboard); `.intro-page` is put around any admin page while it opens. */
+/* `.intro` is a page's own list of blocks (the dashboard); `.intro-page` is put around any page while it opens. */
 :is(.intro, .intro-page > :not(.intro)) > * {
-  animation: rise-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: rise-in 750ms var(--ease-soft) backwards;
+  animation-delay: var(--base, 0ms);
 }
 :is(.intro, .intro-page > :not(.intro)) > :nth-child(2) {
-  animation-delay: 90ms;
+  animation-delay: calc(var(--base, 0ms) + 90ms);
 }
 :is(.intro, .intro-page > :not(.intro)) > :nth-child(3) {
-  animation-delay: 180ms;
+  animation-delay: calc(var(--base, 0ms) + 180ms);
 }
 :is(.intro, .intro-page > :not(.intro)) > :nth-child(4) {
-  animation-delay: 270ms;
+  animation-delay: calc(var(--base, 0ms) + 270ms);
 }
 :is(.intro, .intro-page > :not(.intro)) > :nth-child(n + 5) {
-  animation-delay: 360ms;
+  animation-delay: calc(var(--base, 0ms) + 360ms);
+}
+
+/* While a page opens, a card lands empty and then its content comes up, piece by piece. */
+.intro-page .card > * {
+  animation: content-rise 700ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--base, 0ms) + 260ms);
+}
+.intro-page .card > :nth-child(2) {
+  animation-delay: calc(var(--base, 0ms) + 335ms);
+}
+.intro-page .card > :nth-child(3) {
+  animation-delay: calc(var(--base, 0ms) + 410ms);
+}
+.intro-page .card > :nth-child(n + 4) {
+  animation-delay: calc(var(--base, 0ms) + 485ms);
 }
 
 /* Rolling digits (components/ui/Roll.tsx): each column is one line tall and holds 0-9 stacked. */
@@ -369,11 +656,25 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.intro, .intro-page > :not(.intro)) > * {
+  :is(.intro, .intro-page > :not(.intro)) > *,
+  .intro-page .card > *,
+  .card,
+  .animate-sheet,
+  .animate-toast,
+  .animate-pop,
+  .animate-bar,
+  .rail-in,
+  .title-word,
+  .animate-dot,
+  header .hdr-btn,
+  .hdr-btn:hover svg {
     animation: none;
   }
   .roll-col > span,
-  .ring-draw {
+  .ring-draw,
+  .nav-ind,
+  .seg-thumb,
+  .switch > i {
     transition: none;
   }
 }

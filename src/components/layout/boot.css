@@ -1,0 +1,42 @@
+/* The opening (Boot.tsx). Its own wine in both themes, like the screen after a sign-in. */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  /* It only covers: a press during the last moments of it goes to the page. */
+  pointer-events: none;
+}
+
+.boot-sheet {
+  position: absolute;
+  inset: 0;
+}
+
+.boot-back {
+  background: #1d070c;
+}
+
+.boot-front {
+  background: radial-gradient(120% 90% at 50% 38%, #8a1830 0%, #45101c 52%, #1d070c 100%);
+}
+
+/* Centered by its margins, so `translate` and `scale` are free for the flight (Boot.tsx). */
+.boot-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 32px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.5);
+  animation: boot-logo-in 550ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes boot-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-40deg);
+  }
+}

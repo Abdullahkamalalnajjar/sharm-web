@@ -100,6 +100,22 @@
   animation: entry-zoom 520ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
+/* Leaving as a liquid hole (EntrySplash.tsx clips the screen): the red stays solid around the hole, and what
+   stands on it clears quickly so the edge does not cut through it. */
+.entry-splash-pour {
+  animation: none;
+}
+
+.entry-splash-pour > * {
+  animation: entry-out 280ms ease-out forwards;
+}
+
+.entry-splash-pour .entry-splash-logo {
+  animation:
+    entry-zoom 520ms cubic-bezier(0.4, 0, 0.2, 1) forwards,
+    entry-out 280ms ease-out forwards;
+}
+
 @keyframes entry-in {
   from {
     opacity: 0;

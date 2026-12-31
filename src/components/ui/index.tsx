@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { AlertCircle, Loader2, WifiOff, type LucideIcon } from 'lucide-react';
-import { forwardRef, useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useEffect, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 
 import { formatPrice, resolveImageUrl } from '@/lib/format';
@@ -20,7 +20,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClass: Record<Variant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand-light shadow-brand',
+  primary: 'bg-brand text-white hover:bg-brand-light shadow-brand enabled:hover:-translate-y-px',
   secondary: 'bg-surface-alt text-ink hover:bg-surface-high',
   outline: 'border border-surface-high text-ink hover:bg-surface-alt',
   ghost: 'text-brand-ink hover:bg-brand/10',
@@ -43,8 +43,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-extrabold transition-all',
-        'disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none active:scale-[0.98]',
+        'inline-flex items-center justify-center gap-2 rounded-full font-extrabold transition-all duration-[250ms] ease-soft',
+        'disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none enabled:active:translate-y-0 enabled:active:scale-[0.97]',
         variantClass[variant],
         sizeClass[size],
         block && 'w-full',
@@ -75,7 +75,7 @@ export function RoundIconButton({
       aria-label={title}
       style={{ width: size, height: size }}
       className={clsx(
-        'relative grid place-items-center rounded-full transition-colors active:scale-95',
+        'relative grid place-items-center rounded-full transition-[background-color,color,scale] duration-300 ease-spring active:scale-90',
         filled ? 'bg-brand text-white shadow-brand hover:bg-brand-light' : 'bg-surface border border-line text-ink hover:bg-surface-alt',
         className,
       )}
@@ -258,18 +258,10 @@ export function Switch({ checked, onChange, disabled, label }: { checked: boolea
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={clsx(
-        'relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50',
-        checked ? 'bg-brand' : 'bg-surface-high',
-      )}
+      className="switch disabled:opacity-50"
     >
-      <span
-        className={clsx(
-          'absolute top-1 size-5 rounded-full bg-white transition-all',
-          checked ? 'start-6' : 'start-1',
-          !checked && 'bg-ink-3',
-        )}
-      />
+      {/* The knob: index.css moves it by aria-checked. */}
+      <i aria-hidden="true" />
     </button>
   );
 }
@@ -292,7 +284,8 @@ export function Chip({
       type="button"
       onClick={onClick}
       className={clsx(
-        'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-bold border transition-colors whitespace-nowrap',
+        'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-bold border whitespace-nowrap',
+        'transition-[background-color,border-color,color,scale] duration-200 ease-spring active:scale-[0.94]',
         selected ? 'bg-brand border-brand text-white' : 'bg-surface border-line text-ink hover:bg-surface-alt',
         className,
       )}
@@ -312,16 +305,26 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
   options: { value: T; label: string; icon?: ReactNode }[];
 }) {
+  const count = options.length;
+  const chosen = options.findIndex((o) => o.value === value);
   return (
-    <div className="grid gap-1 p-1 rounded-full bg-surface border border-line" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+    <div className="relative grid gap-1 p-1 rounded-full bg-surface border border-line" style={{ gridTemplateColumns: `repeat(${count}, 1fr)` }}>
+      {/* The highlight: one column wide (the columns share what the 4px padding and gaps leave), slid to the chosen one. */}
+      {chosen >= 0 && (
+        <span
+          aria-hidden="true"
+          className="seg-thumb"
+          style={{ width: `calc((100% - ${8 + (count - 1) * 4}px) / ${count})`, '--i': chosen } as CSSProperties}
+        />
+      )}
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           className={clsx(
-            'h-10 rounded-full text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors',
-            o.value === value ? 'bg-brand text-white' : 'text-ink-2 hover:text-ink',
+            'relative h-10 rounded-full text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors duration-300',
+            o.value === value ? 'text-white' : 'text-ink-2 hover:text-ink',
           )}
         >
           {o.icon}
@@ -362,7 +365,7 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry?: () 
 
 export function EmptyView({ icon, message, action }: { icon: LucideIcon; message: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center text-center gap-4 py-14 px-6">
+    <div className="flex flex-col items-center text-center gap-4 py-14 px-6 animate-fade">
       <IconWell icon={icon} size={84} />
       <p className="text-ink-2 font-semibold whitespace-pre-line leading-relaxed">{message}</p>
       {action}
@@ -436,7 +439,7 @@ export function Sheet({
       <div
         className={clsx(
           'relative w-full glass flex flex-col max-h-[92dvh] animate-sheet shadow-card',
-          'rounded-t-[28px] sm:rounded-[24px] sm:m-4 border border-line',
+          'rounded-t-[28px] sm:rounded-[28px] sm:m-4 border border-line',
           wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
         )}
       >

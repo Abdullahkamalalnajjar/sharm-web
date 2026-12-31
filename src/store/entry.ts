@@ -5,9 +5,9 @@ import type { AppRole } from '@/types';
 // The logo screen that covers the page right after a sign-in, while the visitor's home (the customer site,
 // the admin dashboard, ...) loads under it. Shown by the login page, drawn by <EntrySplash />.
 
-/** How long the logo stays before it starts to leave, and how long leaving takes (entry-splash.css). */
+/** How long the logo stays before it starts to leave, and how long leaving takes (EntrySplash.tsx). */
 const SHOWN_MS = 1400;
-const LEAVE_MS = 520;
+export const LEAVE_MS = 1000;
 
 interface EntryState {
   phase: 'idle' | 'showing' | 'leaving';
