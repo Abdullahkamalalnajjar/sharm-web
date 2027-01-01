@@ -37,11 +37,11 @@ export function StoreOffersPage() {
   const list = offers.data ?? [];
 
   return (
-    <div className="mx-auto max-w-3xl pb-28">
+    <div className="mx-auto w-full max-w-3xl pb-28 lg:max-w-none">
       <PageHeader
         title={store.data ? `عروض ${store.data.name}` : 'العروض'}
         actions={
-          <Button size="sm" className="hidden md:inline-flex" icon={<Plus className="size-4" />} onClick={() => setEditing(null)}>
+          <Button size="sm" className="max-md:hidden!" icon={<Plus className="size-4" />} onClick={() => setEditing(null)}>
             عرض جديد
           </Button>
         }
@@ -66,7 +66,7 @@ export function StoreOffersPage() {
             <p className="mb-3 text-sm leading-relaxed text-ink-2">
               العرض بيظهر للزباين على طول. الخصم نفسه بيتظبط من المنيو (خصم المنتج)، والعرض بيجمّع المنتجات في صورة واحدة.
             </p>
-            <div className="flex flex-col gap-2.5">
+            <div className="grid gap-2.5 lg:grid-cols-2 lg:gap-3 2xl:grid-cols-3">
               {list.map((o) => (
                 <OfferRow
                   key={o.id}

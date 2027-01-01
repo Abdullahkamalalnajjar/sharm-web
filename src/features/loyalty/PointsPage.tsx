@@ -21,16 +21,17 @@ export function PointsPage() {
   const items = points.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="mx-auto max-w-2xl pb-8">
+    <div className="page-col pb-8">
       <PageHeader title={t('نقاطي')} />
-      <div className="flex flex-col gap-3 px-4">
+      <div className="page-split px-4">
         {points.isLoading ? (
           <Loading />
         ) : points.isError || !first ? (
           <ErrorView message={(points.error as Error)?.message ?? t('حصل خطأ')} onRetry={() => points.refetch()} />
         ) : (
           <>
-            <div className="flex items-center gap-4 rounded-card bg-gradient-to-br from-brand-light to-brand p-5 text-white">
+            <div className="page-aside">
+            <div className="flex items-center gap-4 rounded-card bg-gradient-to-br from-brand-light to-brand p-5 text-white lg:p-7">
               <Gift className="size-11 shrink-0" />
               <div>
                 <p className="text-white/75">{t('رصيد نقاطك')}</p>
@@ -52,7 +53,9 @@ export function PointsPage() {
               </p>
               <p className="mt-1.5 text-[13px] text-ink-3">{t('قريب هتقدر تستخدم نقاطك في خصومات وهدايا.')}</p>
             </SoftCard>
-            <SectionHeader title={t('السجل')} />
+            </div>
+            <div className="page-main">
+            <SectionHeader title={t('السجل')} className="lg:pt-0" />
             {items.length === 0 ? (
               <EmptyView icon={Gift} message={t('لسه مكسبتش نقط')} />
             ) : (
@@ -67,6 +70,7 @@ export function PointsPage() {
                 {t('اعرض أقدم')}
               </Button>
             )}
+            </div>
           </>
         )}
       </div>

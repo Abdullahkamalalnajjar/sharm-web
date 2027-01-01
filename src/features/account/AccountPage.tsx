@@ -81,9 +81,10 @@ export function AccountPage() {
   const open = (url: string) => window.open(url, '_blank', 'noopener');
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-8">
+    <div className="page-col px-4 pb-8">
       <TabHeader title={t('حسابي')} />
 
+      <div className="page-split">
       {/* Burgundy card: initial, name, email, phone, edit, and the customer's numbers. */}
       <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-brand-light via-brand to-brand-dark p-4 text-white shadow-brand">
         <span className="pointer-events-none absolute -top-14 -end-12 size-44 rounded-full bg-white/[0.07]" />
@@ -121,6 +122,9 @@ export function AccountPage() {
         )}
       </div>
 
+      {/* Wide screens: the lists side by side next to the card. */}
+      <div className="grid gap-x-5 lg:grid-cols-2 lg:items-start">
+      <section>
       <GroupTitle text={t('حسابي')} />
       <Group>
         {isCustomer && (
@@ -140,7 +144,9 @@ export function AccountPage() {
         {session.role === 'driver' && <Tile icon={Bike} title={t('أوردراتي')} subtitle={t('الأوردرات اللي معاك دلوقتي')} onClick={() => navigate('/driver')} />}
         <Tile icon={UserRound} title={t('تعديل الحساب')} subtitle={t('تغيير الاسم ورقم الهاتف')} onClick={() => navigate('/account/profile')} />
       </Group>
+      </section>
 
+      <section>
       <GroupTitle text={t('عن مارد')} />
       <Group>
         <Tile icon={ShieldCheck} title={t('سياسة الخصوصية')} onClick={() => open(legal('privacy', lang))} />
@@ -161,6 +167,9 @@ export function AccountPage() {
         />
         <Tile icon={Trash2} title={t('حذف الحساب')} subtitle={t('امسح حسابك وبياناتك نهائياً')} danger onClick={deleteAccount} />
       </Group>
+      </section>
+      </div>
+      </div>
     </div>
   );
 }
@@ -176,7 +185,7 @@ function Stat({ icon: Icon, value, label, onClick }: { icon: LucideIcon; value: 
 }
 
 function GroupTitle({ text }: { text: string }) {
-  return <p className="mx-2 mb-2 mt-5 text-[13px] font-extrabold text-ink-3">{text}</p>;
+  return <p className="mx-2 mb-2 mt-5 text-[13px] font-extrabold text-ink-3 lg:first:mt-0">{text}</p>;
 }
 
 function Group({ children }: { children: React.ReactNode }) {

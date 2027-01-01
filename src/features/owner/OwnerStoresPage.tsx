@@ -18,6 +18,7 @@ import type { Store as StoreModel } from '@/types';
 
 import { useStoreSalesSummary } from './owner-queries';
 import { StoreHoursDialog } from './StoreHoursDialog';
+import { TitleWords } from '@/components/layout/AppShell';
 
 /** The store owner's dashboard: orders waiting now, today's money, and the stores with their open switch. */
 export function OwnerStoresPage() {
@@ -28,7 +29,7 @@ export function OwnerStoresPage() {
     <div className="intro flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-28 md:px-6 md:pt-6 md:pb-8">
       <div>
         {/* The site has no profile name, so a plain greeting. */}
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">أهلاً 👋</h1>
+        <h1 className="page-title"><TitleWords text={'أهلاً 👋'} /></h1>
         <p className="mt-0.5 text-[13px] font-medium text-ink-3">لوحة المحل</p>
       </div>
       <div className="grid items-stretch gap-4 lg:grid-cols-3">

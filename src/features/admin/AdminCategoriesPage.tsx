@@ -15,6 +15,7 @@ import { STORE_CATEGORY_ICONS, categoryLook } from '@/lib/meta';
 import { runAction } from '@/lib/run-action';
 import { confirm, showMessage } from '@/store/ui';
 import type { StoreCategory } from '@/types';
+import { TitleWords } from '@/components/layout/AppShell';
 
 type CategoryFilter = 'all' | 'shown' | 'hidden' | 'noImage';
 
@@ -104,7 +105,7 @@ export function AdminCategoriesPage() {
     <div className="pb-28 md:pb-8">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),10px)] md:pt-6">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('الأقسام')}</h1>
+          <h1 className="page-title"><TitleWords text={t('الأقسام')} /></h1>
           {categories.data && (
             <p className="text-[13px] font-medium text-ink-3">{t('{n} قسم رئيسي • {m} قسم فرعي', { n: list.length, m: subCount })}</p>
           )}

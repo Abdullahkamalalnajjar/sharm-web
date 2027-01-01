@@ -113,7 +113,7 @@ export function DailyProductCard({ item }: { item: OfferProduct }) {
 export function DailyOffersPage() {
   const products = useDailyOfferProducts();
   return (
-    <div className="container-site max-w-3xl py-4">
+    <div className="container-site max-w-3xl py-4 lg:max-w-none">
       <PageHeader title={t('العروض اليومية')} />
       {products.isLoading ? (
         <Loading />
@@ -122,7 +122,7 @@ export function DailyOffersPage() {
       ) : (products.data ?? []).length === 0 ? (
         <EmptyView icon={Flame} message={t('مفيش عروض دلوقتي')} />
       ) : (
-        <ul className="divide-y divide-line rounded-3xl bg-surface px-4 shadow-card">
+        <ul className="divide-y divide-line rounded-3xl bg-surface px-4 shadow-card lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:bg-transparent lg:px-0 lg:shadow-none 2xl:grid-cols-3">
           {(products.data ?? []).map((p) => (
             <DailyOfferRow key={p.product.id} item={p} />
           ))}
@@ -153,12 +153,12 @@ function DailyOfferRow({ item }: { item: OfferProduct }) {
         <DiscountedPrice value={price} full={full} prefix={hasOptions ? tIn('price', 'من') : undefined} className="mt-1.5 text-[15px]" />
       </div>
       {product.isAvailable && (
-        <span className="absolute bottom-3 end-0 grid size-9 place-items-center rounded-full border border-line bg-surface text-brand-ink shadow-sm">
+        <span className="absolute bottom-3 end-0 grid size-9 lg:end-4 place-items-center rounded-full border border-line bg-surface text-brand-ink shadow-sm">
           <Plus className="size-5" />
         </span>
       )}
       {product.discountPercent > 0 && (
-        <span className="absolute -end-4 top-0 size-14 overflow-hidden">
+        <span className="absolute -end-4 top-0 size-14 overflow-hidden lg:end-0">
           <span className="absolute end-[-22px] top-[10px] w-[84px] rotate-45 bg-brand py-0.5 text-center text-[10.5px] font-extrabold text-white rtl:-rotate-45">
             {discountLabel(product.discountPercent)}
           </span>
@@ -167,7 +167,7 @@ function DailyOfferRow({ item }: { item: OfferProduct }) {
     </>
   );
   return (
-    <li className="relative">
+    <li className="relative lg:overflow-hidden lg:rounded-3xl lg:bg-surface lg:px-4">
       {product.isAvailable ? (
         <Link to={`/store/${item.storeId}?product=${product.id}`} className="flex items-start gap-3 py-3.5 hover:opacity-90">
           {body}

@@ -15,6 +15,7 @@ import { orderStatus, vehicleLabel } from '@/lib/meta';
 import { runAction } from '@/lib/run-action';
 import { useAuth } from '@/store/auth';
 import type { Driver, DriverOffer, Order } from '@/types';
+import { TitleWords } from '@/components/layout/AppShell';
 
 type Tab = 'offers' | 'now' | 'history';
 
@@ -39,7 +40,7 @@ export function DriverHomePage() {
     <div className="intro flex flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-8 md:px-6 md:pt-6">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{p ? `أهلاً يا ${p.fullName} 👋` : 'أهلاً 👋'}</h1>
+          <h1 className="truncate page-title"><TitleWords text={p ? `أهلاً يا ${p.fullName} 👋` : 'أهلاً 👋'} /></h1>
           <p className="mt-0.5 text-[13px] font-medium text-ink-3">
             تطبيق المندوب{p && vehicleLabel(p.vehicleType) ? ` • ${vehicleLabel(p.vehicleType)}` : ''}
           </p>

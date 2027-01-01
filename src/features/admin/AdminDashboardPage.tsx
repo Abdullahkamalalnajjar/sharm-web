@@ -36,6 +36,7 @@ import type { AdminDashboard, OrderStatus, OrderSummary, ReportPoint, ReportTota
 
 import { AdminStoreCard } from './AdminStoreCard';
 import { ChartCard } from './AdminReportsPage';
+import { TitleWords } from '@/components/layout/AppShell';
 
 /** What an order is waiting for: the orders page filters by it (`?need=`). */
 type OrderNeed = 'driver' | 'store';
@@ -55,7 +56,7 @@ export function AdminDashboardPage() {
       {/* The title and the two main actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('لوحة التحكم')}</h1>
+          <h1 className="page-title"><TitleWords text={t('لوحة التحكم')} /></h1>
           <p className="mt-0.5 text-[13px] font-medium text-ink-3">{formatFullDate(new Date())}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">

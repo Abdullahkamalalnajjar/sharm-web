@@ -54,7 +54,7 @@ export function StoreWalletPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const w = wallet.data;
 
   return (
-    <div className="mx-auto max-w-2xl pb-8">
+    <div className="page-col pb-8">
       <PageHeader
         title={name ? t("محفظة {name}", { name }) : t("المحفظة")}
         actions={
@@ -68,7 +68,7 @@ export function StoreWalletPage({ isAdmin = false }: { isAdmin?: boolean }) {
           ) : undefined
         }
       />
-      <div className="flex flex-col gap-3 px-4">
+      <div className="page-split px-4">
         {wallet.isLoading ? (
           <Loading />
         ) : wallet.isError || !w ? (
@@ -78,7 +78,8 @@ export function StoreWalletPage({ isAdmin = false }: { isAdmin?: boolean }) {
           />
         ) : (
           <>
-            <div className="rounded-card bg-gradient-to-br from-brand-light to-brand p-5 text-white">
+            <div className="page-aside">
+            <div className="rounded-card bg-gradient-to-br from-brand-light to-brand p-5 text-white lg:p-7">
               <p className="text-white/75">
                 {isAdmin ? t("رصيده عند التطبيق") : t("رصيدك عند التطبيق")}
               </p>
@@ -118,8 +119,10 @@ export function StoreWalletPage({ isAdmin = false }: { isAdmin?: boolean }) {
                 "الأرباح = سعر المنتجات ناقص عمولة التطبيق، بتتحسب لما الأوردر يتوصّل.",
               )}
             </p>
+            </div>
 
-            <SectionHeader title={t("طلبات السحب")} />
+            <div className="page-main">
+            <SectionHeader title={t("طلبات السحب")} className="lg:pt-0" />
             {withdrawals.isLoading ? (
               <Loading className="py-6" />
             ) : (withdrawals.data ?? []).length === 0 ? (
@@ -176,6 +179,7 @@ export function StoreWalletPage({ isAdmin = false }: { isAdmin?: boolean }) {
                 ))}
               </SoftCard>
             )}
+            </div>
           </>
         )}
       </div>

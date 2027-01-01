@@ -20,7 +20,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { useAdminStores } from '@/api/queries';
-import { TabHeader } from '@/components/layout/AppShell';
+import { TabHeader, TitleWords } from '@/components/layout/AppShell';
 import { SlideHighlight } from '@/components/layout/DesktopShell';
 import { Button, EmptyView, ErrorView, Loading } from '@/components/ui';
 import { dateLocale } from '@/lib/format';
@@ -197,7 +197,7 @@ export function AdminStoresPage() {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{tIn('admin', 'المحلات')}</h1>
+            <h1 className="page-title"><TitleWords text={tIn('admin', 'المحلات')} /></h1>
             {pendingCount > 0 && (
               <button
                 type="button"

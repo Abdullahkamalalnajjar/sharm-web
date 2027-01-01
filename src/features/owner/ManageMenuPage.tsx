@@ -173,7 +173,7 @@ export function ManageMenuPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl pb-28">
+    <div className="mx-auto w-full max-w-3xl pb-28 lg:max-w-none">
       <PageHeader
         title={store.data ? t('منيو {name}', { name: localized(store.data.name, store.data.nameEn, store.data.nameRu, store.data.nameTr, store.data.nameIt) }) : t('المنيو')}
         actions={
@@ -181,7 +181,7 @@ export function ManageMenuPage() {
             <Button size="sm" variant="outline" icon={<FileSpreadsheet className="size-4" />} loading={excelBusy} onClick={() => setExcelMenu(true)}>
               Excel
             </Button>
-            <Button size="sm" className="hidden md:inline-flex" icon={<FolderPlus className="size-4" />} onClick={() => setCategoryDialog({ category: null })}>
+            <Button size="sm" className="max-md:hidden!" icon={<FolderPlus className="size-4" />} onClick={() => setCategoryDialog({ category: null })}>
               {t('قسم جديد')}
             </Button>
           </div>
@@ -230,7 +230,7 @@ export function ManageMenuPage() {
         ) : categories.length === 0 ? (
           <EmptyView icon={BookOpen} message={t('ابدأ بإضافة قسم، زي "مشويات" أو "ألبان"')} />
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 lg:block lg:columns-2 lg:gap-4 2xl:columns-3 lg:*:mb-4 lg:*:break-inside-avoid">
             {categories.map((c) => (
               // Sub-categories are indented under their main category.
               <SoftCard key={c.id} className={`overflow-hidden ${c.parentId !== null ? 'ms-6' : ''}`}>

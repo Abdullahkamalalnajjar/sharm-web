@@ -11,6 +11,7 @@ import { formatOrderDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { runAction } from '@/lib/run-action';
 import { confirm, showMessage } from '@/store/ui';
+import { TitleWords } from '@/components/layout/AppShell';
 
 /** A paid ad banner on the customer home, as the admin manages it (GET /api/admin/banners). */
 interface AdminBanner {
@@ -69,7 +70,7 @@ export function AdminBannersPage() {
     <div className="pb-28 md:pb-8">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),10px)] md:pt-6">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('بانرات الإعلانات')}</h1>
+          <h1 className="page-title"><TitleWords text={t('بانرات الإعلانات')} /></h1>
           <p className="text-[13px] font-medium text-ink-3">{t('بتظهر في أول الرئيسية عند الزبون بالترتيب ده (الرقم الأصغر الأول).')}</p>
         </div>
         <Button size="md" icon={<Plus className="size-4" />} title={t('بانر جديد')} onClick={() => setEditing(null)}>

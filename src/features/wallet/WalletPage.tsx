@@ -18,16 +18,17 @@ export function WalletPage() {
   if (!signedIn) return <LoginRequired title={t('محفظتي')} icon={Wallet} message={t('سجّل دخول عشان تشوف محفظتك.')} />;
 
   return (
-    <div className="mx-auto max-w-2xl pb-8">
+    <div className="page-col pb-8">
       <PageHeader title={t('محفظتي')} />
-      <div className="flex flex-col gap-3 px-4">
+      <div className="page-split px-4">
         {wallet.isLoading ? (
           <Loading />
         ) : wallet.isError || !wallet.data ? (
           <ErrorView message={(wallet.error as Error)?.message ?? t('حصل خطأ')} onRetry={() => wallet.refetch()} />
         ) : (
           <>
-            <div className="flex items-center gap-4 rounded-card bg-gradient-to-br from-brand-light to-brand p-5 text-white">
+            <div className="page-aside">
+            <div className="flex items-center gap-4 rounded-card bg-gradient-to-br from-brand-light to-brand p-5 text-white lg:p-7">
               <Wallet className="size-11 shrink-0" />
               <div>
                 <p className="text-white/75">{t('رصيدك')}</p>
@@ -38,7 +39,9 @@ export function WalletPage() {
               <Info className="mt-0.5 size-5 shrink-0 text-brand-ink" />
               {t('تقدر تدفع بيه في طلبك الجاي من صفحة تأكيد الطلب.')}
             </SoftCard>
-            <SectionHeader title={t('الحركات')} />
+            </div>
+            <div className="page-main">
+            <SectionHeader title={t('الحركات')} className="lg:pt-0" />
             {wallet.data.entries.length === 0 ? (
               <EmptyView icon={Wallet} message={t('لسه مفيش حركات. لو رجعتلك فلوس من أوردر هتلاقيها هنا.')} />
             ) : (
@@ -48,6 +51,7 @@ export function WalletPage() {
                 ))}
               </SoftCard>
             )}
+            </div>
           </>
         )}
       </div>

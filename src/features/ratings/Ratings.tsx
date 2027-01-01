@@ -147,26 +147,28 @@ export function StoreRatingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-8">
+    <div className="page-col pb-8">
       <PageHeader title={store.data ? t('تقييمات {s}', { s: localized(store.data.name, store.data.nameEn, store.data.nameRu, store.data.nameTr, store.data.nameIt) }) : t('التقييمات')} />
-      <div className="flex flex-col gap-3 px-4">
+      <div className="page-split px-4">
         {ratings.isLoading ? (
           <Loading />
         ) : ratings.isError || !first ? (
           <ErrorView message={(ratings.error as Error)?.message ?? t('حصل خطأ')} onRetry={() => ratings.refetch()} />
         ) : (
           <>
-            <SoftCard className="flex items-center gap-4 p-4">
-              <span className="text-[40px] font-black text-ink">{first.count ? first.average.toFixed(1) : '—'}</span>
+            <SoftCard className="flex items-center gap-4 p-4 lg:sticky lg:top-4 lg:p-6">
+              <span className="text-[40px] font-black text-ink lg:text-[56px] lg:leading-none">{first.count ? first.average.toFixed(1) : '—'}</span>
               <span>
                 <Stars value={Math.round(first.average)} size={22} />
                 <span className="block text-ink-2">{first.count ? t('{n} تقييم', { n: first.count }) : t('لسه محدش قيّم')}</span>
               </span>
             </SoftCard>
+            <div className="page-main">
             {items.length === 0 ? (
               <EmptyView icon={Star} message={t('لسه مفيش تقييمات للمحل ده')} />
             ) : (
-              items.map((r) => (
+              <div className="grid gap-3 xl:grid-cols-2">
+              {items.map((r) => (
                 <SoftCard key={r.id} className="p-4">
                   <p className="mb-1 font-extrabold text-ink">{r.customerName ?? t('عميل')}</p>
                   <div className="flex items-center">
@@ -192,13 +194,15 @@ export function StoreRatingsPage() {
                     </>
                   )}
                 </SoftCard>
-              ))
+              ))}
+              </div>
             )}
             {ratings.hasNextPage && (
               <Button variant="ghost" loading={ratings.isFetchingNextPage} onClick={() => ratings.fetchNextPage()}>
                 {t('اعرض أقدم')}
               </Button>
             )}
+            </div>
           </>
         )}
       </div>

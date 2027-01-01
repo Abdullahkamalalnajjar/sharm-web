@@ -10,6 +10,7 @@ import { ImagePickerField, noImageEdit, type ImageEdit } from '@/features/owner/
 import { t, tIn } from '@/lib/i18n';
 import { runAction } from '@/lib/run-action';
 import { confirm, showMessage } from '@/store/ui';
+import { TitleWords } from '@/components/layout/AppShell';
 
 type Audience = 'Customers' | 'StoreOwners' | 'Drivers' | 'Everyone' | 'OneUser';
 type Link = 'None' | 'Store' | 'Offer';
@@ -131,7 +132,7 @@ export function AdminAnnouncementsPage() {
   return (
     <div className="pb-28 md:pb-8">
       <div className="px-4 pt-[max(env(safe-area-inset-top),10px)] md:pt-6">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-[32px]">{t('إرسال إشعار')}</h1>
+        <h1 className="page-title"><TitleWords text={t('إرسال إشعار')} /></h1>
         <p className="text-[13px] font-medium text-ink-3">{t('بيرن على الموبايل وبيفضل في صفحة الإشعارات جوه الأبلكيشن')}</p>
       </div>
 

@@ -50,7 +50,7 @@ export function DriverOrderPage() {
   const actionable = beforePickup || o?.status === 'OutForDelivery';
 
   return (
-    <div className="mx-auto max-w-3xl pb-28">
+    <div className="mx-auto w-full max-w-3xl pb-28 lg:max-w-none">
       <PageHeader title={o ? `أوردر #${o.number}` : 'الأوردر'} />
       <div className="px-4">
         {order.isLoading ? (
@@ -59,7 +59,21 @@ export function DriverOrderPage() {
           <ErrorView message={(order.error as Error)?.message ?? 'حصل خطأ'} onRetry={() => order.refetch()} />
         ) : (
           <div className="flex flex-col gap-3">
+            {/* Wide screens: what to do now and what to collect, side by side. */}
+            <div className="grid gap-3 lg:grid-cols-2">
             <StepBanner order={o} />
+            <SoftCard className="flex items-center gap-3 p-4">
+              <IconWell icon={Banknote} size={46} color="var(--color-accent)" />
+              <div className="min-w-0 flex-1">
+                <p className="text-ink-2">حصّل من الزبون كاش</p>
+                <p className="text-xs text-ink-3">
+                  منتجات {formatPrice(o.subtotal)} + توصيل {formatPrice(o.deliveryFee ?? 0)}
+                  {o.taxAmount > 0 && <> + ضريبة {formatPrice(o.taxAmount)}</>}
+                </p>
+              </div>
+              <Price value={o.cashToCollect ?? o.total} className="text-[22px]" />
+            </SoftCard>
+            </div>
             {beforePickup && !o.isCustomOrder && (
               <div>
                 <StatusChip
@@ -74,17 +88,6 @@ export function DriverOrderPage() {
                 />
               </div>
             )}
-            <SoftCard className="flex items-center gap-3 p-4">
-              <IconWell icon={Banknote} size={46} color="var(--color-accent)" />
-              <div className="min-w-0 flex-1">
-                <p className="text-ink-2">حصّل من الزبون كاش</p>
-                <p className="text-xs text-ink-3">
-                  منتجات {formatPrice(o.subtotal)} + توصيل {formatPrice(o.deliveryFee ?? 0)}
-                  {o.taxAmount > 0 && <> + ضريبة {formatPrice(o.taxAmount)}</>}
-                </p>
-              </div>
-              <Price value={o.cashToCollect ?? o.total} className="text-[22px]" />
-            </SoftCard>
             <ChatButton thread={{ type: 'order', orderId: id, as: 'driver' }} label="شات مع الزبون" unread={chatUnread} initialOpen={openChatFromLink} />
             <div className="grid gap-3 md:grid-cols-2 md:items-start">
               <div className="flex flex-col gap-3">

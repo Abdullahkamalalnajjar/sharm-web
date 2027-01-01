@@ -989,6 +989,18 @@ header .hdr-btn:nth-child(n + 4) {
   animation-delay: calc(var(--base, 0ms) + 360ms);
 }
 
+/* A split page's two columns come up one after the other, not as one block. */
+.intro-page :is(.page-split, .page-split-end) > * {
+  animation: rise-in 750ms var(--ease-soft) backwards;
+  animation-delay: calc(var(--base, 0ms) + 120ms);
+}
+.intro-page :is(.page-split, .page-split-end) > :nth-child(n + 2) {
+  animation-delay: calc(var(--base, 0ms) + 260ms);
+}
+:is(.intro, .intro-page > :not(.intro)) > :is(.page-split, .page-split-end) {
+  animation: none;
+}
+
 /* While a page opens, a card lands empty and then its content comes up, piece by piece. */
 .intro-page .card > * {
   animation: content-rise 700ms var(--ease-soft) backwards;
@@ -1030,6 +1042,7 @@ header .hdr-btn:nth-child(n + 4) {
 
 @media (prefers-reduced-motion: reduce) {
   :is(.intro, .intro-page > :not(.intro)) > *,
+  .intro-page :is(.page-split, .page-split-end) > *,
   .intro-page .card > *,
   .card,
   .animate-sheet,
@@ -1075,6 +1088,32 @@ header .hdr-btn:nth-child(n + 4) {
   .docked-pane .container-site {
     max-width: none;
   }
+}
+
+/* A page that is one narrow column on a phone and takes the pane's whole width on a wide screen. */
+@utility page-col {
+  @apply mx-auto w-full max-w-2xl lg:max-w-none;
+}
+
+/* A page's big title (the words come in one after the other: TitleWords). */
+@utility page-title {
+  @apply text-[26px] leading-[1.15] font-bold tracking-tight text-ink md:text-[36px] md:ltr:tracking-[-1.5px] lg:text-[42px];
+}
+
+/* The same split with the main column first and the side column at the end (an order and its summary). */
+@utility page-split-end {
+  @apply flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:items-start lg:gap-5;
+}
+
+/* Wide screens: the page's summary in a side column that stays in view, its lists beside it. One column on a phone. */
+@utility page-split {
+  @apply flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)] lg:items-start lg:gap-5;
+}
+@utility page-aside {
+  @apply flex min-w-0 flex-col gap-3 lg:sticky lg:top-4;
+}
+@utility page-main {
+  @apply flex min-w-0 flex-col gap-3;
 }
 
 /* Section heading: icon on a tinted square + title. */

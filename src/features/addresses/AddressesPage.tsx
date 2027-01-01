@@ -40,7 +40,7 @@ export function AddressesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-28">
+    <div className="page-col pb-28">
       <PageHeader title={t('عناويني')} />
       <div className="px-4">
         {addresses.isLoading ? (
@@ -50,7 +50,7 @@ export function AddressesPage() {
         ) : addresses.data!.length === 0 ? (
           <EmptyView icon={MapPinOff} message={t('لسه مضفتش أي عنوان')} />
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             {addresses.data!.map((a) => {
               const Icon = addressIcon(a.label);
               const details = addressDetails(a);
@@ -77,7 +77,7 @@ export function AddressesPage() {
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pointer-events-none">
-        <div className="mx-auto max-w-2xl flex justify-end">
+        <div className="mx-auto flex max-w-2xl justify-end lg:max-w-none lg:px-6">
           <Button className="pointer-events-auto" icon={<MapPinPlus className="size-5" />} onClick={() => setEditing(null)}>
             {t('عنوان جديد')}
           </Button>

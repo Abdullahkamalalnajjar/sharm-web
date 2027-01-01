@@ -20,7 +20,7 @@ export function OfferPage() {
 
   return (
     <div className="pb-16">
-      <div className="mx-auto max-w-5xl px-4">
+      <div className="mx-auto max-w-5xl px-4 lg:max-w-none">
         {offer.isLoading ? (
           <Loading />
         ) : offer.isError || !offer.data ? (
@@ -62,8 +62,10 @@ function OfferBody({ offer }: { offer: OfferDetails }) {
     <>
       <BackButton />
 
+      {/* Wide screens: the picture and the offer's words side by side. */}
+      <div className="lg:mt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:items-stretch lg:gap-5">
       {/* The picture over a blurred copy of itself, so a square picture fills a wide header. */}
-      <div className="relative mt-3 overflow-hidden rounded-[26px] border border-line bg-surface-alt">
+      <div className="relative mt-3 overflow-hidden rounded-[26px] border border-line bg-surface-alt lg:mt-0">
         <div className="absolute inset-0 scale-110 opacity-60 blur-2xl" aria-hidden="true">
           <AppImage url={offer.imageUrl} fallback={null} />
         </div>
@@ -74,8 +76,8 @@ function OfferBody({ offer }: { offer: OfferDetails }) {
         </div>
       </div>
 
-      <div className="mt-4 text-center">
-        <h1 className="text-[22px] font-black leading-tight text-ink md:text-[26px]">{title}</h1>
+      <div className="mt-4 text-center lg:card lg:mt-0 lg:flex lg:flex-col lg:items-start lg:justify-center lg:p-8 lg:text-start">
+        <h1 className="text-[22px] font-black leading-tight text-ink md:text-[26px] lg:text-[34px] lg:leading-[1.15]">{title}</h1>
         {offer.storeName && offer.storeId !== null && <p className="mt-1 text-sm text-ink-2">{offer.storeName}</p>}
         {offer.endsAtUtc && (
           <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-highlight px-3 py-1 text-[13px] font-extrabold text-[#2b1d00]">
@@ -83,6 +85,7 @@ function OfferBody({ offer }: { offer: OfferDetails }) {
             {t('ينتهي {date}', { date: formatOrderDate(offer.endsAtUtc) })}
           </span>
         )}
+      </div>
       </div>
 
       {offer.stores.length > 0 && (

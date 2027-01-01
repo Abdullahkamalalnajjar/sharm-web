@@ -147,7 +147,7 @@ function Editor({ storeId, categories, initial }: { storeId: number; categories:
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-10">
+    <div className="page-col pb-10">
       <PageHeader
         title={product ? localized(product.name, product.nameEn, product.nameRu, product.nameTr, product.nameIt) : t('منتج جديد')}
         actions={
@@ -159,11 +159,12 @@ function Editor({ storeId, categories, initial }: { storeId: number; categories:
         }
       />
       <div className="px-4">
-        <form onSubmit={save} className="flex flex-col gap-3">
+        <form onSubmit={save} className="page-split">
+          <div className="flex min-w-0 flex-col gap-3 lg:card lg:p-5">
           <ImagePickerField label={t('صورة المنتج')} currentUrl={product?.imageUrl} edit={image} onChange={setImage} placeholderIcon={Sandwich} />
           {product && (
             <div>
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                 <Button
                   type="button"
                   variant="outline"
@@ -192,6 +193,8 @@ function Editor({ storeId, categories, initial }: { storeId: number; categories:
               <p className="mt-1 text-xs text-ink-3">{t('احفظ التعديلات الأول، الصورة بتتجاب من الاسم والوصف المحفوظين')}</p>
             </div>
           )}
+          </div>
+          <div className="flex min-w-0 flex-col gap-3 lg:card lg:p-5">
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-bold text-ink-2">{t('القسم')}</span>
             <select value={categoryId} onChange={(e) => setCategoryId(Number(e.target.value))} className="field appearance-none">
@@ -231,6 +234,7 @@ function Editor({ storeId, categories, initial }: { storeId: number; categories:
           <Button type="submit" block loading={saving} className="mt-1">
             {product ? t('حفظ التعديلات') : t('إضافة المنتج')}
           </Button>
+          </div>
         </form>
 
         {product && (
@@ -239,7 +243,7 @@ function Editor({ storeId, categories, initial }: { storeId: number; categories:
             {product.optionGroups.length === 0 && (
               <p className="py-3 text-ink-2">{t('مفيش اختيارات. ضيف مجموعة زي "الحجم" أو "الإضافات" لو المنتج ليه اختيارات.')}</p>
             )}
-            <div className="flex flex-col gap-2.5">
+            <div className="grid gap-2.5 lg:grid-cols-2 lg:items-start lg:gap-3 2xl:grid-cols-3">
               {product.optionGroups.map((g) => (
                 <SoftCard key={g.id} className="overflow-hidden">
                   <div className="flex items-center gap-2 px-4 py-3">

@@ -76,7 +76,7 @@ function Inbox() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-28">
+    <div className="page-col px-4 pb-28">
       <TabHeader
         title={t('الإشعارات')}
         actions={
@@ -108,7 +108,7 @@ function Inbox() {
           {groupByDay(items).map(([label, list]) => (
             <section key={label}>
               <h2 className="px-1 pb-2 pt-3 font-extrabold text-ink-2">{label}</h2>
-              <div className="flex flex-col gap-2">
+              <div className="grid gap-2 lg:grid-cols-2 lg:gap-3 2xl:grid-cols-3">
                 {list.map((n) => (
                   <NotificationTile key={n.id} item={n} onOpen={() => open(n)} />
                 ))}

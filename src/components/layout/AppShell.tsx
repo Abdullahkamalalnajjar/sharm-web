@@ -380,13 +380,28 @@ export function AppShell() {
 /** Page header for nested screens: back arrow, centered title, optional actions. */
 export function PageHeader({ title, actions, subtitle }: { title: string; actions?: React.ReactNode; subtitle?: string }) {
   const navigate = useNavigate();
+  const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
   return (
-    <div className="glass sticky top-[60px] z-20 px-4 pt-2.5 pb-2 md:static md:bg-none md:backdrop-filter-none md:pt-4">
+    <>
+    {/* Wide screens: the same head as the other pages. A round back button, the big title, the actions at the end. */}
+    <div className="hidden flex-wrap items-center gap-3 px-4 pt-6 pb-4 lg:flex">
+      <button type="button" aria-label={t('رجوع')} onClick={back} className="hdr-btn size-11">
+        <ChevronLeft className="size-5 ltr:rotate-180" />
+      </button>
+      <div className="min-w-0 flex-1">
+        <h1 className="text-[42px] leading-[1.15] font-bold tracking-tight text-ink ltr:tracking-[-1.5px]">
+          <TitleWords text={title} />
+        </h1>
+        {subtitle && <p className="mt-2 text-base text-ink-2">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex items-center gap-1.5">{actions}</div>}
+    </div>
+    <div className="glass sticky top-[60px] z-20 px-4 pt-2.5 pb-2 md:static md:bg-none md:backdrop-filter-none md:pt-4 lg:hidden">
       <div className="relative flex items-center justify-center min-h-11">
         <button
           type="button"
           aria-label={t('رجوع')}
-          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+          onClick={back}
           className="absolute start-0 grid size-10 place-items-center rounded-full hover:bg-surface text-ink"
         >
           <svg viewBox="0 0 24 24" className="size-6 rtl:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -400,6 +415,7 @@ export function PageHeader({ title, actions, subtitle }: { title: string; action
         {actions && <div className="absolute end-0 flex items-center gap-1">{actions}</div>}
       </div>
     </div>
+    </>
   );
 }
 

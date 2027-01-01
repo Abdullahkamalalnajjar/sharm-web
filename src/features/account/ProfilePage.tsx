@@ -64,7 +64,7 @@ export function ProfilePage() {
   const initial = name.trim().charAt(0).toUpperCase();
 
   return (
-    <div className="mx-auto max-w-md pb-10">
+    <div className="mx-auto w-full max-w-md pb-10 lg:max-w-none">
       <PageHeader title={t('تعديل الحساب')} />
       <div className="px-4">
         {profile.isLoading ? (
@@ -72,8 +72,8 @@ export function ProfilePage() {
         ) : profile.isError ? (
           <ErrorView message={(profile.error as Error).message} onRetry={() => profile.refetch()} />
         ) : (
-          <form onSubmit={save} className="flex flex-col gap-3">
-            <div className="flex flex-col items-center gap-2 py-2">
+          <form onSubmit={save} className="page-split">
+            <div className="flex flex-col items-center gap-2 py-2 lg:card lg:sticky lg:top-4 lg:px-6 lg:py-8">
               <button
                 type="button"
                 disabled={photoBusy}
@@ -112,6 +112,8 @@ export function ProfilePage() {
                 {profile.data?.email}
               </span>
             </div>
+            <div className="flex flex-col gap-3 lg:card lg:p-6">
+            <div className="grid gap-3 lg:grid-cols-2">
             <TextField label={t('الاسم')} start={<UserRound className="size-4" />} value={name} onChange={(e) => setName(e.target.value)} />
             <TextField
               label={t('رقم الهاتف')}
@@ -129,13 +131,17 @@ export function ProfilePage() {
               value={city}
               onChange={(e) => setCity(e.target.value)}
             />
+            </div>
             {error && <InlineError message={error} />}
-            <Button type="submit" size="lg" block loading={saving} className="mt-2">
+            <div className="mt-2 grid gap-3 lg:grid-cols-2">
+            <Button type="submit" size="lg" block loading={saving}>
               {t('حفظ التعديلات')}
             </Button>
             <Button type="button" variant="outline" size="lg" block icon={<Lock className="size-5" />} onClick={() => setPasswordOpen(true)}>
               {t('تغيير كلمة المرور')}
             </Button>
+            </div>
+            </div>
           </form>
         )}
       </div>

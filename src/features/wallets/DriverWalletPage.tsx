@@ -156,18 +156,19 @@ function WalletView({
   const [showAll, setShowAll] = useState(false);
 
   return (
-    <div className="mx-auto max-w-2xl pb-8">
+    <div className="page-col pb-8">
       <PageHeader title={title} actions={headerActions} />
-      <div className="flex flex-col gap-3 px-4">
+      <div className="page-split px-4">
         {isLoading ? (
           <Loading />
         ) : error || !w ? (
           <ErrorView message={error ?? t("حصل خطأ")} onRetry={onRetry} />
         ) : (
           <>
+            <div className="page-aside">
             {/* Owing cash reads as a warning; nothing owed (or the app owes them) reads as fine. */}
             <div
-              className="rounded-card border border-line p-5"
+              className="rounded-card border border-line p-5 lg:p-7"
               style={{
                 background:
                   w.amountToHandIn > 0
@@ -228,8 +229,11 @@ function WalletView({
                 hint={t("النهارده {amount}", { amount: formatPrice(w.todayTips ?? 0) })}
               />
             </div>
+            </div>
 
+            <div className="page-main">
             <SectionHeader
+              className="lg:pt-0"
               title={t("آخر الحركات")}
               action={showAll ? undefined : t("الكل")}
               onAction={() => setShowAll(true)}
@@ -247,6 +251,7 @@ function WalletView({
                 ))}
               </SoftCard>
             )}
+            </div>
           </>
         )}
       </div>

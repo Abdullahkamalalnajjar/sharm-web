@@ -5,9 +5,9 @@ import { useNavigate, useParams } from 'react-router';
 
 import { storesApi } from '@/api';
 import { errorMessage } from '@/api/client';
-import { useStore, useStoreCategories } from '@/api/queries';
+import { useMyStores, useStore, useStoreCategories } from '@/api/queries';
 import { PageHeader } from '@/components/layout/AppShell';
-import { Button, Chip, InlineError, Loading, TextArea, TextField } from '@/components/ui';
+import { Button, Chip, ErrorView, InlineError, Loading, TextArea, TextField } from '@/components/ui';
 import { t, tIn } from '@/lib/i18n';
 import { localized } from '@/lib/localized';
 import { flattenCategories } from '@/lib/categories';
@@ -26,9 +26,17 @@ export function StoreFormPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const params = useParams();
   const id = params.id ? Number(params.id) : null;
   const existing = useStore(id ?? 0);
-  if (id !== null && existing.isLoading) return <Loading />;
-  if (id !== null && !existing.data) return <Loading />;
-  return <StoreForm key={id ?? 'new'} store={id === null ? null : existing.data!} isAdmin={isAdmin} />;
+  // A store customers cannot see (suspended, or not approved yet) is not served by the public lookup:
+  // its owner still edits it, from their own list of stores.
+  const mine = useMyStores();
+  const store = existing.data ?? (isAdmin ? undefined : mine.data?.find((s) => s.id === id));
+  if (id !== null && !store) {
+    if (existing.isLoading || (!isAdmin && mine.isLoading)) return <Loading />;
+    // A store that could not be loaded says so, instead of loading for ever.
+    if (existing.isError) return <ErrorView message={(existing.error as Error).message} onRetry={() => existing.refetch()} />;
+    return <Loading />;
+  }
+  return <StoreForm key={id ?? 'new'} store={id === null ? null : store!} isAdmin={isAdmin} />;
 }
 
 function StoreForm({ store, isAdmin }: { store: StoreModel | null; isAdmin: boolean }) {
@@ -118,9 +126,10 @@ function StoreForm({ store, isAdmin }: { store: StoreModel | null; isAdmin: bool
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-10">
+    <div className="page-col pb-10">
       <PageHeader title={isEdit ? t('تعديل المحل') : t('محل جديد')} />
-      <form onSubmit={submit} className="px-4 flex flex-col gap-3">
+      <form onSubmit={submit} className="page-split px-4">
+        <div className="flex min-w-0 flex-col gap-3 lg:card lg:p-5">
         <ImagePickerField label={t('لوجو المحل')} currentUrl={store?.logoUrl} edit={logo} onChange={setLogo} placeholderIcon={Store} aspect="aspect-[2.2]" />
         <ImagePickerField
           label={t('صورة الغلاف (بتظهر فوق في صفحة المحل)')}
@@ -138,8 +147,11 @@ function StoreForm({ store, isAdmin }: { store: StoreModel | null; isAdmin: bool
           placeholderIcon={Image}
           aspect="aspect-[2.4]"
         />
+        </div>
 
-        <p className="mt-1 text-sm font-extrabold text-ink">{t('الأقسام')}</p>
+        <div className="page-main">
+        <div className="flex min-w-0 flex-col gap-3 lg:card lg:p-5">
+        <p className="mt-1 text-sm font-extrabold text-ink lg:mt-0">{t('الأقسام')}</p>
         <p className="-mt-2 text-xs text-ink-3">{t('اختار قسم أو أكتر. أول قسم تختاره هو الأساسي.')}</p>
         {categories.isLoading ? (
           <Loading className="py-2" />
@@ -231,11 +243,15 @@ function StoreForm({ store, isAdmin }: { store: StoreModel | null; isAdmin: bool
         <TextField name="name" label={t('اسم المحل')} value={name} onChange={(e) => setName(e.target.value)} />
         <TextArea name="description" label={t('وصف (اختياري)')} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
         <TranslationFields value={translations} onChange={setTranslations} />
+        <div className="grid gap-3 lg:grid-cols-2">
         <TextField name="phone" type="tel" ltr label={t('رقم التليفون')} value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <TextField name="address" label={t('العنوان')} value={address} onChange={(e) => setAddress(e.target.value)} />
         <TextField name="minOrder" type="number" inputMode="decimal" min={0} label={t('أقل قيمة للطلب (ج.م)')} value={minOrder} onChange={(e) => setMinOrder(e.target.value)} />
+        </div>
+        <TextField name="address" label={t('العنوان')} value={address} onChange={(e) => setAddress(e.target.value)} />
+        </div>
 
-        <p className="mt-2 text-sm font-extrabold text-ink">{t('موقع المحل')}</p>
+        <div className="flex min-w-0 flex-col gap-3 lg:card lg:p-5">
+        <p className="mt-2 text-sm font-extrabold text-ink lg:mt-0">{t('موقع المحل')}</p>
         <div className="flex flex-wrap gap-2">
           {SHARM_AREAS.map((a) => (
             <Chip
@@ -264,10 +280,13 @@ function StoreForm({ store, isAdmin }: { store: StoreModel | null; isAdmin: bool
           <TextField name="lng" ltr inputMode="decimal" label="Longitude" value={lng} onChange={(e) => setLng(e.target.value)} />
         </div>
 
+        </div>
+
         {error && <InlineError message={error} />}
-        <Button type="submit" block loading={saving} className="mt-3">
+        <Button type="submit" block loading={saving} className="mt-3 lg:mt-0">
           {isEdit ? t('حفظ') : t('تسجيل المحل')}
         </Button>
+        </div>
       </form>
     </div>
   );

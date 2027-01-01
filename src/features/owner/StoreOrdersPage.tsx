@@ -118,6 +118,8 @@ export function StoreOrderPage() {
   const [itemPickerOpen, setItemPickerOpen] = useState(false);
   const isCashier = useIsCashier();
   const o = order.data;
+  // Wide screens: the side column is only there when something goes in it.
+  const hasSide = !!o && (o.status === 'Delivered' || o.hasPrescription || !!o.note || !!o.driver);
 
   async function run(call: () => Promise<StoreOrder>, success: string) {
     setBusy(true);
@@ -129,17 +131,18 @@ export function StoreOrderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-28">
+    <div className="page-col pb-28">
       <PageHeader title={o ? `أوردر #${o.number}` : 'الأوردر'} />
-      <div className="flex flex-col gap-3 px-4">
+      <div className="px-4">
         {order.isLoading ? (
           <Loading />
         ) : order.isError || !o ? (
           <ErrorView message={(order.error as Error)?.message ?? 'حصل خطأ'} onRetry={() => order.refetch()} />
         ) : (
-          <>
+          <div className={hasSide ? 'page-split-end' : 'flex flex-col gap-3'}>
+            <div className="page-main">
             <div className="flex items-center gap-2">
-              <h2 className="flex-1 text-lg font-extrabold text-ink">{stateText(o)}</h2>
+              <h2 className="flex-1 text-lg font-extrabold text-ink lg:text-2xl">{stateText(o)}</h2>
               <StatusChip label={orderStatus(o.status).label} color={orderStatus(o.status).color} />
             </div>
             <p className="-mt-2 text-ink-2">
@@ -224,6 +227,8 @@ export function StoreOrderPage() {
                 </>
               )}
             </SoftCard>
+            </div>
+            <div className="page-aside">
             <OrderItemPicker
               storeId={o.storeId}
               open={itemPickerOpen}
@@ -250,7 +255,8 @@ export function StoreOrderPage() {
                 </a>
               </SoftCard>
             )}
-          </>
+            </div>
+          </div>
         )}
       </div>
 

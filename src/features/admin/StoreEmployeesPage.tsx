@@ -32,17 +32,17 @@ export function StoreEmployeesPage({ asOwner = false }: { asOwner?: boolean }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-28">
+    <div className="page-col pb-28">
       <PageHeader
         title={store.data ? t('كاشير {name}', { name: localized(store.data.name, store.data.nameEn, store.data.nameRu, store.data.nameTr, store.data.nameIt) }) : t('حسابات الكاشير')}
         actions={
-          <Button size="sm" className="hidden md:inline-flex" icon={<UserPlus className="size-4" />} onClick={() => setForm({ employee: null })}>
+          <Button size="sm" className="max-md:hidden!" icon={<UserPlus className="size-4" />} onClick={() => setForm({ employee: null })}>
             {t('حساب كاشير')}
           </Button>
         }
       />
-      <div className="flex flex-col gap-2.5 px-4">
-        <SoftCard className="bg-surface-alt p-3.5 text-[13px] text-ink-2">
+      <div className="grid gap-2.5 px-4 lg:grid-cols-2 lg:gap-3 2xl:grid-cols-3 [&>:not(.card)]:col-span-full">
+        <SoftCard className="col-span-full bg-surface-alt p-3.5 text-[13px] text-ink-2">
           {t('الكاشير بيدخل بالإيميل والباسورد دول، ويشوف أوردرات المحل ويقبلها ويجهّزها. ما بيشوفش صافي المحل ولا المحفظة، ومش بيقدر يطلب سحب.')}
         </SoftCard>
         {employees.isLoading ? (
