@@ -187,6 +187,8 @@ export const WALLET_ENTRY_LABEL: Record<WalletEntryKind, string> = {
   get Adjustment() { return t('تسوية من الإدارة'); },
   get Tip() { return t('بقشيش من زبون'); },
   get Refund() { return t('استرجاع لزبون'); },
+  get EarningsTaken() { return t('مستحقات اتاخدت من الكاش'); },
+  get CashKept() { return t('كاش اتخصم للمستحقات'); },
 };
 
 export const PAYOUT_METHODS: { value: PayoutMethod; label: string; detailsHint: string }[] = [

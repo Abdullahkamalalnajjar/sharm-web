@@ -1367,6 +1367,8 @@ export const it: Record<string, string> = {
   'أجرة التوصيل': 'Costo di consegna',
   'مشتريات طلب خاص': 'Acquisto ordine speciale',
   'سلّم للإدارة': 'Consegnato all\'amministrazione',
+  'مستحقات اتاخدت من الكاش': 'Guadagni presi dai contanti',
+  'كاش اتخصم للمستحقات': 'Contanti tenuti per i guadagni',
   'تسوية من الإدارة': 'Rettifica admin',
   'إنستاباي': 'InstaPay',
   'تحويل بنكي': 'Bonifico bancario',

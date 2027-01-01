@@ -845,7 +845,11 @@ export type WalletEntryKind =
   | 'CashHandIn'
   | 'Adjustment'
   | 'Tip'
-  | 'Refund';
+  | 'Refund'
+  /** Driver: delivery money and tips they paid themselves out of the cash they hold (+), with no admin approval. */
+  | 'EarningsTaken'
+  /** Driver: the cash kept for that (−); always the other half of an `EarningsTaken` line, so the balance stays. */
+  | 'CashKept';
 
 /** One account line; `amount` is signed. */
 export interface WalletEntry {

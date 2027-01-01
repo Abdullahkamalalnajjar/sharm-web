@@ -9,6 +9,8 @@ import {
   Banknote,
   type LucideIcon,
   HeartHandshake,
+  PiggyBank,
+  Coins,
   RotateCcw,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -41,6 +43,8 @@ const KIND_ICON: Record<WalletEntryKind, LucideIcon> = {
   Adjustment: SlidersHorizontal,
   Tip: HeartHandshake,
   Refund: RotateCcw,
+  EarningsTaken: PiggyBank,
+  CashKept: Coins,
 };
 
 /** A money figure with its label, e.g. "إجمالي الأرباح 1,250 ج.م". */
@@ -94,9 +98,9 @@ export function WalletEntryRow({
 
   return (
     <div className="flex items-center gap-3 border-b border-line px-3 py-3 last:border-b-0">
-      <IconWell icon={KIND_ICON[entry.kind]} size={40} color={color} />
+      <IconWell icon={KIND_ICON[entry.kind] ?? SlidersHorizontal} size={40} color={color} />
       <div className="min-w-0 flex-1">
-        <p className="font-bold text-ink">{WALLET_ENTRY_LABEL[entry.kind]}</p>
+        <p className="font-bold text-ink">{WALLET_ENTRY_LABEL[entry.kind] ?? entry.kind}</p>
         <p className="truncate text-xs text-ink-3">{details}</p>
       </div>
       <span dir="ltr" className="shrink-0 font-extrabold" style={{ color }}>

@@ -1367,6 +1367,8 @@ export const tr: Record<string, string> = {
   'أجرة التوصيل': 'Teslimat ücreti',
   'مشتريات طلب خاص': 'Özel sipariş alımı',
   'سلّم للإدارة': 'Yönetime teslim edildi',
+  'مستحقات اتاخدت من الكاش': 'Kazanç nakitten alındı',
+  'كاش اتخصم للمستحقات': 'Kazanç için ayrılan nakit',
   'تسوية من الإدارة': 'Yönetici düzeltmesi',
   'إنستاباي': 'InstaPay',
   'تحويل بنكي': 'Banka havalesi',
